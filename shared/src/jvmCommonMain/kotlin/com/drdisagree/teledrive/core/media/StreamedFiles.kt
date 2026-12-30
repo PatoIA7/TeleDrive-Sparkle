@@ -32,8 +32,8 @@ class StreamedFiles(
         val info = telegramClient.resolveFile(remoteFileId)
         val maxBytes = settingsRepository.preferences.first().maxCacheSizeMb * BYTES_PER_MB
 
-        return synchronized(files) {
-            val file = files.getOrPut(info.fileId) {
+        val file = synchronized(files) {
+            val resolved = files.getOrPut(info.fileId) {
                 StreamedFile(
                     telegramClient = telegramClient,
                     remoteFileId = remoteFileId,
@@ -43,9 +43,16 @@ class StreamedFiles(
                 ).also(::watch)
             }
 
-            file.readers++
-            file
+            resolved.readers++
+            resolved
         }
+
+        if (!info.hasLocalCopy && info.downloadedPrefixSize == 0L && !info.isDownloadingActive) {
+            runCatchingCancellable { file.prefetch() }
+                .onFailure { SafeLog.w(TAG, "Could not start initial stream download", it) }
+        }
+
+        return file
     }
 
     internal fun retain(file: StreamedFile) = synchronized(files) {
