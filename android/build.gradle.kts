@@ -13,11 +13,13 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.drdisagree.teledrive"
+        applicationId = "com.patoia7.teledrive"
         minSdk = 26
         targetSdk = 37
         versionCode = libs.versions.appVersionCode.get().toInt()
         versionName = libs.versions.appVersion.get()
+
+        manifestPlaceholders["appName"] = "TeleDrive"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -58,6 +60,9 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = ".beta"
+            manifestPlaceholders["appName"] = "TeleDrive Beta"
+
             if (ciKeystore != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
