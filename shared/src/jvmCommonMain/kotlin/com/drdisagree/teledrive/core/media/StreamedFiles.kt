@@ -47,9 +47,13 @@ class StreamedFiles(
             resolved
         }
 
-        if (!info.hasLocalCopy && info.downloadedPrefixSize == 0L && !info.isDownloadingActive) {
-            runCatchingCancellable { file.prefetch() }
-                .onFailure { SafeLog.w(TAG, "Could not start initial stream download", it) }
+        if (!info.hasLocalCopy && info.downloadedPrefixSize == 0L) {
+            if (!info.isDownloadingActive) {
+                runCatchingCancellable { file.prefetch() }
+                    .onFailure { SafeLog.w(TAG, "Could not start initial stream download", it) }
+            }
+            runCatchingCancellable { file.awaitHeader() }
+                .onFailure { SafeLog.w(TAG, "Could not buffer initial stream header", it) }
         }
 
         return file
