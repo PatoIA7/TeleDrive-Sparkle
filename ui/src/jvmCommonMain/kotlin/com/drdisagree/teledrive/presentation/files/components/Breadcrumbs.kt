@@ -47,7 +47,6 @@ internal fun Breadcrumbs(
                 onOpen = onOpen
             )
         }
-
         if (LocalGlassBackdrop.current != null) {
             GlassToolbarItem(
                 contentPadding = PaddingValues(horizontal = 6.dp),

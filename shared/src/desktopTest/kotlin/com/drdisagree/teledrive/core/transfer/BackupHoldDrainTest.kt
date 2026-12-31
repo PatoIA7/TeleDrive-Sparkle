@@ -2,15 +2,23 @@ package com.drdisagree.teledrive.core.transfer
 
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.drdisagree.teledrive.core.crypto.SecureFileDeleter
+import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.network.NetworkStatus
 import com.drdisagree.teledrive.data.local.database.TeleDriveDatabase
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
+import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
+import com.drdisagree.teledrive.data.repository.ActiveChannel
+import com.drdisagree.teledrive.data.repository.FakeSettings
+import com.drdisagree.teledrive.data.repository.FolderPathResolver
 import com.drdisagree.teledrive.domain.model.BackupState
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.model.TransferState
 import com.drdisagree.teledrive.domain.model.TransferType
 import com.drdisagree.teledrive.domain.model.UserPreferences
+import com.drdisagree.teledrive.testing.testDriveKeys
+import com.drdisagree.teledrive.testing.unused
 import java.io.File
 import java.nio.file.Files
 import kotlin.time.Duration.Companion.seconds
@@ -127,7 +135,6 @@ class BackupHoldDrainTest {
                     addedAt = 1
                 )
             )
-
             queue("upload", TransferType.UPLOAD, fileId = "file")
 
             drainer(UserPreferences(), charging = true).drain(isStopped = { false }, onTerminalFailure = {})
@@ -176,11 +183,68 @@ class BackupHoldDrainTest {
         prefs: UserPreferences,
         charging: Boolean,
         network: NetworkStatus = NetworkStatus.UNMETERED
-    ): TransferQueueDrainer = testDrainer(
-        database = database,
-        prefs = prefs,
-        charging = charging,
-        network = network,
-        resume = resume
-    )
+    ): TransferQueueDrainer {
+        val settings = FakeSettings(prefs.copy(transferRetryCount = 0))
+        val codec = ManifestCodec(StreamCrypto(), testDriveKeys())
+        val partUploader = PartUploader(
+            storagePaths = unused(),
+            telegramClient = unused(),
+            filePartDao = database.filePartDao(),
+            manifestCodec = codec,
+            streamCrypto = StreamCrypto(),
+            driveKeys = testDriveKeys(),
+            thumbnailStore = unused(),
+            dispatchers = unused(),
+            pendingDeleteDao = database.pendingDeleteDao(),
+            publishScheduler = unused()
+        )
+        val executor = TransferExecutor(
+            messages = namedErrorMessages(),
+            storagePaths = unused(),
+            telegramClient = unused(),
+            transferDao = transfers,
+            fileDao = database.fileDao(),
+            backupDao = database.backupDao(),
+            manifestCodec = codec,
+            folderPathResolver = FolderPathResolver(
+                database.folderDao(),
+                ActiveChannel(settings),
+                database.folderTombstoneDao()
+            ),
+            thumbnailStore = unused(),
+            streamCrypto = StreamCrypto(),
+            driveKeys = testDriveKeys(settings = settings),
+            downloadWriter = unused(),
+            fileImporter = unused(),
+            settingsRepository = settings,
+            filePartDao = database.filePartDao(),
+            partUploader = partUploader,
+            partDownloader = PartDownloader(
+                unused(), database.filePartDao(), StreamCrypto(), testDriveKeys(), unused()
+            ),
+            previewUploader = testPreviewUploader(database),
+            localCopyDeleter = unused(),
+            uploadVerifier = UploadVerifier(unused(), StreamCrypto(), testDriveKeys())
+        )
+        return TransferQueueDrainer(
+            transferDao = transfers,
+            fileDao = database.fileDao(),
+            transferExecutor = executor,
+            backupSessionTracker = NoOpBackupSessionTracker(),
+            settingsRepository = settings,
+            networkMonitor = FakeNetworkMonitor(network),
+            powerMonitor = FakePowerMonitor(charging),
+            backupResumeScheduler = resume,
+            damagedUploadNotifier = {},
+            missingSourceCleaner = MissingSourceCleaner(
+                fileDao = database.fileDao(),
+                transferDao = transfers,
+                backupDao = database.backupDao(),
+                partUploader = partUploader,
+                thumbnailDao = database.thumbnailDao(),
+                secureFileDeleter = SecureFileDeleter(),
+                backupSessionTracker = NoOpBackupSessionTracker()
+            )
+        )
+    }
 }

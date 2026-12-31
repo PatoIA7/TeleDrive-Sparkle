@@ -15,7 +15,6 @@ internal fun navigateTopLevel(
 ) {
     if (!navController.isReadyForNavigation) return
     tabSwitch.begin(from, destination.ordinal)
-
     while (navController.previousBackStackEntry?.destination?.hasRoute(Route.Home::class) == false) {
         if (!navController.popBackStack()) break
     }

@@ -69,20 +69,17 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 .size(88.dp)
                 .clip(MaterialTheme.shapes.extraLarge)
         )
-
         Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(Res.string.app_name),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
-
         Text(
             text = stringResource(Res.string.about_version, LocalAppVersion.current),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary
         )
-
         Text(
             text = stringResource(Res.string.about_tagline),
             style = MaterialTheme.typography.bodyMedium,
@@ -112,7 +109,6 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 } else null
             )
         }
-
         add {
             SettingsSwitchRow(
                 title = stringResource(Res.string.about_auto_check),
@@ -136,7 +132,6 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 onClick = { urlOpener.open(AppLinks.REPOSITORY) }
             )
         }
-
         add {
             SettingsClickRow(
                 title = stringResource(Res.string.about_telegram),
@@ -145,7 +140,6 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 onClick = { urlOpener.open(AppLinks.TELEGRAM) }
             )
         }
-
         add {
             SettingsClickRow(
                 title = stringResource(Res.string.about_donate),

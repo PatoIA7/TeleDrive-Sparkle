@@ -8,7 +8,6 @@ import androidx.compose.ui.layout.positionOnScreen
 
 fun Modifier.glassSource(backdrop: GlassBackdrop?): Modifier {
     if (backdrop == null) return this
-
     return this
         .onGloballyPositioned { backdrop.origin = it.positionOnScreen() }
         .drawWithContent {

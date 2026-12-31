@@ -26,7 +26,6 @@ internal fun EmailAddressStep(
     onSubmit: (String) -> Unit
 ) {
     var email by rememberSaveable { mutableStateOf("") }
-
     OnboardingPage(
         icon = Icons.Filled.Email,
         title = stringResource(Res.string.onboarding_email_title),
@@ -39,7 +38,6 @@ internal fun EmailAddressStep(
             keyboardType = KeyboardType.Email,
             enabled = !working
         )
-
         ErrorAndAction(
             working = working,
             error = error,

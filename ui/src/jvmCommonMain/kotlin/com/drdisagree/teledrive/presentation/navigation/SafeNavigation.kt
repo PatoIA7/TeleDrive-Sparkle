@@ -27,6 +27,3 @@ fun NavHostController.navigateOnce(route: Route, builder: NavOptionsBuilder.() -
 fun NavHostController.popBackStackOnce() {
     if (isReadyForNavigation) popBackStack()
 }
-
-internal fun NavHostController.hasOpenNote(): Boolean =
-    runCatching { getBackStackEntry<Route.NoteEditor>() }.isSuccess

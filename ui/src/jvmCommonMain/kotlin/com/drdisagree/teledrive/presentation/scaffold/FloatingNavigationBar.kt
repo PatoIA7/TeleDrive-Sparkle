@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.absoluteOffset
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -48,7 +48,6 @@ internal fun FloatingNavigationBar(
         animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
         label = "pillX"
     )
-
     val pillWidth by animateDpAsState(
         targetValue = selectedSlot?.width ?: 0.dp,
         animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
@@ -83,10 +82,9 @@ internal fun FloatingNavigationBar(
                         )
                 )
             }
-
             Row(
-                modifier = Modifier.fillMaxHeight(),
-                horizontalArrangement = Arrangement.spacedBy(ITEM_SPACING),
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 entries.forEachIndexed { index, destination ->
@@ -99,7 +97,6 @@ internal fun FloatingNavigationBar(
                                 coordinates.positionInParent().x.toDp()
                             }
                             val width = with(density) { coordinates.size.width.toDp() }
-
                             onSlotMeasured(index, DpRect(left, width))
                         }
                     )
@@ -112,4 +109,3 @@ internal fun FloatingNavigationBar(
 private val BAR_HEIGHT = 64.dp
 private val PILL_HEIGHT = 44.dp
 private val BAR_PADDING = (BAR_HEIGHT - PILL_HEIGHT) / 2
-private val ITEM_SPACING = 4.dp

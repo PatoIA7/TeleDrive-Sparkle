@@ -11,8 +11,7 @@ data class BackupSession(
     val totalBytes: Long,
     val transferredBytes: Long,
     val startedAt: Long,
-    val completedAt: Long?,
-    val chatId: Long?
+    val completedAt: Long?
 ) {
     val progress: Float
         get() = if (totalFiles > 0) {

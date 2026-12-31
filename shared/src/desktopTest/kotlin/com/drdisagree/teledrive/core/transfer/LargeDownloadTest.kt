@@ -9,13 +9,11 @@ import com.drdisagree.teledrive.core.files.Hashing
 import com.drdisagree.teledrive.core.files.PartialDownload
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
-import com.drdisagree.teledrive.core.telegram.TelegramPacer
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.FilePartEntity
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
 import com.drdisagree.teledrive.data.repository.ActiveChannel
-import com.drdisagree.teledrive.data.repository.CountingScheduler
 import com.drdisagree.teledrive.data.repository.FakeSettings
 import com.drdisagree.teledrive.data.repository.FolderPathResolver
 import com.drdisagree.teledrive.data.repository.SyncHarness
@@ -74,7 +72,6 @@ class LargeDownloadTest {
         val outcome = executor().execute(transfer())
 
         assertEquals(TransferOutcome.Completed, outcome)
-
         val saved = File(database.fileDao().byId("f1")!!.localPath!!)
         assertEquals("big.vhdx", saved.name)
         assertEquals(destination, saved.parentFile)
@@ -130,7 +127,6 @@ class LargeDownloadTest {
                 addedAt = 1
             )
         )
-
         var offset = 0L
         contents.forEachIndexed { index, bytes ->
             database.filePartDao().upsert(
@@ -147,10 +143,8 @@ class LargeDownloadTest {
                     uploadedAt = 1
                 )
             )
-
             offset += bytes.size
         }
-
         database.transferDao().upsert(
             TransferEntity(
                 id = "t1",
@@ -174,7 +168,6 @@ class LargeDownloadTest {
     private fun executor(): TransferExecutor {
         val settings = FakeSettings(UserPreferences())
         val codec = ManifestCodec(StreamCrypto(), testDriveKeys())
-
         val telegram = object : TelegramClient by unused() {
             override fun downloadDocument(remoteFileId: String): Flow<TelegramDownloadEvent> {
                 downloaded += remoteFileId
@@ -187,7 +180,6 @@ class LargeDownloadTest {
                 File(workDir, "tdlib-$remoteFileId").delete()
             }
         }
-
         val writer = object : DownloadWriter {
             override fun write(
                 fileName: String,
@@ -205,17 +197,14 @@ class LargeDownloadTest {
 
             override fun freeBytes(folderPath: String?): Long? = free
         }
-
         val paths = object : AppStoragePaths by unused() {
             override val filesDir: File = workDir
         }
-
         val dispatchers = object : DispatcherProvider {
             override val main = Dispatchers.Unconfined
             override val io = Dispatchers.IO
             override val default = Dispatchers.Default
         }
-
         return TransferExecutor(
             messages = namedErrorMessages(),
             storagePaths = paths,
@@ -236,19 +225,16 @@ class LargeDownloadTest {
             fileImporter = unused(),
             settingsRepository = settings,
             filePartDao = database.filePartDao(),
-            partUploader = testPartUploader(database, codec),
+            partUploader = PartUploader(
+                unused(), unused(), database.filePartDao(), codec, StreamCrypto(), testDriveKeys(),
+                unused(), unused<DispatcherProvider>(), database.pendingDeleteDao(), unused()
+            ),
             partDownloader = PartDownloader(
-                telegramClient = telegram,
-                filePartDao = database.filePartDao(),
-                streamCrypto = StreamCrypto(),
-                driveKeys = testDriveKeys(),
-                dispatchers = dispatchers
+                telegram, database.filePartDao(), StreamCrypto(), testDriveKeys(), dispatchers
             ),
             previewUploader = testPreviewUploader(database),
             localCopyDeleter = unused(),
-            uploadVerifier = UploadVerifier(telegram, StreamCrypto(), testDriveKeys()),
-            publishScheduler = CountingScheduler(),
-            pacer = TelegramPacer()
+            uploadVerifier = UploadVerifier(telegram, StreamCrypto(), testDriveKeys())
         )
     }
 }

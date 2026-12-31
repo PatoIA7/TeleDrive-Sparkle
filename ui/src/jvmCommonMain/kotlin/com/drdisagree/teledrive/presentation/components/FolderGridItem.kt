@@ -66,7 +66,6 @@ fun FolderGridItem(
             contentAlignment = Alignment.Center
         ) {
             FolderGlyph(icon = folder.icon, modifier = Modifier.size(48.dp))
-
             if (checked) {
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
@@ -79,7 +78,6 @@ fun FolderGridItem(
                 )
             }
         }
-
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -89,7 +87,6 @@ fun FolderGridItem(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-
                 if (folder.isFavorite) {
                     Spacer(Modifier.width(6.dp))
                     Icon(
@@ -99,7 +96,6 @@ fun FolderGridItem(
                         tint = MaterialTheme.colorScheme.tertiary
                     )
                 }
-
                 if (folder.isAvailableOffline) {
                     Spacer(Modifier.width(6.dp))
                     Icon(
@@ -112,7 +108,6 @@ fun FolderGridItem(
                     )
                 }
             }
-
             Text(
                 text = folder.contentsLabel(),
                 style = MaterialTheme.typography.bodySmall,

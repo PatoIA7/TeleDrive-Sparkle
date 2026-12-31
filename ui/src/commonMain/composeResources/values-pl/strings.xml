@@ -63,30 +63,6 @@
         <item quantity="many">Usunięto kopie lokalne: %1$d</item>
         <item quantity="other">Usunięto kopie lokalne: %1$d</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="one">Skopiowano %1$d plik</item>
-        <item quantity="few">Skopiowano %1$d pliki</item>
-        <item quantity="many">Skopiowano %1$d plików</item>
-        <item quantity="other">Skopiowano %1$d pliku</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="one">Skopiowano %1$d z %2$d pliku</item>
-        <item quantity="few">Skopiowano %1$d z %2$d plików</item>
-        <item quantity="many">Skopiowano %1$d z %2$d plików</item>
-        <item quantity="other">Skopiowano %1$d z %2$d pliku</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="one">Przeniesiono %1$d plik</item>
-        <item quantity="few">Przeniesiono %1$d pliki</item>
-        <item quantity="many">Przeniesiono %1$d plików</item>
-        <item quantity="other">Przeniesiono %1$d pliku</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="one">Przeniesiono %1$d element</item>
-        <item quantity="few">Przeniesiono %1$d elementy</item>
-        <item quantity="many">Przeniesiono %1$d elementów</item>
-        <item quantity="other">Przeniesiono %1$d elementu</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="one">Zachowano pliki dostępne offline: %1$d</item>
         <item quantity="few">Zachowano pliki dostępne offline: %1$d</item>
@@ -125,18 +101,6 @@
         <item quantity="few">%1$d pliki w kolejce</item>
         <item quantity="many">%1$d plików w kolejce</item>
         <item quantity="other">%1$d pliku w kolejce</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="one">Usunięto %1$d brakujący lub pusty plik z listy kopii zapasowej</item>
-        <item quantity="few">Usunięto %1$d brakujące lub puste pliki z listy kopii zapasowej</item>
-        <item quantity="many">Usunięto %1$d brakujących lub pustych plików z listy kopii zapasowej</item>
-        <item quantity="other">Usunięto %1$d brakujących lub pustych plików z listy kopii zapasowej</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="one">%1$d plik jest w brakującym folderze lub na odłączonym dysku</item>
-        <item quantity="few">%1$d pliki są w brakującym folderze lub na odłączonym dysku</item>
-        <item quantity="many">%1$d plików jest w brakującym folderze lub na odłączonym dysku</item>
-        <item quantity="other">%1$d plików jest w brakującym folderze lub na odłączonym dysku</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="one">%1$d transfer w toku</item>
@@ -473,6 +437,8 @@
     <string name="files_sort_size">Rozmiar</string>
     <string name="files_sort_type">Typ</string>
     <string name="files_unhide">Pokaż</string>
+    <string name="files_copied_all">Skopiowano: %1$d</string>
+    <string name="files_copied_partial">Skopiowano %1$d z %2$d</string>
     <string name="files_cut_count">Wycięto: %1$d. Otwórz folder i naciśnij Ctrl+V, aby je tam przenieść</string>
     <string name="files_cut">Wytnij</string>
     <string name="files_paste">Wklej</string>
@@ -593,6 +559,7 @@
     <string name="preview_removed_favorites">Usunięto z ulubionych</string>
     <string name="preview_requires_download">Ten plik ma %1$s i nie jest pobrany na to urządzenie.</string>
     <string name="preview_share_chooser_title">Udostępnij</string>
+    <string name="preview_share_copy">Udostępnij kopię</string>
     <string name="preview_open_with">Otwórz za pomocą</string>
     <string name="preview_copy_image">Kopiuj obraz</string>
     <string name="preview_image_copied">Skopiowano obraz</string>
@@ -660,11 +627,11 @@
     <string name="trash">Kosz</string>
     <string name="trash_auto_clear_after_days">Elementy są trwale usuwane po %1$d dniach.</string>
     <string name="trash_delete_permanently">Usunąć trwale?</string>
-    <string name="trash_delete_selected_message">Elementy (%1$d), w tym cała zawartość wybranych folderów, zostaną trwale usunięte z Telegrama.</string>
+    <string name="trash_delete_selected_message">Elementy (%1$d), w tym cała zawartość wybranych folderów, zostaną trwale usunięte z tego urządzenia i z Telegrama.</string>
     <string name="trash_empty">Kosz jest pusty</string>
     <string name="trash_empty_trash_action">Opróżnij kosz</string>
     <string name="trash_empty_trash_title">Opróżnić kosz?</string>
-    <string name="trash_items_permanently_deleted_device">Wszystkie elementy zostaną trwale usunięte z Telegrama. Tego nie można cofnąć.</string>
+    <string name="trash_items_permanently_deleted_device">Wszystkie elementy zostaną trwale usunięte z tego urządzenia i z Telegrama. Tego nie można cofnąć.</string>
     <string name="trash_kept_until_removed">Usunięte elementy zostają tutaj, dopóki ich nie usuniesz.</string>
     <string name="trash_restores_with_folder">Przywracany razem z folderem</string>
     <string name="trash_trashed_at">Usunięto %1$s</string>
@@ -680,7 +647,6 @@
     <string name="transfer_stage_joining">Łączenie części</string>
     <string name="transfer_stage_sealing">Szyfrowanie części</string>
     <string name="transfer_stage_verifying">Sprawdzanie pliku</string>
-    <string name="transfer_rate_limited">Wstrzymano przez limit Telegrama · wznowienie za %1$s</string>
     <string name="transfer_eta_seconds">%1$d s</string>
     <string name="transfer_eta_minutes">%1$d min %2$d s</string>
     <string name="transfer_eta_hours">%1$d godz. %2$d min</string>
@@ -828,8 +794,6 @@
     <string name="settings_free_up_space_title">Zwolnić %1$s?</string>
     <string name="settings_keep_folder_structure">Zachowaj strukturę folderów</string>
     <string name="settings_keep_folder_structure_summary">Odtwarza foldery TeleDrive przy pobieraniu. Gdy wyłączone, pliki trafiają bezpośrednio do folderu TeleDrive.</string>
-    <string name="settings_auto_download">Automatyczne pobieranie przy otwieraniu</string>
-    <string name="settings_auto_download_wifi_only">Automatyczne pobieranie tylko przez Wi-Fi</string>
     <string name="settings_delete_after_upload">Usuń kopię lokalną po utworzeniu kopii zapasowej</string>
     <string name="settings_delete_after_upload_summary">Usuwa plik z tego urządzenia, gdy jest już w kanale i jego hash się zgadza. Pliki dostępne offline nigdy nie są usuwane.</string>
     <string name="settings_delete_after_upload_confirm">Usuwać lokalne kopie po utworzeniu kopii zapasowej?</string>
@@ -1079,6 +1043,7 @@
     <string name="message_download_queued">Dodano do kolejki pobierania</string>
     <string name="message_key_backup_saved">Kopia zapasowa klucza zapisana w Telegramie</string>
     <string name="message_key_restored">Przywrócono klucz szyfrowania, ponowne indeksowanie</string>
+    <string name="message_moved_count">Przeniesiono: %1$d</string>
     <string name="message_moved_to_trash">Przeniesiono do kosza</string>
     <string name="message_folder_deleted">Ten folder został usunięty</string>
     <string name="message_folder_merged">Ten folder został scalony z innym folderem o tej samej nazwie</string>
@@ -1140,15 +1105,6 @@
         <item>2 GB</item>
         <item>4 GB</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>Wyłączone</item>
-        <item>5 MB</item>
-        <item>10 MB</item>
-        <item>25 MB</item>
-        <item>50 MB</item>
-        <item>100 MB</item>
-        <item>Bez limitu</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>Natychmiast</item>
         <item>Po 1 minucie</item>
@@ -1190,7 +1146,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>Klasyczna</item>

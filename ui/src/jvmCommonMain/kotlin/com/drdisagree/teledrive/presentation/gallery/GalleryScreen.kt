@@ -242,15 +242,12 @@ fun GalleryScreen(
         LazyGridState()
     }
     val scrolled = if (state.viewMode == ViewMode.LIST) mediaListState else mediaGridState
-
     if (state.viewMode == ViewMode.LIST) {
         mediaListState.rememberPosition(viewModel.listPosition, media.itemCount)
     } else {
         mediaGridState.rememberPosition(viewModel.listPosition, media.itemCount)
     }
-
     val lifted by rememberToolbarLift(scrolled)
-
     val selectionActions = if (state.selectionMode) {
         val storage = buildList {
             if (state.capabilities.canDownload) {
@@ -261,7 +258,6 @@ fun GalleryScreen(
                     ) { viewModel.downloadSelected() }
                 )
             }
-
             if (state.capabilities.canUpload) {
                 add(
                     MenuAction(
@@ -271,7 +267,6 @@ fun GalleryScreen(
                 )
             }
         }
-
         val organize = buildList {
             add(
                 MenuAction(
@@ -289,7 +284,6 @@ fun GalleryScreen(
                     }
                 ) { viewModel.favoriteSelected(!state.allSelectedFavorite) }
             )
-
             add(
                 MenuAction(
                     label = stringResource(
@@ -302,7 +296,6 @@ fun GalleryScreen(
                     icon = Icons.Filled.OfflinePin
                 ) { viewModel.setSelectedAvailableOffline(!state.allSelectedAvailableOffline) }
             )
-
             if (viewModel.archived) {
                 add(
                     MenuAction(
@@ -317,7 +310,6 @@ fun GalleryScreen(
                         icon = Icons.Filled.VisibilityOff
                     ) { viewModel.hideSelected(true) }
                 )
-
                 add(
                     MenuAction(
                         label = stringResource(Res.string.files_archive),
@@ -326,7 +318,6 @@ fun GalleryScreen(
                 )
             }
         }
-
         val actions = buildList {
             if (state.selection.size == 1) {
                 add(
@@ -336,7 +327,6 @@ fun GalleryScreen(
                     ) { viewModel.requestRenameSelected() }
                 )
             }
-
             if (!viewModel.inCollection) {
                 add(
                     MenuAction(
@@ -345,7 +335,6 @@ fun GalleryScreen(
                     ) { showMovePicker = true }
                 )
             }
-
             if (storage.isNotEmpty()) {
                 add(
                     MenuAction(
@@ -355,7 +344,6 @@ fun GalleryScreen(
                     )
                 )
             }
-
             add(
                 MenuAction(
                     label = stringResource(Res.string.common_organize),
@@ -363,10 +351,8 @@ fun GalleryScreen(
                     children = organize
                 )
             )
-
             val containingFolder = state.capabilities.soleFolderId
             val selectedId = state.selection.singleOrNull()
-
             if (onOpenFolder != null && containingFolder != null && selectedId != null) {
                 add(
                     MenuAction(
@@ -378,7 +364,6 @@ fun GalleryScreen(
                     }
                 )
             }
-
             if (state.selection.size == 1) {
                 add(
                     MenuAction(
@@ -387,7 +372,6 @@ fun GalleryScreen(
                     ) { viewModel.showInfoForSelection() }
                 )
             }
-
             add(
                 MenuAction(
                     label = stringResource(Res.string.common_move_trash),
@@ -395,22 +379,18 @@ fun GalleryScreen(
                 ) { confirmTrash = true }
             )
         }
-
         actions
     } else {
         emptyList()
     }
-
     val pointer = LocalPlatformCapabilities.current.usesPointerSelection
     val clickSelected by viewModel.clickSelection.collectAsStateWithLifecycle()
     val plainClick = pointer && clickSelected
-
     var contextMenuAt by remember { mutableStateOf<Offset?>(null) }
     var screenOrigin by remember { mutableStateOf(Offset.Zero) }
     var contextCreatedSelection by remember { mutableStateOf(false) }
     var albumMenuAt by remember { mutableStateOf<Offset?>(null) }
     var albumTrashId by remember { mutableStateOf<String?>(null) }
-
     val albumFolder by viewModel.albumFolder.collectAsStateWithLifecycle()
     val albumRename by viewModel.albumRename.collectAsStateWithLifecycle()
     val albumInfo by viewModel.albumInfo.collectAsStateWithLifecycle()
@@ -426,7 +406,6 @@ fun GalleryScreen(
                 icon = Icons.Filled.Download
             ) { viewModel.downloadAlbum(folder.id) }
         )
-
         val organize = listOf(
             MenuAction(
                 label = stringResource(
@@ -457,7 +436,6 @@ fun GalleryScreen(
                 icon = Icons.Filled.Archive
             ) { viewModel.setAlbumArchived(folder.id, true) }
         )
-
         listOf(
             MenuAction(
                 label = stringResource(Res.string.common_rename),
@@ -483,7 +461,6 @@ fun GalleryScreen(
             ) { albumTrashId = folder.id }
         )
     }.orEmpty()
-
     albumRename?.let { folder ->
         RenameDialog(
             title = stringResource(Res.string.files_rename_folder),
@@ -493,7 +470,6 @@ fun GalleryScreen(
             onDismiss = viewModel::dismissAlbumRename
         )
     }
-
     albumTrashId?.let { id ->
         ConfirmDialog(
             title = stringResource(Res.string.common_confirm_trash_count_title, 1),
@@ -537,7 +513,6 @@ fun GalleryScreen(
                 viewModel.dismissAlbumMenu()
             }
         )
-
         PointerMenu(
             at = contextMenuAt?.minus(screenOrigin),
             actions = selectionActions,
@@ -546,15 +521,12 @@ fun GalleryScreen(
                 if (!acted && contextCreatedSelection) viewModel.clearSelection()
             }
         )
-
         var tabsVisible by remember { mutableStateOf(true) }
         val mediaScrolls by remember(scrolled) {
             derivedStateOf { scrolled.canScrollForward || scrolled.canScrollBackward }
         }
-
         LaunchedEffect(state.tab) { tabsVisible = true }
         LaunchedEffect(mediaScrolls) { if (!mediaScrolls) tabsVisible = true }
-
         val tabScrollConnection = remember {
             object : NestedScrollConnection {
                 @Suppress("SameReturnValue")
@@ -563,12 +535,10 @@ fun GalleryScreen(
                     source: NestedScrollSource
                 ): Offset {
                     if (!mediaScrolls) return Offset.Zero
-
                     when {
                         available.y < -TAB_SCROLL_THRESHOLD -> tabsVisible = false
                         available.y > TAB_SCROLL_THRESHOLD -> tabsVisible = true
                     }
-
                     return Offset.Zero
                 }
             }
@@ -618,7 +588,6 @@ fun GalleryScreen(
                                                 )
                                             }
                                         }
-
                                         ActionMenu(
                                             expanded = showAlbumOverflow,
                                             onDismissRequest = { showAlbumOverflow = false },
@@ -665,15 +634,10 @@ fun GalleryScreen(
                                         } else {
                                             stringResource(Res.string.common_select_all)
                                         }
-
                                         IconTooltip(label = selectAllLabel) {
                                             IconButton(
                                                 onClick = {
-                                                    if (allSelected) {
-                                                        viewModel.clearSelection()
-                                                    } else {
-                                                        viewModel.selectAll()
-                                                    }
+                                                    if (allSelected) viewModel.clearSelection() else viewModel.selectAll()
                                                 }
                                             ) {
                                                 Icon(
@@ -686,7 +650,6 @@ fun GalleryScreen(
                                                 )
                                             }
                                         }
-
                                         Box {
                                             IconTooltip(label = stringResource(Res.string.common_actions)) {
                                                 IconButton(onClick = { showSelectionOverflow = true }) {
@@ -696,7 +659,6 @@ fun GalleryScreen(
                                                     )
                                                 }
                                             }
-
                                             ActionMenu(
                                                 expanded = showSelectionOverflow,
                                                 onDismissRequest = { showSelectionOverflow = false },
@@ -743,15 +705,11 @@ fun GalleryScreen(
                                         }
                                     }
                                 }
-
                                 val albumsShown = !state.isAlbumView && state.tab == GalleryTab.ALBUMS
-
                                 GlassToolbarItem {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         RefreshAction(refreshing = refreshing, onRefresh = viewModel::refresh)
-
                                         var showSortMenu by remember { mutableStateOf(false) }
-
                                         Box {
                                             IconTooltip(label = stringResource(Res.string.files_sort)) {
                                                 IconButton(onClick = { showSortMenu = true }) {
@@ -761,7 +719,6 @@ fun GalleryScreen(
                                                     )
                                                 }
                                             }
-
                                             SortMenu(
                                                 expanded = showSortMenu,
                                                 current = if (albumsShown) state.albumSortField else state.sortField,
@@ -787,7 +744,6 @@ fun GalleryScreen(
                             }
                         )
                     }
-
                         if (!state.isAlbumView) {
                             AnimatedVisibility(
                                 visible = tabsVisible,
@@ -828,7 +784,6 @@ fun GalleryScreen(
                         )
                         return@Box
                     }
-
                     AlbumGrid(
                         albums = state.albums,
                         columns = state.albumGridSize,
@@ -855,7 +810,6 @@ fun GalleryScreen(
                 val mediaIdAt: (Int) -> String? = { index ->
                     (media.peek(index) as? GalleryListItem.Media)?.file?.id
                 }
-
                 val listDragSelect = rememberDragSelect(
                     listState = mediaListState,
                     onStart = viewModel::startRangeSelection,
@@ -864,7 +818,6 @@ fun GalleryScreen(
                     },
                     onEnd = viewModel::endRangeSelection
                 )
-
                 val gridDragSelect = rememberDragSelect(
                     gridState = mediaGridState,
                     onStart = viewModel::startRangeSelection,
@@ -873,10 +826,8 @@ fun GalleryScreen(
                     },
                     onEnd = viewModel::endRangeSelection
                 )
-
                 val locator = remember { LazyIndexLocator() }
                 val clickSelection by viewModel.clickSelection.collectAsStateWithLifecycle()
-
                 val pointerItems = rememberPointerItems(
                     resetKey = state.tab,
                     selectionActive = state.selectionMode,
@@ -902,17 +853,14 @@ fun GalleryScreen(
                         contextCreatedSelection = created
                     }
                 )
-
                 val pointerItem = pointerItems.item
                 val ticks = !pointerItems.clickSelection
-
                 val background = Modifier.pointerBackground(
                     enabled = pointer,
                     onClick = viewModel::clearSelection,
                     onContextMenu = {},
                     onBack = onBack
                 )
-
                 val days by viewModel.days.collectAsStateWithLifecycle()
                 val lineModel = remember(days, state.viewMode, state.gridSize) {
                     days.takeIf { it.isNotEmpty() }?.let { list ->
@@ -922,12 +870,10 @@ fun GalleryScreen(
                         )
                     }
                 }
-
                 val dayStarts = remember(days) {
                     var next = 0
                     IntArray(days.size) { day -> next.also { next += days[day].count + 1 } }
                 }
-
                 val dateLabel: (Int) -> String? = { index ->
                     var low = 0
                     var high = dayStarts.lastIndex
@@ -935,21 +881,16 @@ fun GalleryScreen(
                         val mid = (low + high + 1) / 2
                         if (dayStarts[mid] <= index) low = mid else high = mid - 1
                     }
-
                     days.getOrNull(low)?.let { Formatters.date(it.dayStartMillis) }
                 }
-
                 val isMedia: (Int) -> Boolean = { index ->
                     index < media.itemCount && media.peek(index) is GalleryListItem.Media
                 }
-
                 val listKeyboard = rememberKeyboardCollection(mediaListState, isItem = isMedia)
                 val gridKeyboard = rememberKeyboardCollection(mediaGridState, state.gridSize, isMedia)
-
                 val selectIfNone: (Int) -> Unit = { index ->
                     if (!state.selectionMode) mediaIdAt(index)?.let(viewModel::toggleSelection)
                 }
-
                 val shortcuts = CollectionShortcuts(
                     onToggleSelect = { index -> mediaIdAt(index)?.let(viewModel::toggleSelection) },
                     onSelectAll = viewModel::selectAll,
@@ -965,7 +906,6 @@ fun GalleryScreen(
                     onBack = onBack,
                     onClear = if (state.selectionMode) viewModel::clearSelection else null
                 )
-
                 RefreshableContent(
                     isRefreshing = refreshing,
                     onRefresh = viewModel::refresh,
@@ -976,7 +916,6 @@ fun GalleryScreen(
                         media.isInitialLoad || !state.loaded -> {
                             val list = state.viewMode == ViewMode.LIST
                             val edge = if (list) 8.dp else 12.dp
-
                             GallerySkeleton(
                                 columns = state.gridSize,
                                 list = list,
@@ -1033,7 +972,6 @@ fun GalleryScreen(
 
                                         is GalleryListItem.Media -> {
                                             val file = item.file
-
                                             FileListItem(
                                                 file = file,
                                                 date = file.dateFor(state.sortField),
@@ -1059,7 +997,6 @@ fun GalleryScreen(
                                     }
                                 }
                             }
-
                             FastScroller(
                                 state = mediaListState,
                                 model = lineModel,
@@ -1120,7 +1057,6 @@ fun GalleryScreen(
 
                                         is GalleryListItem.Media -> {
                                             val file = item.file
-
                                             FileGridItem(
                                                 file = file,
                                                 selected = file.id in state.selection,
@@ -1145,7 +1081,6 @@ fun GalleryScreen(
                                     }
                                 }
                             }
-
                             FastScroller(
                                 state = mediaGridState,
                                 model = lineModel,

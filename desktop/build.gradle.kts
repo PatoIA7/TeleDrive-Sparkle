@@ -15,16 +15,13 @@ kotlin {
 val generateBuildInfo = tasks.register("generateBuildInfo") {
     description = "Generates BuildInfo.kt with the version from the version catalog"
     group = "build"
-
     val version = libs.versions.appVersion.get()
     val outDir = layout.buildDirectory.dir("generated/buildinfo")
     inputs.property("version", version)
     outputs.dir(outDir)
-
     doLast {
         val file = outDir.get().file("com/drdisagree/teledrive/desktop/BuildInfo.kt").asFile
         file.parentFile.mkdirs()
-
         val content = listOf(
             "package com.drdisagree.teledrive.desktop",
             "",
@@ -33,7 +30,6 @@ val generateBuildInfo = tasks.register("generateBuildInfo") {
             "}",
             ""
         )
-
         file.writeText(content.joinToString(System.lineSeparator()))
     }
 }
@@ -56,6 +52,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.compose.animatedimage)
     implementation(libs.telephoto.zoomable)
+    implementation(libs.telephoto.zoomable)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.koin.compose)
@@ -63,7 +60,6 @@ dependencies {
     implementation(libs.vlcj)
     implementation(libs.metadata.extractor)
     implementation(libs.pdfbox)
-
     testImplementation(libs.junit)
     testImplementation(libs.koin.test)
     testImplementation(libs.cmp.ui.test.junit4)
@@ -79,7 +75,6 @@ if (System.getProperty("os.name").lowercase().contains("win")) {
     val downloadVlc = tasks.register("downloadVlc") {
         description = "Downloads the VLC natives archive for bundling"
         group = "build"
-
         val zipFile = vlcZip
         val archiveName = "vlc-$vlcVersion-win64.zip"
         val attempts = 3
@@ -90,9 +85,7 @@ if (System.getProperty("os.name").lowercase().contains("win")) {
             "https://download.videolan.org/pub/videolan/vlc/$vlcVersion/win64/$archiveName",
             "https://get.videolan.org/vlc/$vlcVersion/win64/$archiveName"
         )
-
         outputs.file(zipFile)
-
         doLast {
             val target = zipFile.get().asFile
             if (target.length() > 0) return@doLast
@@ -106,11 +99,9 @@ if (System.getProperty("os.name").lowercase().contains("win")) {
                             connectTimeout = connectTimeoutMs
                             readTimeout = readTimeoutMs
                         }
-
                         connection.getInputStream().use { input ->
                             target.outputStream().use { output -> input.copyTo(output) }
                         }
-
                         if (target.length() > 0) return@doLast
                     } catch (e: Exception) {
                         lastFailure = e
@@ -118,12 +109,10 @@ if (System.getProperty("os.name").lowercase().contains("win")) {
                         target.delete()
                     }
                 }
-
                 if (attempt < attempts - 1) {
                     Thread.sleep((attempt + 1) * retryBackoffMs)
                 }
             }
-
             throw GradleException("Could not download $archiveName from any mirror", lastFailure)
         }
     }
@@ -132,7 +121,6 @@ if (System.getProperty("os.name").lowercase().contains("win")) {
         description = "Unpacks the VLC libraries the inline player loads"
         group = "build"
         dependsOn(downloadVlc)
-
         from(zipTree(vlcZip)) {
             include("vlc-$vlcVersion/libvlc.dll")
             include("vlc-$vlcVersion/libvlccore.dll")
@@ -142,7 +130,6 @@ if (System.getProperty("os.name").lowercase().contains("win")) {
             eachFile { relativePath = RelativePath(true, *relativePath.segments.drop(1).toTypedArray()) }
             includeEmptyDirs = false
         }
-
         into(layout.buildDirectory.dir("appResources/windows-x64/vlc"))
     }
 
@@ -167,7 +154,6 @@ if (System.getProperty("os.name").lowercase().contains("mac")) {
     val downloadVlcMac = tasks.register("downloadVlcMac") {
         description = "Downloads the VLC disk image for bundling"
         group = "build"
-
         val target = vlcDmg
         val archiveName = "vlc-$vlcVersion-arm64.dmg"
         val attempts = 3
@@ -178,9 +164,7 @@ if (System.getProperty("os.name").lowercase().contains("mac")) {
             "https://download.videolan.org/pub/videolan/vlc/$vlcVersion/macosx/$archiveName",
             "https://get.videolan.org/vlc/$vlcVersion/macosx/$archiveName"
         )
-
         outputs.file(target)
-
         doLast {
             val file = target.get().asFile
             if (file.length() > 0) return@doLast
@@ -194,11 +178,9 @@ if (System.getProperty("os.name").lowercase().contains("mac")) {
                             connectTimeout = connectTimeoutMs
                             readTimeout = readTimeoutMs
                         }
-
                         connection.getInputStream().use { input ->
                             file.outputStream().use { output -> input.copyTo(output) }
                         }
-
                         if (file.length() > 0) return@doLast
                     } catch (e: Exception) {
                         lastFailure = e
@@ -206,12 +188,10 @@ if (System.getProperty("os.name").lowercase().contains("mac")) {
                         file.delete()
                     }
                 }
-
                 if (attempt < attempts - 1) {
                     Thread.sleep((attempt + 1) * retryBackoffMs)
                 }
             }
-
             throw GradleException("Could not download $archiveName from any mirror", lastFailure)
         }
     }
@@ -221,17 +201,14 @@ if (System.getProperty("os.name").lowercase().contains("mac")) {
         group = "build"
         dependsOn(downloadVlcMac)
         notCompatibleWithConfigurationCache("runs hdiutil from a doLast closure")
-
         val dmg = vlcDmg
         val outDir = layout.buildDirectory.dir("appResources/macos-arm64/vlc")
         val mountDir = layout.buildDirectory.dir("vlc/mount")
         inputs.file(dmg)
         outputs.dir(outDir)
-
         doLast {
             val out = outDir.get().asFile
             val mount = mountDir.get().asFile
-
             out.deleteRecursively()
             out.mkdirs()
             mount.deleteRecursively()
@@ -243,13 +220,11 @@ if (System.getProperty("os.name").lowercase().contains("mac")) {
                     "-nobrowse", "-readonly", "-mountpoint", mount.absolutePath
                 )
             }.result.get()
-
             try {
                 val payload = File(mount, "VLC.app/Contents/MacOS")
                 check(File(payload, "lib/libvlc.dylib").exists()) {
                     "libvlc.dylib missing from $payload"
                 }
-
                 val libraries = File(out, "lib").apply { mkdirs() }
                 File(payload, "lib").listFiles()
                     .orEmpty()
@@ -264,7 +239,6 @@ if (System.getProperty("os.name").lowercase().contains("mac")) {
                         val relative = source.relativeTo(pluginRoot).invariantSeparatorsPath
                         if (relative.startsWith("gui/") || relative.startsWith("lua/")) return@forEach
                         if (skipped.any { source.name.startsWith(it) }) return@forEach
-
                         val destination = File(out, "plugins/$relative")
                         destination.parentFile.mkdirs()
                         source.copyTo(destination, overwrite = true)
@@ -309,14 +283,12 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg)
             appResourcesRootDir.set(layout.buildDirectory.dir("appResources"))
-
             packageName = if (ciBuild) "TeleDrive CI" else "TeleDrive"
             packageVersion = libs.versions.appVersion.get()
                 .split(".")
                 .let { parts -> (parts + List(3) { "0" }).take(3) }
                 .joinToString(".")
             description = "Private cloud storage on your own Telegram channel"
-
             modules(
                 "java.instrument",
                 "jdk.accessibility",
@@ -326,7 +298,6 @@ compose.desktop {
                 "jdk.httpserver",
                 "jdk.unsupported"
             )
-
             vendor = "DrDisagree"
             licenseFile.set(rootProject.file("LICENSE"))
 
@@ -336,7 +307,6 @@ compose.desktop {
                 menuGroup = "TeleDrive"
                 shortcut = true
                 dirChooser = true
-
                 upgradeUuid = if (ciBuild) {
                     "a24fac52-b5a7-4568-ab3e-4fb00b68c1e3"
                 } else {
@@ -384,7 +354,6 @@ val packageDebUser = tasks.register("packageDebUser") {
     group = "distribution"
     dependsOn("createDistributable")
     notCompatibleWithConfigurationCache("runs jpackage and dpkg-deb from a doLast closure")
-
     val appImage = layout.buildDirectory.dir("compose/binaries/main/app/TeleDrive")
     val destDir = layout.buildDirectory.dir("deb")
     val workDir = layout.buildDirectory.dir("debwork")
@@ -392,10 +361,8 @@ val packageDebUser = tasks.register("packageDebUser") {
     val jpackage = javaHome?.let { File(it, "bin/jpackage") }
         ?: File(System.getProperty("java.home"), "bin/jpackage")
     val debFile = destDir.map { it.file("teledrive_${debVersion}_amd64.deb") }
-
     inputs.dir(appImage)
     outputs.file(debFile)
-
     doLast {
         providers.exec {
             commandLine(
@@ -417,25 +384,20 @@ val packageDebUser = tasks.register("packageDebUser") {
 
         val work = workDir.get().asFile
         work.deleteRecursively()
-
         providers.exec {
             commandLine("dpkg-deb", "-R", debFile.get().asFile.absolutePath, work.absolutePath)
         }.result.get()
-
         File(work, "DEBIAN/postinst").apply {
             writeText(ROBUST_POSTINST)
             setExecutable(true)
         }
-
         File(work, "DEBIAN/postrm").apply {
             writeText(ROBUST_POSTRM)
             setExecutable(true)
         }
-
         providers.exec {
             commandLine("dpkg-deb", "--build", work.absolutePath, debFile.get().asFile.absolutePath)
         }.result.get()
-
         work.deleteRecursively()
     }
 }
@@ -456,19 +418,15 @@ val packageRpmUser = tasks.register("packageRpmUser") {
     group = "distribution"
     dependsOn("createDistributable")
     notCompatibleWithConfigurationCache("runs jpackage from a doLast closure")
-
     val appImage = layout.buildDirectory.dir("compose/binaries/main/app/TeleDrive")
     val destDir = layout.buildDirectory.dir("rpm")
     val javaHome = providers.gradleProperty("desktopJavaHome").orNull
     val jpackage = javaHome?.let { File(it, "bin/jpackage") }
         ?: File(System.getProperty("java.home"), "bin/jpackage")
-
     inputs.dir(appImage)
     outputs.dir(destDir)
-
     doLast {
         destDir.get().asFile.deleteRecursively()
-
         providers.exec {
             commandLine(
                 jpackage.absolutePath,
@@ -486,7 +444,6 @@ val packageRpmUser = tasks.register("packageRpmUser") {
                 "--dest", destDir.get().asFile.absolutePath
             )
         }.result.get()
-
         val built = File(destDir.get().asFile, "teledrive-$debVersion-1.x86_64.rpm")
         check(built.renameTo(File(destDir.get().asFile, "teledrive-$debVersion.x86_64.rpm"))) {
             "Could not rename ${built.name}"
@@ -543,26 +500,22 @@ val packageAppImage = tasks.register("packageAppImage") {
     description = "Builds a portable x86_64 AppImage with libVLC bundled, using linuxdeploy and appimagetool"
     group = "distribution"
     dependsOn("createDistributable")
-
     val appImage = layout.buildDirectory.dir("compose/binaries/main/app/TeleDrive").map { it.asFile }
     val packaging = layout.projectDirectory.dir("packaging/linux")
     val script = packaging.file("build-appimage.sh").asFile
     val icon = layout.projectDirectory.file("icons/TeleDrive.png").asFile
     val output = layout.buildDirectory.file("appimage/TeleDrive-${debVersion}-x86_64.AppImage").map { it.asFile }
     val tools = mapOf("APPIMAGETOOL" to appImageTool, "LINUXDEPLOY" to linuxDeployTool)
-
     inputs.dir(appImage)
     inputs.dir(packaging)
     inputs.file(icon)
     outputs.file(output)
-
     doLast {
         val process = ProcessBuilder(
             "sh", script.absolutePath, appImage.get().absolutePath, icon.absolutePath,
             output.get().absolutePath
         ).inheritIO()
         tools.forEach { (name, path) -> process.environment()[name] = path.get() }
-
         val exitCode = process.start().waitFor()
         check(exitCode == 0) { "build-appimage.sh failed with exit code $exitCode" }
     }

@@ -38,10 +38,8 @@ object VlcPlayback {
 
     private fun createFactory(): MediaPlayerFactory {
         val bundle = bundled()
-
         return if (bundle != null) {
             bundle.plugins?.let { setPluginPath(it) }
-
             NativeLibrary.addSearchPath(
                 RuntimeUtil.getLibVlcLibraryName(),
                 bundle.libraries.absolutePath
@@ -50,7 +48,6 @@ object VlcPlayback {
                 RuntimeUtil.getLibVlcCoreLibraryName(),
                 bundle.libraries.absolutePath
             )
-
             MediaPlayerFactory(null as NativeDiscovery?, LIBVLC_ARGS)
         } else {
             MediaPlayerFactory(NativeDiscovery(), LIBVLC_ARGS)
@@ -59,7 +56,6 @@ object VlcPlayback {
 
     private fun bundled(): VlcBundle? {
         appImageBundle()?.let { return it }
-
         val root = System.getProperty("compose.application.resources.dir")
             ?.let { File(it, "vlc") }
             ?: return null
@@ -81,8 +77,7 @@ object VlcPlayback {
             .onFailure { SafeLog.w(TAG, "Could not point libVLC at the bundled plugins") }
     }
 
-    private const val STREAM_BUFFER_MS = 3_000
-    private val LIBVLC_ARGS = listOf("--no-video-title-show", "--quiet", "--network-caching=$STREAM_BUFFER_MS")
+    private val LIBVLC_ARGS = listOf("--no-video-title-show", "--quiet")
     private const val PLUGIN_ENV_NAME = "VLC_PLUGIN_PATH"
     private const val TAG = "VlcPlayback"
 }

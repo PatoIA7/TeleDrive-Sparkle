@@ -52,7 +52,6 @@ class MediaStoreWatcher(
     private suspend fun scanIfEnabled() {
         val prefs = settingsRepository.preferences.first()
         if (!prefs.autoBackupEnabled || !prefs.instantBackupEnabled) return
-
         SafeLog.d(TAG, "New media seen while running, scanning")
         backupRepository.value.startBackup(BackupTrigger.AUTOMATIC)
     }

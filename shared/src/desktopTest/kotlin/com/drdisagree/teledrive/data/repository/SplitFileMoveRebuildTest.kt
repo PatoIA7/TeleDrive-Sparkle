@@ -48,23 +48,16 @@ class SplitFileMoveRebuildTest {
     fun `rebuild after trashing and emptying the old folder through the app keeps it gone`() =
         runBlocking {
             uploadedUnderOldSub(withFolderId = true)
-
             val now = 50_000L
             folders.upsert(
                 FolderEntity(
-                    id = NEW_ID,
-                    chatId = TEST_CHAT,
-                    parentId = null,
-                    name = "New",
-                    createdAt = now,
-                    modifiedAt = now,
-                    changedAt = now
+                    id = NEW_ID, chatId = TEST_CHAT, parentId = null, name = "New",
+                    createdAt = now, modifiedAt = now, changedAt = now
                 )
             )
             files.move(listOf(SPLIT_ID), NEW_ID, now)
             files.markPendingPublish(listOf(SPLIT_ID))
             publishMove()
-
             val trash = trash()
             val old = folders.allFolders(TEST_CHAT).first { it.name == "Old" }
             trash.moveFolderToTrash(old.id)
@@ -82,23 +75,16 @@ class SplitFileMoveRebuildTest {
     fun `rebuild after only trashing the old folder keeps it out of the file list`() =
         runBlocking {
             uploadedUnderOldSub(withFolderId = true)
-
             val now = 50_000L
             folders.upsert(
                 FolderEntity(
-                    id = NEW_ID,
-                    chatId = TEST_CHAT,
-                    parentId = null,
-                    name = "New",
-                    createdAt = now,
-                    modifiedAt = now,
-                    changedAt = now
+                    id = NEW_ID, chatId = TEST_CHAT, parentId = null, name = "New",
+                    createdAt = now, modifiedAt = now, changedAt = now
                 )
             )
             files.move(listOf(SPLIT_ID), NEW_ID, now)
             files.markPendingPublish(listOf(SPLIT_ID))
             publishMove()
-
             trash().moveFolderToTrash(folders.allFolders(TEST_CHAT).first { it.name == "Old" }.id)
             harness.folderState.push()
             folders.clearPendingPublish()
@@ -129,7 +115,6 @@ class SplitFileMoveRebuildTest {
         telegram.documents = parts(stale)
         harness.newSync().fullResync()
         assertEquals(listOf("Old", "Sub"), liveFolderNames())
-
         if (withFolderId) {
             val sub = folders.allFolders(TEST_CHAT).first { it.name == "Sub" }
             telegram.documents = parts(stale.copy(folderId = sub.id))
@@ -146,18 +131,12 @@ class SplitFileMoveRebuildTest {
         val now = 50_000L
         folders.upsert(
             FolderEntity(
-                id = NEW_ID,
-                chatId = TEST_CHAT,
-                parentId = null,
-                name = "New",
-                createdAt = now,
-                modifiedAt = now,
-                changedAt = now
+                id = NEW_ID, chatId = TEST_CHAT, parentId = null, name = "New",
+                createdAt = now, modifiedAt = now, changedAt = now
             )
         )
         files.move(listOf(SPLIT_ID), NEW_ID, now)
         files.markPendingPublish(listOf(SPLIT_ID))
-
         val old = folders.allFolders(TEST_CHAT).filter { it.name == "Old" || it.name == "Sub" }
         database.folderTombstoneDao().upsert(old.map { FolderTombstoneEntity(it.id, TEST_CHAT, now) })
         old.sortedByDescending { it.parentId != null }.forEach { folders.delete(it.id) }
@@ -165,16 +144,10 @@ class SplitFileMoveRebuildTest {
 
     private suspend fun publishMove() {
         val publisher = FileManifestPublisher(
-            telegramClient = telegram,
-            manifestCodec = harness.codec,
-            folderPathResolver = harness.folderPaths,
-            filePartDao = database.filePartDao(),
-            captionOverrideDao = database.captionOverrideDao()
+            telegram, harness.codec, harness.folderPaths, database.filePartDao()
         )
-
         publisher.publish(files.byId(SPLIT_ID)!!)
         files.clearPendingPublish(SPLIT_ID)
-
         val edited = telegram.editedCaptions.getValue(10L)
         telegram.documents = telegram.documents.map {
             if (it.messageId == 10L) it.copy(caption = edited) else it

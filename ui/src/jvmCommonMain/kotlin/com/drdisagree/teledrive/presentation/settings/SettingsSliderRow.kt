@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 @Composable
@@ -29,7 +30,6 @@ fun SettingsSliderRow(
     icon: ImageVector? = null
 ) {
     var position by remember(value) { mutableFloatStateOf(value.toFloat()) }
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -48,14 +48,12 @@ fun SettingsSliderRow(
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f)
                 )
-
                 Text(
                     valueLabel(position.roundToInt()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
             Slider(
                 value = position,
                 onValueChange = { position = it },

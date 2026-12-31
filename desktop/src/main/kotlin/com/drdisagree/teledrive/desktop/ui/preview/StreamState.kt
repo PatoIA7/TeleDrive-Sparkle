@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.core.crypto.DriveKeys
 import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.media.PartedMediaByteSource
-import com.drdisagree.teledrive.core.media.StreamedFiles
 import com.drdisagree.teledrive.core.media.TelegramMediaByteSource
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.desktop.media.ExternalMediaPlayer
@@ -55,7 +54,6 @@ internal fun StreamState(
     val streamServer = koinInject<MediaStreamServer>()
     val player = koinInject<ExternalMediaPlayer>()
     val telegramClient = koinInject<TelegramClient>()
-    val streamedFiles = koinInject<StreamedFiles>()
     val streamCrypto = koinInject<StreamCrypto>()
     val driveKeys = koinInject<DriveKeys>()
     val scope = rememberCoroutineScope()
@@ -79,38 +77,32 @@ internal fun StreamState(
             modifier = Modifier.size(56.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
         Text(
             text = Formatters.bytes(file.sizeBytes),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
         Button(onClick = {
             scope.launch(Dispatchers.IO) {
                 val contentKey = if (content.encrypted) driveKeys.get(file.chatId) else null
-
                 val url = streamServer.serve(file.name, file.mimeType) {
                     if (content.parts.isEmpty()) {
-                        TelegramMediaByteSource(streamedFiles, content.remoteFileId)
+                        TelegramMediaByteSource(telegramClient, content.remoteFileId)
                     } else {
                         PartedMediaByteSource(
                             telegramClient = telegramClient,
                             streamCrypto = streamCrypto,
                             parts = content.parts,
                             encrypted = content.encrypted,
-                            contentKey = contentKey,
-                            streamedFiles = streamedFiles
+                            contentKey = contentKey
                         )
                     }
                 }
-
                 if (!player.play(url)) playFailed = true
             }
         }) {
             Text(stringResource(DesktopRes.string.preview_stream))
         }
-
         OutlinedButton(onClick = onDownload) {
             Text(stringResource(Res.string.common_download))
         }

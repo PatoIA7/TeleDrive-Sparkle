@@ -48,7 +48,6 @@ object GlassStyles {
     @ReadOnlyComposable
     fun toolbarButton(): GlassStyle {
         val tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = TINT_ALPHA)
-
         return if (isDark()) {
             GlassStyle(
                 cornerRadius = null,

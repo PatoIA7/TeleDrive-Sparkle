@@ -21,7 +21,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.drdisagree.teledrive.core.common.AppNotifications
-import com.drdisagree.teledrive.core.common.NotificationTarget
 import com.drdisagree.teledrive.core.files.PendingShare
 import com.drdisagree.teledrive.core.media.PipController
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
@@ -42,17 +41,16 @@ class MainActivity : FragmentActivity() {
     private val settingsRepository: SettingsRepository by inject()
     private val pipController: PipController by inject()
 
+
     /**
      * The launch theme can only name a static color, so the window is repainted with the theme's
      * color to hide the seam.
      */
     private fun applyWindowBackground() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-
         val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         val dark = nightMode == Configuration.UI_MODE_NIGHT_YES
         val scheme = if (dark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
-
         window.setBackgroundDrawable(scheme.background.toArgb().toDrawable())
     }
 
@@ -71,7 +69,6 @@ class MainActivity : FragmentActivity() {
                         } else {
                             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         }
-
                         pipController.setSecureWindow(locked)
                     }
             }
@@ -106,7 +103,7 @@ class MainActivity : FragmentActivity() {
 
     private val pendingShare: PendingShare by inject()
 
-    private val notificationTarget = MutableStateFlow<NotificationTarget?>(null)
+    private val destination = MutableStateFlow<String?>(null)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -118,14 +115,12 @@ class MainActivity : FragmentActivity() {
         val shared = sharedUris(intent)
         val sharedText = intent?.takeIf { it.action == Intent.ACTION_SEND }
             ?.getStringExtra(Intent.EXTRA_TEXT)
-
         pendingShare.offer(shared.map { it.toString() })
         pendingShare.offerText(sharedText)
-
-        notificationTarget.value = when {
-            shared.isNotEmpty() -> NotificationTarget(AppNotifications.DESTINATION_FILES)
-            !sharedText.isNullOrBlank() -> NotificationTarget(AppNotifications.DESTINATION_NOTE)
-            else -> targetOf(intent)
+        destination.value = when {
+            shared.isNotEmpty() -> AppNotifications.DESTINATION_FILES
+            !sharedText.isNullOrBlank() -> AppNotifications.DESTINATION_NOTE
+            else -> destinationOf(intent)
         }
     }
 
@@ -149,25 +144,9 @@ class MainActivity : FragmentActivity() {
         else -> emptyList()
     }
 
-    private fun targetOf(intent: Intent?): NotificationTarget? {
-        val opened = intent?.takeIf { it.action == AppNotifications.ACTION_OPEN_DESTINATION }
-
-        val chatId = opened
-            ?.takeIf { it.hasExtra(AppNotifications.EXTRA_CHAT_ID) }
-            ?.getLongExtra(AppNotifications.EXTRA_CHAT_ID, 0)
-
-        return opened
-            ?.getStringExtra(AppNotifications.EXTRA_DESTINATION)
-            ?.let { NotificationTarget(it, chatId) }
-    }
-
-    private val Intent?.isFromHistory: Boolean
-        get() = this != null && flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-
-    private fun clearNotificationTarget() {
-        notificationTarget.value = null
-        intent?.removeExtra(AppNotifications.EXTRA_CHAT_ID)
-    }
+    private fun destinationOf(intent: Intent?): String? = intent
+        ?.takeIf { it.action == AppNotifications.ACTION_OPEN_DESTINATION }
+        ?.getStringExtra(AppNotifications.EXTRA_DESTINATION)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -175,24 +154,17 @@ class MainActivity : FragmentActivity() {
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         )
-
         applyWindowBackground()
         observeScreenshotProtection()
         observeLauncherIcon()
-
-        if (savedInstanceState != null || intent.isFromHistory) {
-            intent?.removeExtra(AppNotifications.EXTRA_CHAT_ID)
-        }
-
         handleIntent(intent)
-
         setContent {
             ProvideTvFocus {
                 ProvidePlatformActions {
                     TeleDriveApp(
                         pendingShare = pendingShare,
-                        notificationTarget = notificationTarget.collectAsStateWithLifecycle().value,
-                        onTargetHandled = ::clearNotificationTarget
+                        notificationDestination = destination.collectAsStateWithLifecycle().value,
+                        onDestinationHandled = { destination.value = null }
                     )
                 }
             }

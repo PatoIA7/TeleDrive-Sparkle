@@ -63,7 +63,6 @@
     <string name="transfer_error_file_record_missing">سجل الملف مفقود</string>
     <string name="transfer_error_no_local_copy">لا توجد نسخة محلية لرفعها</string>
     <string name="transfer_error_local_file_gone">الملف المحلي لم يعد موجودًا</string>
-    <string name="transfer_error_source_online_only">هذا الملف مخزن في السحابة فقط وتعذرت قراءته. نزّله إلى هذا الجهاز ثم حاول مجددًا.</string>
     <string name="transfer_error_upload_ended">انتهى الرفع بشكل غير متوقع</string>
     <string name="transfer_error_upload_stalled">توقف الرفع عن الاستجابة</string>
     <string name="transfer_error_upload_damaged">الملف المرفوع لا يطابق الملف الأصلي. أعد المحاولة لرفعه مجددًا.</string>
@@ -82,10 +81,6 @@
     <string name="tray_quit">خروج</string>
     <string name="tray_running_title">TeleDrive لا يزال قيد التشغيل</string>
     <string name="tray_running_message">يستمر النسخ الاحتياطي والنقل في الخلفية. استخدم أيقونة شريط النظام للفتح أو الخروج.</string>
-    <string name="tray_reason_transfers">جارٍ إكمال عمليات الرفع والتنزيل</string>
-    <string name="tray_reason_updates">جارٍ تحديث الملفات على Telegram</string>
-    <string name="tray_reason_streaming">لا تزال الوسائط قيد التشغيل</string>
-    <string name="tray_quits_when_done">سيُغلق TeleDrive عند الانتهاء.</string>
     <string name="tray_update_message">%1$s %2$s جاهز للتنزيل</string>
     <string name="tray_update_title">يتوفر تحديث</string>
 </resources>

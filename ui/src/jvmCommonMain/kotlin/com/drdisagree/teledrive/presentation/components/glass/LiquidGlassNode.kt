@@ -4,6 +4,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
@@ -74,9 +75,7 @@ internal class LiquidGlassNode(
 
     override fun ContentDrawScope.draw() {
         if (size.minDimension <= 0f) return drawContent()
-
         val corner = (style.cornerRadius?.toPx() ?: (size.height / 2)).coerceAtMost(size.minDimension / 2)
-
         updateShape(corner)
         drawShadow(corner)
         drawGlass(corner)
@@ -88,18 +87,13 @@ internal class LiquidGlassNode(
     private fun DrawScope.updateShape(corner: Float) {
         val key = Triple(size, corner, style)
         if (key == shapeKey) return
-
         shapeKey = key
         outline = roundedPath(Offset.Zero, corner)
-        val topRim = style.rimTopWidth.toPx().coerceAtLeast(MIN_RIM_PX)
-        val bottomRim = style.rimBottomWidth.toPx().coerceAtLeast(MIN_RIM_PX)
-
         rimTop = Path().apply {
-            op(outline, roundedPath(Offset(0f, topRim), corner), PathOperation.Difference)
+            op(outline, roundedPath(Offset(0f, style.rimTopWidth.toPx().coerceAtLeast(MIN_RIM_PX)), corner), PathOperation.Difference)
         }
-
         rimBottom = Path().apply {
-            op(outline, roundedPath(Offset(0f, -bottomRim), corner), PathOperation.Difference)
+            op(outline, roundedPath(Offset(0f, -style.rimBottomWidth.toPx().coerceAtLeast(MIN_RIM_PX)), corner), PathOperation.Difference)
         }
     }
 
@@ -118,16 +112,13 @@ internal class LiquidGlassNode(
     private fun DrawScope.drawShadow(corner: Float) {
         val layer = shadowLayer ?: return
         if (style.shadowColor.alpha <= 0f) return
-
         val radius = style.shadowRadius.toPx()
         val margin = ceil(radius * 3).toInt()
         if (radius != shadowRadius) {
             shadowRadius = radius
             shadowEffect = if (radius > 0f) BlurEffect(radius, radius, TileMode.Decal) else null
         }
-
         layer.renderEffect = shadowEffect
-
         val color = style.shadowColor
         val shapeSize = size
         val topLeft = Offset(margin.toFloat(), margin + style.shadowOffsetY.toPx())
@@ -139,7 +130,6 @@ internal class LiquidGlassNode(
                 cornerRadius = CornerRadius(corner)
             )
         }
-
         translate(-margin.toFloat(), -margin.toFloat()) { drawLayer(layer) }
     }
 
@@ -147,7 +137,6 @@ internal class LiquidGlassNode(
         val layer = glassLayer ?: return
         val scale = GlassTuning.downsample(density)
         val shift = positionOnScreen - backdrop.origin
-
         layer.renderEffect = effectFor(corner)
         layer.record(
             IntSize(
@@ -159,7 +148,6 @@ internal class LiquidGlassNode(
                 translate(-shift.x, -shift.y) { drawLayer(backdrop.layer) }
             }
         }
-
         clipPath(outline) {
             scale(scale, pivot = Offset.Zero) { drawLayer(layer) }
         }
@@ -171,7 +159,6 @@ internal class LiquidGlassNode(
             GlassTuning.MAX_THICKNESS.toPx(),
             size.minDimension / GlassTuning.THICKNESS_DIVISOR
         ).coerceAtLeast(1f)
-
         val tint = style.tint
         val spec = GlassEffectSpec(
             centerX = size.width / 2 / scale,
@@ -187,14 +174,13 @@ internal class LiquidGlassNode(
             blurSigma = GlassTuning.blurSigma(GlassTuning.BLUR_RADIUS.toPx()) / scale,
             saturation = GlassTuning.SATURATION
         )
-
         if (spec != effectSpec) {
             effectSpec = spec
             effect = liquidGlassEffect(spec)
         }
-
         return effect
     }
+
 }
 
 private const val MIN_RIM_PX = 1f

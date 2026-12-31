@@ -35,7 +35,6 @@ fun CollectionSkeleton(
 ) {
     val brush = rememberShimmerBrush()
     val loading = stringResource(Res.string.common_loading)
-
     LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
         modifier = modifier

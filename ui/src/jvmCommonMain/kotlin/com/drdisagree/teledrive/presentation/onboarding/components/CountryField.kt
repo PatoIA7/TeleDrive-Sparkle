@@ -36,7 +36,6 @@ internal fun CountryField(
 ) {
     val fieldLabel = stringResource(Res.string.onboarding_country)
     val fieldDescription = country?.name?.let { "$fieldLabel, $it" } ?: fieldLabel
-
     Box {
         OutlinedTextField(
             value = country?.name.orEmpty(),
@@ -60,7 +59,6 @@ internal fun CountryField(
                 .focusProperties { canFocus = false }
                 .clearAndSetSemantics {}.dpadExit()
         )
-
         Box(
             modifier = Modifier
                 .matchParentSize()

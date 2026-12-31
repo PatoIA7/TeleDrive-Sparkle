@@ -40,7 +40,6 @@ fun ErrorState(
             color = MaterialTheme.colorScheme.error,
             textAlign = TextAlign.Center
         )
-
         onRetry?.let {
             Spacer(Modifier.height(16.dp))
             Button(

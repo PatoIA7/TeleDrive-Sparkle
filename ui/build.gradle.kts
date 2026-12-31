@@ -31,10 +31,8 @@ kotlin {
                 implementation(libs.datatable)
                 implementation(libs.markdown.renderer.m3)
                 implementation(libs.kitepdf.compose.viewer)
-                implementation(libs.kitepdf.epub)
             }
         }
-
         named("androidMain") {
             dependsOn(jvmCommonMain)
             dependencies {
@@ -42,11 +40,9 @@ kotlin {
                 implementation(libs.google.android.material)
             }
         }
-
         named("desktopMain") {
             dependsOn(jvmCommonMain)
         }
-
         named("desktopTest") {
             dependencies {
                 implementation(compose.desktop.currentOs)
@@ -55,7 +51,6 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.test)
             }
         }
-
         commonMain {
             dependencies {
                 api(project(":shared"))

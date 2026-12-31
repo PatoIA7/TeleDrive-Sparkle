@@ -63,7 +63,6 @@
     <string name="transfer_error_file_record_missing">Запись файла отсутствует</string>
     <string name="transfer_error_no_local_copy">Нет локальной копии для загрузки</string>
     <string name="transfer_error_local_file_gone">Локальный файл удален</string>
-    <string name="transfer_error_source_online_only">Этот файл хранится только в облаке, и его не удалось прочитать. Скачайте его на это устройство и попробуйте снова.</string>
     <string name="transfer_error_upload_ended">Загрузка неожиданно завершилась</string>
     <string name="transfer_error_upload_stalled">Загрузка перестала отвечать</string>
     <string name="transfer_error_upload_damaged">Загруженный файл не совпадает с оригиналом. Повторите загрузку.</string>
@@ -82,10 +81,6 @@
     <string name="tray_quit">Выйти</string>
     <string name="tray_running_title">TeleDrive продолжает работать</string>
     <string name="tray_running_message">Резервное копирование и передачи продолжаются в фоне. Откройте или закройте приложение через значок в трее.</string>
-    <string name="tray_reason_transfers">Завершение загрузок и скачиваний</string>
-    <string name="tray_reason_updates">Обновление файлов в Telegram</string>
-    <string name="tray_reason_streaming">Воспроизведение ещё идёт</string>
-    <string name="tray_quits_when_done">TeleDrive закроется, когда всё будет готово.</string>
     <string name="tray_update_message">%1$s %2$s готова к скачиванию</string>
     <string name="tray_update_title">Доступно обновление</string>
 </resources>

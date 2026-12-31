@@ -77,7 +77,6 @@ fun PlayerGestureArea(
     }
 
     val toggleControlsLabel = stringResource(Res.string.player_toggle_controls)
-
     Box(modifier = modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
@@ -93,7 +92,6 @@ fun PlayerGestureArea(
                 }
                 .pointerInput(dragEnabled, maxVolume) {
                     if (!dragEnabled) return@pointerInput
-
                     var onLeftHalf = false
                     detectVerticalDragGestures(
                         onDragStart = { offset ->
@@ -105,7 +103,6 @@ fun PlayerGestureArea(
                             change.consume()
                             val travel = (size.height * DRAG_RANGE).coerceAtLeast(1f)
                             val step = -dragAmount / travel
-
                             if (onLeftHalf) {
                                 brightness = (brightness + step).coerceIn(MIN_BRIGHTNESS, 1f)
                                 applyBrightness(activity, brightness)
@@ -123,7 +120,6 @@ fun PlayerGestureArea(
                     )
                 }
         )
-
         AnimatedVisibility(
             visible = adjustment != null,
             enter = fadeIn(),
@@ -143,12 +139,10 @@ private fun currentVolume(audioManager: AudioManager?, maxVolume: Int): Float {
 private fun systemBrightness(activity: Activity?): Float {
     val override = activity?.window?.attributes?.screenBrightness ?: -1f
     if (override >= 0f) return override
-
     val resolver = activity?.contentResolver ?: return DEFAULT_BRIGHTNESS
     val value = runCatching {
         Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS)
     }.getOrNull() ?: return DEFAULT_BRIGHTNESS
-
     return (value / MAX_SYSTEM_BRIGHTNESS).coerceIn(0f, 1f)
 }
 

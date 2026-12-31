@@ -12,7 +12,6 @@ import com.drdisagree.teledrive.data.local.dao.PendingDeleteDao
 import com.drdisagree.teledrive.data.local.database.TeleDriveDatabase
 import com.drdisagree.teledrive.data.local.database.inImmediateTransaction
 import com.drdisagree.teledrive.data.local.entity.FileEntity
-import com.drdisagree.teledrive.data.remote.telegram.RemoteFileManifest
 import com.drdisagree.teledrive.data.repository.FileBase
 import com.drdisagree.teledrive.data.repository.FileManifestPublisher
 import com.drdisagree.teledrive.data.repository.FolderStateSynchronizer
@@ -50,15 +49,13 @@ class PublishOutboxDrainer(
 
             var index = 0
             while (index < batch.size) {
+                val entity = batch[index++]
                 if (isStopped()) return false
-                val entity = fileDao.byId(batch[index++].id)?.takeIf { it.pendingPublish } ?: continue
-                val manifest = manifestPublisher.manifestOf(entity)
-                when (val result = manifestPublisher.publish(entity, manifest)) {
+                when (val result = manifestPublisher.publish(entity)) {
                     is AppResult.Success -> {
-                        clearIfUnchanged(entity, manifest, accepted = true)
+                        clearIfUnchanged(entity, accepted = true)
                         onProgress(++published, published + fileDao.pendingPublishCount())
                     }
-
                     is AppResult.Failure -> {
                         val error = result.error
                         if (error is AppError.RateLimited) {
@@ -69,10 +66,9 @@ class PublishOutboxDrainer(
                             index--
                             continue
                         }
-
                         if (!isPermanent(error)) return false
                         SafeLog.w(TAG, "Dropping unpublishable manifest: $error")
-                        clearIfUnchanged(entity, manifest, accepted = false)
+                        clearIfUnchanged(entity, accepted = false)
                         onProgress(++published, published + fileDao.pendingPublishCount())
                     }
                 }
@@ -80,16 +76,12 @@ class PublishOutboxDrainer(
         }
 
         repeat(MAX_FOLDER_PUSHES) {
-            if (folderDao.pendingPublishCount() == 0 && !folderStateSynchronizer.hasPendingOverrides()) {
-                return true
-            }
-
+            if (folderDao.pendingPublishCount() == 0) return true
             val before = folderSnapshot()
             val pushed = runCatching { folderStateSynchronizer.push() }
                 .onFailure { SafeLog.w(TAG, "Folder state push failed", it) }
                 .isSuccess
             if (!pushed) return false
-
             database.inImmediateTransaction {
                 if (folderSnapshot() == before) {
                     folderDao.clearPendingPublish()
@@ -97,8 +89,7 @@ class PublishOutboxDrainer(
                 }
             }
         }
-
-        return folderDao.pendingPublishCount() == 0 && !folderStateSynchronizer.hasPendingOverrides()
+        return folderDao.pendingPublishCount() == 0
     }
 
     private suspend fun waitOut(
@@ -114,25 +105,19 @@ class PublishOutboxDrainer(
             delay((step * 1000L).milliseconds)
             left -= step
         }
-
         return true
     }
 
-    private suspend fun clearIfUnchanged(
-        published: FileEntity,
-        manifest: RemoteFileManifest,
-        accepted: Boolean
-    ) {
+    private suspend fun clearIfUnchanged(published: FileEntity, accepted: Boolean) {
         database.inImmediateTransaction {
             val current = fileDao.byId(published.id) ?: return@inImmediateTransaction
             if (accepted && published.messageId != null) {
                 fileDao.setRemoteBase(published.id, FileBase.of(published).toText())
             }
-
-            val unchanged = current.chatId == published.chatId &&
-                    current.messageId == published.messageId &&
-                    manifestPublisher.manifestOf(current) == manifest
-
+            val unchanged = current.copy(
+                pendingPublish = published.pendingPublish,
+                remoteBase = published.remoteBase
+            ) == published
             if (unchanged) {
                 fileDao.clearPendingPublish(published.id)
             }
@@ -165,7 +150,6 @@ class PublishOutboxDrainer(
                     }
                     SafeLog.w(TAG, "Dropping unrepeatable delete: ${e.message}")
                 }
-
                 fileDao.deleteByIds(pending.map { it.fileId })
                 pendingDeleteDao.clear(chatId, messageIds)
             }

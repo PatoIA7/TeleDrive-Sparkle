@@ -9,11 +9,9 @@ import com.drdisagree.teledrive.presentation.preview.ArchiveRowState
  */
 internal fun buildArchiveTree(entries: List<ArchiveEntry>): ArchiveNode {
     val root = ArchiveNode(path = "", name = "", isDirectory = true)
-
     for (entry in entries) {
         val segments = entry.name.split(SEPARATOR).filter { it.isNotEmpty() }
         if (segments.isEmpty()) continue
-
         var current = root
         segments.forEachIndexed { index, segment ->
             val leaf = index == segments.lastIndex && !entry.isDirectory
@@ -21,23 +19,19 @@ internal fun buildArchiveTree(entries: List<ArchiveEntry>): ArchiveNode {
             val child = current.children.getOrPut(segment) {
                 ArchiveNode(path = path, name = segment, isDirectory = !leaf)
             }
-
             if (leaf) {
                 child.sizeBytes = entry.sizeBytes
                 child.compressedBytes = entry.compressedBytes
             }
-
             current = child
         }
     }
-
     aggregateSizes(root)
     return root
 }
 
 private fun aggregateSizes(node: ArchiveNode): Pair<Long, Long> {
     if (!node.isDirectory) return node.sizeBytes to node.compressedBytes
-
     var size = 0L
     var packed = 0L
     node.children.values.forEach { child ->
@@ -45,7 +39,6 @@ private fun aggregateSizes(node: ArchiveNode): Pair<Long, Long> {
         size += childSize
         packed += childPacked
     }
-
     node.sizeBytes = size
     node.compressedBytes = packed
     return size to packed
@@ -66,13 +59,11 @@ internal fun flattenArchive(
         compareByDescending<ArchiveNode> { it.isDirectory }
             .thenBy { it.name.lowercase() }
     )
-
     for (child in sorted) {
         val isOpen = child.isDirectory && child.path in expanded
         out.add(ArchiveRowState(child, depth, isOpen))
         if (isOpen) flattenArchive(child, expanded, depth + 1, out)
     }
-
     return out
 }
 

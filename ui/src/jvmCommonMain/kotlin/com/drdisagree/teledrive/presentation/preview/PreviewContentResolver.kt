@@ -1,7 +1,6 @@
 package com.drdisagree.teledrive.presentation.preview
 
 import com.drdisagree.teledrive.core.crypto.DriveKeys
-import com.drdisagree.teledrive.core.files.SafePaths
 import com.drdisagree.teledrive.core.media.ThumbnailStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -19,21 +18,18 @@ import com.drdisagree.teledrive.resources.preview_no_preview_for_type
 import com.drdisagree.teledrive.resources.preview_read_failed
 import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.files.AppStoragePaths
-import com.drdisagree.teledrive.core.files.CacheTrimmer
 import com.drdisagree.teledrive.core.files.FileNameUtils
 import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.dispatchers.DispatcherProvider
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.media.ApkIconExtractor
 import com.drdisagree.teledrive.core.media.MediaPart
-import com.drdisagree.teledrive.core.network.NetworkMonitor
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
 import com.drdisagree.teledrive.data.local.dao.CacheDao
 import com.drdisagree.teledrive.data.local.dao.FilePartDao
 import com.drdisagree.teledrive.data.local.entity.CacheEntryEntity
 import com.drdisagree.teledrive.data.local.entity.CacheEntryType
-import com.drdisagree.teledrive.domain.model.AutoDownload
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
@@ -55,8 +51,6 @@ class PreviewContentResolver(
     private val filePartDao: FilePartDao,
     private val settingsRepository: SettingsRepository,
     private val thumbnailStore: ThumbnailStore,
-    private val networkMonitor: NetworkMonitor,
-    private val cacheTrimmer: CacheTrimmer,
     private val dispatchers: DispatcherProvider
 ) {
 
@@ -67,7 +61,6 @@ class PreviewContentResolver(
 
     fun resolve(file: DriveFile): Flow<PreviewContent> = flow {
         emit(PreviewContent.Loading)
-
         val localPath = file.localPath?.takeIf { File(it).exists() }
         if (localPath != null) {
             emit(fromLocal(file, localPath))
@@ -84,15 +77,10 @@ class PreviewContentResolver(
         val isMedia = file.category == FileCategory.VIDEO || file.category == FileCategory.AUDIO
         val parts = if (isMedia) filePartDao.partsOf(file.id) else emptyList()
 
-        if (prefs.streamBeforeDownload && isMedia) {
-            cacheTrimmer.makeRoomFor(parts.mapNotNull { it.remoteFileId }.ifEmpty { listOf(remoteFileId) })
-        }
-
         if (prefs.streamBeforeDownload && isMedia && parts.isNotEmpty()) {
             val mediaParts = parts.mapNotNull { part ->
                 part.remoteFileId?.let { MediaPart(it, part.plainOffset, part.plainSize) }
             }
-
             if (mediaParts.size == parts.size &&
                 (!file.isEncrypted || driveKeys.exists(file.chatId))
             ) {
@@ -139,17 +127,12 @@ class PreviewContentResolver(
 
         // Only small files are fetched on open, so browsing stays instant and a large transfer
         // never starts unasked.
-        val autoFetchable = AutoDownload.allows(
-            settingsRepository.preferences.first(),
-            file.sizeBytes,
-            networkMonitor.currentStatus()
-        ) &&
+        val autoFetchable = file.sizeBytes <= AUTO_PREVIEW_LIMIT &&
                 (MimeTypes.isImage(file.mimeType) ||
                         isTextFile(file) ||
                         MimeTypes.isPdf(file.mimeType) ||
                         DocumentFormat.of(file.name) != null ||
                         MimeTypes.isApk(file.mimeType, file.name))
-
         if (!autoFetchable) {
             emit(PreviewContent.RequiresDownload(file.sizeBytes))
             return@flow
@@ -158,13 +141,11 @@ class PreviewContentResolver(
         val cached = fetchToCache(file) { transferred, total ->
             emit(PreviewContent.DownloadProgress(transferred, total))
         }
-
         if (cached == null) {
             emit(PreviewContent.Failed(Res.string.preview_fetch_failed))
         } else {
             cachedPaths[file.id] = cached.absolutePath
             emit(fromLocal(file, cached.absolutePath))
-
             if (file.isEncrypted && MimeTypes.isImage(file.mimeType)) {
                 runCatching { thumbnailStore.storeFromDecrypted(file.id, cached) }
             }
@@ -178,7 +159,6 @@ class PreviewContentResolver(
 
     private fun captureVideoFrame(file: DriveFile, parts: List<MediaPart>) {
         if (!file.isEncrypted || file.category != FileCategory.VIDEO) return
-
         scope.launch {
             runCatching { thumbnailStore.storeFromStream(file.id, parts, encrypted = true) }
         }
@@ -231,7 +211,6 @@ class PreviewContentResolver(
     private fun readApk(path: String): PreviewContent = runCatching {
         val file = File(path)
         val iconBytes = ApkIconExtractor.extractIconBytes(file)
-
         if (iconBytes != null) {
             PreviewContent.Image(iconBytes)
         } else {
@@ -250,10 +229,8 @@ class PreviewContentResolver(
                 if (count <= 0) break
                 read += count
             }
-
             buffer.copyOf(read)
         }
-
         PreviewContent.PlainText(String(bytes, Charsets.UTF_8), truncated)
     }.getOrElse { PreviewContent.Failed(Res.string.preview_read_failed) }
 
@@ -275,13 +252,11 @@ class PreviewContentResolver(
             FileNameUtils.sanitize(file.name),
             MAX_FILE_NAME_BYTES - prefix.encodeToByteArray().size
         )
-        val target = SafePaths.child(previewDir, prefix + name)
-
+        val target = File(previewDir, prefix + name)
         if (target.exists() && target.length() > 0) {
             cacheDao.touch(target.absolutePath, System.currentTimeMillis())
             return target
         }
-
         dropOlderPreviews(file.id, target)
 
         val remoteFileId = file.remoteFileId
@@ -289,9 +264,6 @@ class PreviewContentResolver(
             SafeLog.w(TAG, "Preview fetch skipped for ${file.id}: no remote file")
             return null
         }
-
-        cacheTrimmer.makeRoom()
-
         var tdlibPath: String? = null
         telegramClient.downloadDocument(remoteFileId)
             .collect { event ->
@@ -302,7 +274,6 @@ class PreviewContentResolver(
                     is TelegramDownloadEvent.Completed -> tdlibPath = event.localPath
                 }
             }
-
         val source = tdlibPath?.let(::File)?.takeIf { it.exists() }
         if (source == null) {
             SafeLog.w(
@@ -316,7 +287,6 @@ class PreviewContentResolver(
             if (file.isEncrypted) {
                 val key = driveKeys.get(file.chatId)
                     ?: error("Encryption key missing")
-
                 source.inputStream().buffered().use { input ->
                     target.outputStream().buffered().use { output ->
                         streamCrypto.decryptStream(key, input, output)
@@ -333,9 +303,7 @@ class PreviewContentResolver(
             target.delete()
             return null
         }
-
         runCatching { telegramClient.deleteLocalCopy(file.remoteFileId ?: return@runCatching) }
-
         val now = System.currentTimeMillis()
         cacheDao.upsert(
             CacheEntryEntity(
@@ -348,7 +316,6 @@ class PreviewContentResolver(
                 lastAccessAt = now
             )
         )
-
         return target
     }
 
@@ -364,6 +331,7 @@ class PreviewContentResolver(
     companion object {
         private const val TAG = "PreviewContent"
         private const val MAX_FILE_NAME_BYTES = 255
+        private const val AUTO_PREVIEW_LIMIT = 10L * 1024 * 1024
         private const val TEXT_LIMIT = 256 * 1024
     }
 }

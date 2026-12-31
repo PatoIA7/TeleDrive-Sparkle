@@ -52,7 +52,6 @@ internal fun BackupSetupStep(
             onPictures
         )
         ToggleCard(stringResource(Res.string.onboarding_toggle_movies), state.backupMovies, onMovies)
-
         Spacer(Modifier.height(16.dp))
         SectionLabel(stringResource(Res.string.onboarding_section_behavior))
         ToggleCard(
@@ -67,7 +66,6 @@ internal fun BackupSetupStep(
                 onWifiOnly
             )
         }
-
         Spacer(Modifier.height(32.dp))
         BigButton(
             label = if (finishing) "Syncing your drive…" else "Finish setup",

@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -102,7 +101,6 @@ internal fun PlayerControlsBar(
     var showAudioMenu by remember { mutableStateOf(false) }
     var showSubtitleMenu by remember { mutableStateOf(false) }
     var scrubTarget by remember { mutableStateOf<Float?>(null) }
-
     val fullscreen = LocalFullscreenController.current
     val trackWord = stringResource(Res.string.player_track)
     val audioTracks = remember(player, trackTick) { player.audioTracks(trackWord) }
@@ -116,12 +114,8 @@ internal fun PlayerControlsBar(
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            val seekRange = 0f..durationMs.coerceAtLeast(1).toFloat()
-            val seekState = remember(seekRange) { SliderState(trackRange = seekRange) }
-            seekState.value = scrubTarget ?: if (durationMs > 0) timeMs.toFloat() else 0f
-
             Slider(
-                state = seekState,
+                value = scrubTarget ?: if (durationMs > 0) timeMs.toFloat() else 0f,
                 onValueChange = { value ->
                     onInteraction()
                     scrubTarget = value
@@ -130,6 +124,7 @@ internal fun PlayerControlsBar(
                     scrubTarget?.let { target -> onSeekTo(target.toLong()) }
                     scrubTarget = null
                 },
+                valueRange = 0f..durationMs.coerceAtLeast(1).toFloat(),
                 thumb = {
                     Box(
                         modifier = Modifier
@@ -159,7 +154,6 @@ internal fun PlayerControlsBar(
                         )
                     }
                 }
-
                 val playPauseLabel = stringResource(
                     when {
                         finished -> Res.string.player_replay
@@ -183,7 +177,6 @@ internal fun PlayerControlsBar(
                         )
                     }
                 }
-
                 IconTooltip(label = stringResource(Res.string.player_skip_forward)) {
                     IconButton(onClick = {
                         onInteraction()
@@ -196,16 +189,13 @@ internal fun PlayerControlsBar(
                         )
                     }
                 }
-
                 Text(
                     text = Formatters.duration(scrubTarget?.toLong() ?: timeMs) +
                             " / " + Formatters.duration(durationMs),
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White
                 )
-
                 Box(modifier = Modifier.weight(1f))
-
                 Box {
                     TextButton(onClick = {
                         onInteraction()
@@ -213,7 +203,6 @@ internal fun PlayerControlsBar(
                     }) {
                         Text(text = "${rate}x", color = Color.White)
                     }
-
                     GlassDropdownMenu(
                         expanded = showRateMenu,
                         onDismissRequest = { showRateMenu = false }
@@ -229,7 +218,6 @@ internal fun PlayerControlsBar(
                         }
                     }
                 }
-
                 val repeatLabel = stringResource(
                     if (repeatOne) Res.string.player_repeat_one else Res.string.player_repeat_off
                 )
@@ -245,7 +233,6 @@ internal fun PlayerControlsBar(
                         )
                     }
                 }
-
                 if (!isAudio) {
                     Box {
                         val subtitlesLabel = stringResource(
@@ -255,7 +242,6 @@ internal fun PlayerControlsBar(
                                 Res.string.player_show_subtitles
                             }
                         )
-
                         IconTooltip(label = subtitlesLabel) {
                             IconButton(
                                 onClick = {
@@ -279,7 +265,6 @@ internal fun PlayerControlsBar(
                                 )
                             }
                         }
-
                         GlassDropdownMenu(
                             expanded = showSubtitleMenu,
                             onDismissRequest = { showSubtitleMenu = false }
@@ -292,7 +277,6 @@ internal fun PlayerControlsBar(
                                     onSelectTextTrack(null)
                                 }
                             )
-
                             textTracks.forEach { track ->
                                 TrackMenuItem(
                                     label = track.label,
@@ -306,7 +290,6 @@ internal fun PlayerControlsBar(
                         }
                     }
                 }
-
                 Box {
                     IconTooltip(label = stringResource(Res.string.player_audio_track)) {
                         IconButton(
@@ -327,7 +310,6 @@ internal fun PlayerControlsBar(
                             )
                         }
                     }
-
                     GlassDropdownMenu(
                         expanded = showAudioMenu,
                         onDismissRequest = { showAudioMenu = false }
@@ -344,7 +326,6 @@ internal fun PlayerControlsBar(
                         }
                     }
                 }
-
                 if (!isAudio) {
                     IconTooltip(label = stringResource(Res.string.player_scaling)) {
                         IconButton(onClick = {
@@ -363,11 +344,9 @@ internal fun PlayerControlsBar(
                         }
                     }
                 }
-
                 val muteLabel = stringResource(
                     if (muted) Res.string.player_unmute else Res.string.player_mute
                 )
-
                 IconTooltip(label = muteLabel) {
                     IconButton(onClick = {
                         onInteraction()
@@ -384,7 +363,6 @@ internal fun PlayerControlsBar(
                         )
                     }
                 }
-
                 fullscreen?.let { controller ->
                     val fullscreenLabel = stringResource(
                         if (controller.isFullscreen()) {
@@ -393,7 +371,6 @@ internal fun PlayerControlsBar(
                             Res.string.player_full_screen
                         }
                     )
-
                     IconTooltip(label = fullscreenLabel) {
                         IconButton(onClick = {
                             onInteraction()

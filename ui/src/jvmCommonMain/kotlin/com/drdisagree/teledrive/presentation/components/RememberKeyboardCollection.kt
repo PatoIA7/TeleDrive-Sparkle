@@ -24,7 +24,6 @@ fun rememberKeyboardCollection(
     val scope = rememberCoroutineScope()
     val currentIsItem by rememberUpdatedState(isItem)
     val currentState = rememberSaveable(state) { mutableIntStateOf(0) }
-
     return remember(state) {
         KeyboardCollectionState(
             currentState = currentState,
@@ -56,7 +55,6 @@ fun rememberKeyboardCollection(
     val scope = rememberCoroutineScope()
     val currentIsItem by rememberUpdatedState(isItem)
     val currentState = rememberSaveable(state) { mutableIntStateOf(0) }
-
     return remember(state, horizontal) {
         KeyboardCollectionState(
             currentState = currentState,
@@ -89,7 +87,6 @@ fun rememberKeyboardCollection(
 @Composable
 private fun RestoreFocusOnChange(keyboard: KeyboardCollectionState, count: () -> Int) {
     LaunchedEffect(keyboard) { keyboard.claimHandoff() }
-
     LaunchedEffect(keyboard) {
         snapshotFlow(count).drop(1).collect { keyboard.onCountChanged() }
     }

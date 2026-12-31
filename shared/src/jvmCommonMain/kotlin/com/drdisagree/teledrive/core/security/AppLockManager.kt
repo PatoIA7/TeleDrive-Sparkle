@@ -19,22 +19,18 @@ class AppLockManager(
 
     suspend fun onAppStarted() {
         val prefs = settingsRepository.preferences.first()
-
         if (!prefs.appLockEnabled) {
             _locked.value = false
             return
         }
-
         if (!initialized) {
             initialized = true
             _locked.value = true
             return
         }
-
         val elapsedMinutes = backgroundedAt?.let {
             (System.nanoTime() / 1_000_000 - it) / 60_000
         }
-
         if (elapsedMinutes != null && elapsedMinutes >= prefs.autoLockTimeoutMinutes) {
             _locked.value = true
         }

@@ -19,7 +19,6 @@ internal object ArchiveListing {
                         isDirectory = entry.isDirectory
                     )
                 }
-
                 return PreviewContent.Archive(entries, labelOf(reader.format))
             } finally {
                 reader.close()

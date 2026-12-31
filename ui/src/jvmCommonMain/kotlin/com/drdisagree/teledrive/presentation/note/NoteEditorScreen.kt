@@ -99,7 +99,6 @@ fun NoteEditorScreen(
         floatingActionButton = {
             if (!state.loading) {
                 val canSave = body.text.isNotBlank() && !state.saving
-
                 IconTooltip(label = stringResource(Res.string.note_save)) {
                     FloatingActionButton(
                         onClick = { if (canSave) viewModel.save() },
@@ -127,7 +126,6 @@ fun NoteEditorScreen(
             LoadingState(modifier = Modifier.padding(padding))
             return@GlassScaffold
         }
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -148,7 +146,6 @@ fun NoteEditorScreen(
                 colors = borderlessColors(),
                 modifier = Modifier.fillMaxWidth()
             )
-
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             MarkdownToolbar(
                 enabled = !state.saving,
@@ -158,7 +155,6 @@ fun NoteEditorScreen(
                 }
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
             TextField(
                 value = body,
                 onValueChange = {

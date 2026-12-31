@@ -122,7 +122,6 @@ fun TrashScreen(
     val lifted by rememberToolbarLift(listState)
     val allSelected = state.rows.any { it.selectable } &&
             state.selection.size == state.rows.count { it.selectable }
-
     val dragSelect = rememberDragSelect(
         listState = listState,
         onStart = viewModel::startRangeSelection,
@@ -135,12 +134,10 @@ fun TrashScreen(
         },
         onEnd = viewModel::endRangeSelection
     )
-
     val keyboard = rememberKeyboardCollection(listState)
     val selectableIdAt: (Int) -> String? = { index ->
         state.rows.getOrNull(index)?.takeIf { it.selectable }?.item?.id
     }
-
     val shortcuts = CollectionShortcuts(
         onToggleSelect = { index -> selectableIdAt(index)?.let(viewModel::toggleSelection) },
         onSelectAll = viewModel::selectAll,
@@ -196,7 +193,6 @@ fun TrashScreen(
                                 } else {
                                     stringResource(Res.string.common_select_all)
                                 }
-
                                 IconTooltip(label = selectAllLabel) {
                                     IconButton(
                                         onClick = {
@@ -213,7 +209,6 @@ fun TrashScreen(
                                         )
                                     }
                                 }
-
                                 IconTooltip(label = stringResource(Res.string.common_restore)) {
                                     IconButton(onClick = viewModel::restoreSelected) {
                                         Icon(
@@ -222,7 +217,6 @@ fun TrashScreen(
                                         )
                                     }
                                 }
-
                                 IconTooltip(label = stringResource(Res.string.common_delete_forever)) {
                                     IconButton(onClick = { confirmDeleteSelected = true }) {
                                         Icon(
@@ -286,7 +280,6 @@ fun TrashScreen(
             )
             return@GlassScaffold
         }
-
         Box {
             LazyColumn(
                 state = listState,
@@ -304,7 +297,6 @@ fun TrashScreen(
                     val selected = row.selectable && item.id in state.selection
                     val expandLabel = stringResource(Res.string.common_expand)
                     val collapseLabel = stringResource(Res.string.common_collapse)
-
                     Row(
                         modifier = Modifier
                             .keyboardCollectionItem(keyboard, index)
@@ -376,7 +368,6 @@ fun TrashScreen(
                                 )
                             }
                         }
-
                         Spacer(Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -385,7 +376,6 @@ fun TrashScreen(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-
                             Text(
                                 text = if (row.depth == 0) {
                                     stringResource(
@@ -399,10 +389,8 @@ fun TrashScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-
                         if (row.expandable) {
                             val toggleLabel = if (row.expanded) collapseLabel else expandLabel
-
                             IconTooltip(label = toggleLabel) {
                                 IconButton(
                                     onClick = { viewModel.toggleExpanded(item.id) },
@@ -422,14 +410,7 @@ fun TrashScreen(
                     }
                 }
             }
-
-            VerticalScrollbar(
-                listState,
-                PaddingValues(
-                    top = padding.calculateTopPadding(),
-                    bottom = padding.calculateBottomPadding()
-                )
-            )
+            VerticalScrollbar(listState, PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()))
         }
     }
 
@@ -446,7 +427,6 @@ fun TrashScreen(
             onDismiss = { confirmEmpty = false }
         )
     }
-
     if (confirmDeleteSelected) {
         ConfirmDialog(
             title = stringResource(Res.string.trash_delete_permanently),

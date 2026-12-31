@@ -24,7 +24,6 @@ class ChangeBatcherTest {
             changes.emit(MessageChange.Updated(it.toLong()))
             delay(10)
         }
-
         delay(BURST_WINDOW * 2)
         job.cancel()
 

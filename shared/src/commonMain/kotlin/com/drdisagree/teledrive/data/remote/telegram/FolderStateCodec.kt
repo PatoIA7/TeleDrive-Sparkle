@@ -23,7 +23,6 @@ internal object FolderStateCodec {
                 ))
             )
         } ?: root
-
         return json.encodeToString(
             JsonObject.serializer(),
             ExtraFields.appendTo(withEntries, state.extra)
@@ -34,7 +33,6 @@ internal object FolderStateCodec {
         val root = json.parseToJsonElement(payload).jsonObject
         val state = json.decodeFromJsonElement(RemoteFolderState.serializer(), root)
         val entries = root[FOLDERS_KEY]?.jsonArray.orEmpty()
-
         return state.copy(
             folders = state.folders.mapIndexed { index, entry ->
                 entry.copy(extra = ExtraFields.unknownIn(entries[index].jsonObject, entryFields))

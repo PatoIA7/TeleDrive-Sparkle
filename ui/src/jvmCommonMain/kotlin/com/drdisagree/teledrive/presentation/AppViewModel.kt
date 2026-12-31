@@ -19,7 +19,6 @@ import com.drdisagree.teledrive.domain.repository.SyncRepository
 import com.drdisagree.teledrive.domain.repository.TelegramAuthRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.delay
 import com.drdisagree.teledrive.presentation.platform.PowerSaveMonitor
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -41,8 +40,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.time.Duration.Companion.milliseconds
 
 class AppViewModel(
     private val settingsRepository: SettingsRepository,
@@ -72,12 +69,8 @@ class AppViewModel(
     private val _pendingUpdate = MutableStateFlow<AppRelease?>(null)
     val pendingUpdate: StateFlow<AppRelease?> = _pendingUpdate.asStateFlow()
 
-    private val _switchingDrive = MutableStateFlow(false)
-    val switchingDrive: StateFlow<Boolean> = _switchingDrive.asStateFlow()
-
     @Volatile
     private var driveReady = false
-
     private var following: Job? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -108,28 +101,23 @@ class AppViewModel(
     init {
         viewModelScope.launch {
             appLockManager.onAppStarted()
-            backupRepository.refreshActiveSessions()
+            backupRepository.refreshActiveSession()
             val started = telegramAuthRepository.startFromStoredCredentials()
             if (started is AppResult.Failure) _sessionBroken.value = true
         }
-
         checkForUpdate()
-
         updateNotices.found
             .onEach { release -> _pendingUpdate.value = release }
             .launchIn(viewModelScope)
-
         telegramAuthRepository.sessionRevoked
             .onEach { if (uiState.value.onboardingComplete) _sessionRevoked.value = true }
             .launchIn(viewModelScope)
-
         combine(telegramAuthRepository.authState, uiState) { auth, ui ->
             !ui.loading && ui.onboardingComplete && auth == TelegramAuthState.WaitingForPhoneNumber
         }
             .filter { it }
             .onEach { _sessionRevoked.value = true }
             .launchIn(viewModelScope)
-
         combine(
             telegramAuthRepository.authState.map { it == TelegramAuthState.Ready },
             uiState.map { it.onboardingComplete }
@@ -144,12 +132,10 @@ class AppViewModel(
             .filter { it }
             .onEach {
                 channelRepository.refreshKnown()
-
                 if (channelRepository.activeDriveMissing()) {
                     _driveMissing.tryEmit(Unit)
                     return@onEach
                 }
-
                 driveReady = true
                 syncRepository.syncOnStart()
                 catchUpBackup()
@@ -221,30 +207,8 @@ class AppViewModel(
                     )
                 }
             }
-
             _sessionBroken.value = false
             _sessionRevoked.value = false
-        }
-    }
-
-    suspend fun openDrive(chatId: Long): Boolean {
-        val target = channelRepository.observeChannels().first().firstOrNull { it.chatId == chatId }
-        if (target == null || target.isActive) return false
-
-        val indicator = viewModelScope.launch {
-            delay(SWITCH_INDICATOR_DELAY_MS.milliseconds)
-            _switchingDrive.value = true
-        }
-
-        return try {
-            viewModelScope.launch { channelRepository.switchTo(chatId) }
-
-            withTimeoutOrNull(SWITCH_TIMEOUT_MS.milliseconds) {
-                settingsRepository.preferences.first { it.storageChatId == chatId }
-            } != null
-        } finally {
-            indicator.cancel()
-            _switchingDrive.value = false
         }
     }
 
@@ -258,7 +222,5 @@ class AppViewModel(
 
     private companion object {
         const val UPDATE_CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
-        const val SWITCH_INDICATOR_DELAY_MS = 300L
-        const val SWITCH_TIMEOUT_MS = 10_000L
     }
 }

@@ -125,10 +125,8 @@ fun HomeScreen(
     var lastConnectionStatus by remember { mutableStateOf<ConnectionStatus?>(null) }
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
-
     var shownSync by remember { mutableStateOf(pendingSync) }
     if (pendingSync.visible) shownSync = pendingSync
-
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val lifecycleOwner = LocalLifecycleOwner.current
     val permissionRequester = LocalPermissionRequester.current
@@ -165,7 +163,6 @@ fun HomeScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshPermissions()
         }
-
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
@@ -177,7 +174,6 @@ fun HomeScreen(
         known = !state.loading,
         claimFirstConnect = viewModel::claimFirstConnect
     )
-
     CollectSnackbarMessages(viewModel.messages, snackbarHostState)
 
     GlassScaffold(
@@ -193,7 +189,6 @@ fun HomeScreen(
                         exit = fadeOut() + shrinkVertically()
                     ) {
                         val shown = status ?: lastConnectionStatus
-
                         if (shown != null) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 ConnectionDot(status = shown.indicator)
@@ -202,7 +197,6 @@ fun HomeScreen(
                             }
                         }
                     }
-
                     lastConnectionStatus = status ?: lastConnectionStatus
                 },
                 actions = {
@@ -218,10 +212,8 @@ fun HomeScreen(
                             }
                         }
                     }
-
                     state.activeChannel?.let { channel ->
                         val driveCount by viewModel.driveCount.collectAsStateWithLifecycle()
-
                         IconTooltip(label = stringResource(Res.string.home_open_drives)) {
                             IconButton(
                                 onClick = onOpenChannels,
@@ -257,10 +249,8 @@ fun HomeScreen(
             )
             return@GlassScaffold
         }
-
         Box {
             val homeListState = rememberLazyListState()
-
             LazyColumn(
                 state = homeListState,
                 modifier = Modifier.fillMaxSize(),
@@ -285,7 +275,6 @@ fun HomeScreen(
                         }
                     }
                 }
-
                 if (capabilities.supportsAutoBackup) {
                     item(key = "backup") {
                         Column(Modifier.animateItem()) {
@@ -304,7 +293,6 @@ fun HomeScreen(
                         }
                     }
                 }
-
                 if (pendingSync.visible) {
                     item(key = "pending-sync") {
                         Column(Modifier.animateItem()) {
@@ -312,7 +300,6 @@ fun HomeScreen(
                         }
                     }
                 }
-
                 if (state.favoriteFolders.isNotEmpty()) {
                     item(key = "favorites") {
                         Column(Modifier.animateItem()) {
@@ -346,16 +333,13 @@ fun HomeScreen(
                         }
                     }
                 }
-
                 if (state.showRecentSection && state.recentFiles.isNotEmpty()) {
                     item(key = "recent") {
                         Column(Modifier.animateItem()) {
                             SectionHeader(stringResource(Res.string.home_section_recent))
                             Spacer(Modifier.height(8.dp))
-
                             val recentState = rememberLazyListState()
                             val recentKeyboard = rememberKeyboardCollection(recentState, horizontal = true)
-
                             Column(Modifier.horizontalBleed(16.dp)) {
                                 LazyRow(
                                     state = recentState,
@@ -405,7 +389,6 @@ fun HomeScreen(
                                         }
                                     }
                                 }
-
                                 HorizontalScrollbar(
                                     recentState,
                                     Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp)
@@ -414,7 +397,6 @@ fun HomeScreen(
                         }
                     }
                 }
-
                 if (state.storage.any { it.totalBytes > 0 }) {
                     item(key = "storage") {
                         Column(Modifier.animateItem()) {
@@ -431,7 +413,6 @@ fun HomeScreen(
                         }
                     }
                 }
-
                 if (state.totalFiles == 0 && !state.rebuilding && state.favoriteFolders.isEmpty()) {
                     item(key = "empty") {
                         Column(Modifier.animateItem()) {
@@ -445,7 +426,6 @@ fun HomeScreen(
                         }
                     }
                 }
-
                 item(key = "collections") {
                     Column(Modifier.animateItem()) {
                         CollectionLinks(
@@ -460,14 +440,7 @@ fun HomeScreen(
                     }
                 }
             }
-
-            VerticalScrollbar(
-                homeListState,
-                PaddingValues(
-                    top = padding.calculateTopPadding(),
-                    bottom = padding.calculateBottomPadding()
-                )
-            )
+            VerticalScrollbar(homeListState, PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()))
         }
     }
 }

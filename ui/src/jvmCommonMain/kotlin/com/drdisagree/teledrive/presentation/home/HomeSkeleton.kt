@@ -59,7 +59,6 @@ fun HomeSkeleton(
                 )
             }
         }
-
         if (sections.showRecent) {
             item {
                 Column {
@@ -71,7 +70,6 @@ fun HomeSkeleton(
                 }
             }
         }
-
         item {
             Column {
                 SectionHeaderSkeleton(brush)
@@ -83,7 +81,6 @@ fun HomeSkeleton(
                 )
             }
         }
-
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 repeat(linkCount) { CollectionRowSkeleton(brush) }

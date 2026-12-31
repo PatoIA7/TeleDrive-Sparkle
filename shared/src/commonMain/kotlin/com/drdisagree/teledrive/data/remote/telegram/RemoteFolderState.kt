@@ -15,7 +15,6 @@ data class RemoteFolderState(
     @SerialName("f") val folders: List<RemoteFolderEntry> = emptyList(),
     @SerialName("d") val deleted: List<RemoteFolderTombstone> = emptyList(),
     @SerialName("ix") val indexMessageId: Long? = null,
-    @SerialName("co") val captionOverrides: List<RemoteCaptionOverride> = emptyList(),
     @Transient val extra: Map<String, JsonElement> = emptyMap()
 ) {
 

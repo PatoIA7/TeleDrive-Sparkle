@@ -20,14 +20,12 @@ class WorkTransferScheduler(
     override fun kick(allowMetered: Boolean) {
         val workManager = WorkManager.getInstance(context)
         val pending = workManager.getWorkInfosForUniqueWork(TransferQueueWorker.UNIQUE_NAME)
-
         pending.addListener(
             {
                 val states = runCatching { pending.get() }
                     .getOrNull()
                     .orEmpty()
                     .map { it.state }
-
                 enqueue(
                     allowMetered = allowMetered,
                     policy = when {
@@ -63,7 +61,6 @@ class WorkTransferScheduler(
                 if (expedited) setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             }
             .build()
-
         WorkManager.getInstance(context).enqueueUniqueWork(
             TransferQueueWorker.UNIQUE_NAME,
             policy,

@@ -27,7 +27,6 @@ internal fun PasswordStep(
     onSubmit: (String) -> Unit
 ) {
     var password by rememberSaveable { mutableStateOf("") }
-
     OnboardingPage(
         icon = Icons.Filled.Lock,
         title = stringResource(Res.string.onboarding_two_step_verification),
@@ -42,7 +41,6 @@ internal fun PasswordStep(
             password = true,
             enabled = !working
         )
-
         ErrorAndAction(
             working = working,
             error = error,

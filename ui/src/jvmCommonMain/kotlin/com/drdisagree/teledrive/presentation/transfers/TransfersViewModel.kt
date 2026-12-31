@@ -2,7 +2,6 @@ package com.drdisagree.teledrive.presentation.transfers
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.drdisagree.teledrive.core.transfer.RateLimitWaits
 import com.drdisagree.teledrive.data.repository.ActiveChannel
 import com.drdisagree.teledrive.domain.model.TransferSection
 import com.drdisagree.teledrive.domain.model.TransferTask
@@ -18,8 +17,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalCoroutinesApi::class)
 class TransfersViewModel(
     private val transferRepository: TransferRepository,
-    private val activeChannel: ActiveChannel,
-    rateLimitWaits: RateLimitWaits
+    private val activeChannel: ActiveChannel
 ) : ViewModel() {
 
     private val rows = activeChannel.observe().flatMapLatest { chatId ->
@@ -38,7 +36,6 @@ class TransfersViewModel(
         completed: List<TransferTask>
     ): List<List<TransferTask>> {
         val seen = mutableSetOf<String>()
-
         return listOf(
             active.sortedWith(TRANSFER_ORDER).filterUnseen(seen),
             paused.sortedWith(TRANSFER_ORDER).filterUnseen(seen),
@@ -59,11 +56,7 @@ class TransfersViewModel(
         ) { counts -> counts.toList() }
     }
 
-    val uiState: StateFlow<TransfersUiState> = combine(
-        rows,
-        totals,
-        rateLimitWaits.resumeTimes
-    ) { sections, counts, resumeTimes ->
+    val uiState: StateFlow<TransfersUiState> = combine(rows, totals) { sections, counts ->
         TransfersUiState(
             active = sections[0],
             paused = sections[1],
@@ -73,7 +66,6 @@ class TransfersViewModel(
             pausedTotal = counts[1],
             failedTotal = counts[2],
             completedTotal = counts[3],
-            resumeTimes = resumeTimes,
             loading = false
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransfersUiState())

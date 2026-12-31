@@ -59,14 +59,12 @@ class KeyboardCollectionState internal constructor(
 
     internal fun canFocus(index: Int): Boolean {
         if (containerTabStop && !itemFocusAllowed) return false
-
         val visible = cells()
         val anchor = if (isItem(current) && visible.any { it.index == current }) {
             current
         } else {
             visible.firstOrNull { isItem(it.index) }?.index ?: current
         }
-
         return index == anchor || index == focusedIndex
     }
 
@@ -92,12 +90,9 @@ class KeyboardCollectionState internal constructor(
         if (event.type == KeyEventType.KeyDown && containerTabStop && containerFocused) {
             return enterFromContainer(event)
         }
-
         if (event.type != KeyEventType.KeyDown || !focusInItem) return false
-
         restorePending = false
         KeyboardHandoff.armed = false
-
         val command = event.isCtrlPressed || event.isMetaPressed
         val alt = event.isAltPressed
         val plain = !command && !alt && !event.isShiftPressed
@@ -105,7 +100,6 @@ class KeyboardCollectionState internal constructor(
         val vertical = plain && !horizontal
         val across = plain && (horizontal || columns > 1)
         val index = current
-
         return when {
             onItem && (event.key == Key.Enter || event.key == Key.NumPadEnter) -> {
                 KeyboardHandoff.armed = true
@@ -189,7 +183,6 @@ class KeyboardCollectionState internal constructor(
         val plain = !event.isCtrlPressed && !event.isMetaPressed && !event.isAltPressed &&
                 !event.isShiftPressed
         if (!plain || event.key !in ENTER_KEYS) return false
-
         itemFocusAllowed = true
         focusIndex(
             when (event.key) {
@@ -198,7 +191,6 @@ class KeyboardCollectionState internal constructor(
                 else -> current.takeIf(isItem) ?: firstItem()
             }
         )
-
         return true
     }
 
@@ -211,7 +203,6 @@ class KeyboardCollectionState internal constructor(
         var target = current + direction
         while (target in 0 until totalCount() && !isItem(target)) target += direction
         if (target !in 0 until totalCount()) return false
-
         focusIndex(target)
         return true
     }
@@ -224,14 +215,12 @@ class KeyboardCollectionState internal constructor(
 
     private fun acrossMove(direction: Int): Boolean {
         if (!exitAtEdges) return step(direction).let { true }
-
         val here = cells().firstOrNull { it.index == current } ?: return step(direction)
         val next = cells().firstOrNull { it.index == current + direction }
         val rowEnds = next == null || next.row != here.row || !isItem(next.index)
         if (!horizontal && rowEnds && cells().any { it.index == current + direction }) {
             return direction > 0
         }
-
         return step(direction)
     }
 
@@ -252,7 +241,6 @@ class KeyboardCollectionState internal constructor(
                 focusNow(current)
                 return@launch
             }
-
             val target = rowNeighbour(here, direction) ?: run {
                 scrollBy(direction * here.height.toFloat())
                 rowNeighbour(here, direction)
@@ -266,7 +254,6 @@ class KeyboardCollectionState internal constructor(
             isItem(cell.index) && if (direction > 0) cell.row > here.row else cell.row < here.row
         }
         if (candidates.isEmpty()) return null
-
         val row = if (direction > 0) candidates.minOf { it.row } else candidates.maxOf { it.row }
         return candidates.filter { it.row == row }.minBy { abs(it.column - here.column) }
     }
@@ -275,10 +262,8 @@ class KeyboardCollectionState internal constructor(
         scope.launch {
             val here = cells().firstOrNull { it.index == current }
             scrollBy(direction * viewportHeight().toFloat())
-
             val visible = cells().filter { isItem(it.index) && it.top >= 0 }
             if (visible.isEmpty()) return@launch
-
             val row = if (direction > 0) visible.maxOf { it.row } else visible.minOf { it.row }
             val column = here?.column ?: 0
             val target = visible.filter { it.row == row }.minBy { abs(it.column - column) }
@@ -292,13 +277,11 @@ class KeyboardCollectionState internal constructor(
 
     private suspend fun focusNow(index: Int) {
         if (totalCount() == 0) return
-
         itemFocusAllowed = true
         var target = index.coerceIn(0, totalCount() - 1)
         while (target > 0 && !isItem(target)) target--
         current = target
         if (cells().none { it.index == target }) reveal(target)
-
         repeat(FOCUS_ATTEMPTS) {
             runCatching { requester(target).requestFocus() }
             withFrameNanos { }

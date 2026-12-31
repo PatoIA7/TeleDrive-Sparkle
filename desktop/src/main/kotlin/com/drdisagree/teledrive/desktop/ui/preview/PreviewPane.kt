@@ -103,7 +103,6 @@ internal fun PreviewPane(
 
         else -> false
     }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -128,7 +127,6 @@ internal fun PreviewPane(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(bottom = 20.dp)
                 )
-
                 if (current.total > 0) {
                     LinearWavyProgressIndicator(
                         progress = {
@@ -139,7 +137,6 @@ internal fun PreviewPane(
                 } else {
                     LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
-
                 Text(
                     text = stringResource(
                         Res.string.preview_progress_bytes,
@@ -155,7 +152,6 @@ internal fun PreviewPane(
 
             is PreviewContent.Image -> {
                 var undecodable by remember(current.model) { mutableStateOf(false) }
-
                 if (undecodable) {
                     EmptyState(
                         icon = Icons.Filled.BrokenImage,
@@ -166,7 +162,6 @@ internal fun PreviewPane(
                         zoomSpec = ZoomSpec(maxZoomFactor = MAX_ZOOM)
                     )
                     var imageSize by remember(current.model) { mutableStateOf(Size.Unspecified) }
-
                     LaunchedEffect(imageSize) {
                         if (imageSize.isSpecified) {
                             zoomState.setContentLocation(
@@ -174,11 +169,9 @@ internal fun PreviewPane(
                             )
                         }
                     }
-
                     val imageModifier = Modifier
                         .fillMaxSize()
                         .zoomable(state = zoomState, onClick = { onImageClick() })
-
                     val animated = rememberAnimatedGif(current.model, file.mimeType)
                     if (animated != null) {
                         LaunchedEffect(animated) {
@@ -187,7 +180,6 @@ internal fun PreviewPane(
                                 animated.codec.height.toFloat()
                             )
                         }
-
                         Image(
                             bitmap = animated.animate(),
                             contentDescription = file.name,
@@ -206,7 +198,6 @@ internal fun PreviewPane(
                                         SafeLog.w(TAG, "Image decode failed", state.result.throwable)
                                         undecodable = true
                                     }
-
                                     is AsyncImagePainter.State.Success ->
                                         imageSize = state.painter.intrinsicSize
 
@@ -292,7 +283,6 @@ internal fun PreviewPane(
 
             is PreviewContent.PlainText -> Box {
                 val textScroll = rememberScrollState()
-
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -314,7 +304,6 @@ internal fun PreviewPane(
                             onOpenUrl = { url -> urlOpener.open(url) }
                         )
                     }
-
                     if (current.truncated) {
                         Text(
                             text = stringResource(Res.string.preview_truncated_download_view),
@@ -323,13 +312,11 @@ internal fun PreviewPane(
                         )
                     }
                 }
-
                 VerticalScrollbar(textScroll)
             }
 
             is PreviewContent.Archive -> Box {
                 val archiveListState = rememberLazyListState()
-
                 LazyColumn(
                     state = archiveListState,
                     modifier = Modifier.fillMaxSize(),
@@ -352,7 +339,6 @@ internal fun PreviewPane(
                                 modifier = Modifier.size(20.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-
                             Text(
                                 text = entry.name,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -360,7 +346,6 @@ internal fun PreviewPane(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-
                             if (!entry.isDirectory) {
                                 Text(
                                     text = Formatters.bytes(entry.sizeBytes),
@@ -371,7 +356,6 @@ internal fun PreviewPane(
                         }
                     }
                 }
-
                 VerticalScrollbar(archiveListState)
             }
 
@@ -401,15 +385,12 @@ private fun FullscreenPdfViewer(
 ) {
     val controller = LocalFullscreenController.current
     val fullscreen = controller?.isFullscreen() == true
-
     LaunchedEffect(fullscreen) { onChromeVisibilityChange(!fullscreen) }
-
     DisposableEffect(controller) {
         onDispose {
             if (controller != null && controller.isFullscreen()) controller.toggle()
         }
     }
-
     PdfViewer(
         path = path,
         contentPadding = PaddingValues(top = if (fullscreen) 0.dp else TOP_BAR_INSET),

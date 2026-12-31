@@ -35,10 +35,8 @@ fun TransferThumbnail(
     val category = remember(transfer.displayName) {
         FileCategory.fromMimeType(MimeTypes.fromFileName(transfer.displayName))
     }
-
     val canHaveThumbnail = transfer.fileId != null &&
             ThumbnailSupport.supports(transfer.displayName, MimeTypes.fromFileName(transfer.displayName))
-
     var failed by remember(transfer.fileId) { mutableStateOf(false) }
     val fileId = transfer.fileId
     val showsPreview = canHaveThumbnail && fileId != null && !failed

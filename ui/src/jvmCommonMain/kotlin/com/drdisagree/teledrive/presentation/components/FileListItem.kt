@@ -57,7 +57,6 @@ fun FileListItem(
     } else {
         Color.Transparent
     }
-
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -82,7 +81,6 @@ fun FileListItem(
                     .size(if (compact) 38.dp else 48.dp)
                     .clip(MaterialTheme.shapes.medium)
             )
-
             if (checked) {
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
@@ -94,7 +92,6 @@ fun FileListItem(
                 )
             }
         }
-
         Spacer(Modifier.width(if (compact) 10.dp else 14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,7 +103,6 @@ fun FileListItem(
                     modifier = Modifier.weight(1f, fill = false)
                 )
             }
-
             if (!compact) {
                 Text(
                     text = stringResource(
@@ -119,7 +115,6 @@ fun FileListItem(
                 )
             }
         }
-
         if (file.isFavorite && showFavorite) {
             Spacer(Modifier.width(6.dp))
             Icon(
@@ -129,7 +124,6 @@ fun FileListItem(
                 tint = MaterialTheme.colorScheme.tertiary
             )
         }
-
         if (file.isAvailableOffline && showAvailableOffline) {
             Spacer(Modifier.width(6.dp))
             Icon(
@@ -141,12 +135,10 @@ fun FileListItem(
                 tint = MaterialTheme.colorScheme.secondary
             )
         }
-
         if (status != null) {
             Spacer(Modifier.width(8.dp))
             status()
         }
-
         Spacer(Modifier.width(8.dp))
         BackupStateBadge(file = file)
     }

@@ -33,7 +33,6 @@ fun OfflineFileStatus(
         onDevice -> OfflineFileState.ON_DEVICE
         else -> OfflineFileState.MISSING
     }
-
     Crossfade(targetState = state, modifier = modifier.size(18.dp)) { current ->
         Box(contentAlignment = Alignment.Center) {
             when (current) {
@@ -51,7 +50,6 @@ fun OfflineFileStatus(
                     val ringModifier = Modifier
                         .size(16.dp)
                         .semantics { contentDescription = label }
-
                     if (progress != null) {
                         CircularProgressIndicator(
                             progress = { progress },

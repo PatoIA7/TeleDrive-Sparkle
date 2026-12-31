@@ -19,7 +19,6 @@ class AndroidPowerMonitor(private val context: Context) : PowerMonitor {
                 trySend(intent.isPluggedIn())
             }
         }
-
         val sticky = ContextCompat.registerReceiver(
             context,
             receiver,
@@ -27,7 +26,6 @@ class AndroidPowerMonitor(private val context: Context) : PowerMonitor {
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
         trySend(sticky.isPluggedIn())
-
         awaitClose { context.unregisterReceiver(receiver) }
     }.distinctUntilChanged()
 

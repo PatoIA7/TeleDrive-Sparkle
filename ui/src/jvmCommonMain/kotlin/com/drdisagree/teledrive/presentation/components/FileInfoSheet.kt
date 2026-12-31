@@ -170,7 +170,6 @@ private fun InfoRow(
                 .padding(end = 16.dp)
                 .weight(0.35f)
         )
-
         Text(
             text = value,
             style = if (monospace) {

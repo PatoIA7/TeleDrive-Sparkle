@@ -27,7 +27,6 @@ fun MarkdownText(
             override fun openUri(uri: String) = openUrl(uri)
         }
     }
-
     CompositionLocalProvider(
         LocalUriHandler provides uriHandler,
         LocalDensity provides Density(density.density, density.fontScale * textScale)

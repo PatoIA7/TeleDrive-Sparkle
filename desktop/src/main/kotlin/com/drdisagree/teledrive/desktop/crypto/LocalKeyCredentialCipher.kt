@@ -38,11 +38,9 @@ class LocalKeyCredentialCipher(
             restrictPermissions()
             return stored
         }
-
         val fresh = ByteArray(KEY_SIZE).also(random::nextBytes)
         keyFile.parentFile?.mkdirs()
         restrictPermissions()
-
         val path = keyFile.toPath()
         Files.deleteIfExists(path)
         if (posix) {
@@ -50,14 +48,12 @@ class LocalKeyCredentialCipher(
         } else {
             Files.createFile(path)
         }
-
         Files.write(path, fresh)
         return fresh
     }
 
     private fun restrictPermissions() {
         if (!posix) return
-
         runCatching {
             keyFile.parentFile?.let { Files.setPosixFilePermissions(it.toPath(), DIRECTORY_PERMISSIONS) }
             if (keyFile.exists()) Files.setPosixFilePermissions(keyFile.toPath(), FILE_PERMISSIONS)
@@ -72,7 +68,6 @@ class LocalKeyCredentialCipher(
             SecretKeySpec(masterKey(), ALGORITHM),
             GCMParameterSpec(TAG_BITS, nonce)
         )
-
         val sealed = cipher.doFinal(plaintext)
         return ByteBuffer.allocate(nonce.size + sealed.size).put(nonce).put(sealed).array()
     }
@@ -80,14 +75,12 @@ class LocalKeyCredentialCipher(
     override fun decrypt(ciphertext: ByteArray): ByteArray {
         val nonce = ciphertext.copyOfRange(0, NONCE_SIZE)
         val sealed = ciphertext.copyOfRange(NONCE_SIZE, ciphertext.size)
-
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(
             Cipher.DECRYPT_MODE,
             SecretKeySpec(masterKey(), ALGORITHM),
             GCMParameterSpec(TAG_BITS, nonce)
         )
-
         return cipher.doFinal(sealed)
     }
 

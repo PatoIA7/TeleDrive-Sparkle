@@ -59,12 +59,10 @@ internal fun AlbumGrid(
         )
         return
     }
-
     val gridState = rememberLazyGridState()
     val keyboard = rememberKeyboardCollection(gridState, columns)
     val pointer = LocalPlatformCapabilities.current.usesPointerSelection
     var highlighted by remember { mutableStateOf<String?>(null) }
-
     Box {
         LazyVerticalGrid(
             state = gridState,
@@ -93,7 +91,6 @@ internal fun AlbumGrid(
                 key = { _, album -> album.gridKey() }
             ) { index, album ->
                 val key = album.gridKey()
-
                 AlbumCard(
                     album = album,
                     onClick = {
@@ -131,7 +128,6 @@ internal fun AlbumGrid(
                 )
             }
         }
-
         VerticalScrollbar(gridState, PaddingValues(top = topPadding, bottom = bottomPadding))
     }
 }

@@ -60,7 +60,6 @@ class PartDownloader(
                     error("Part ${part.partIndex + 1} was not written completely")
                 }
             }
-
             runCatching { telegramClient.deleteLocalCopy(remoteFileId) }
                 .onFailure { SafeLog.w(TAG, "Could not free part ${part.partIndex + 1}", it) }
 
@@ -79,7 +78,6 @@ class PartDownloader(
     ) {
         target.append { output ->
             val buffered = output.buffered()
-
             if (encrypted) {
                 val key = driveKeys.require(chatId)
                 source.inputStream().buffered().use { input ->
@@ -88,7 +86,6 @@ class PartDownloader(
             } else {
                 source.inputStream().buffered().use { input -> input.copyTo(buffered) }
             }
-
             buffered.flush()
         }
     }
@@ -97,7 +94,6 @@ class PartDownloader(
     private fun resumePoint(target: PartialDownload, parts: List<FilePartEntity>): Pair<Int, Long> {
         val length = target.length()
         if (length == 0L) return 0 to 0L
-
         var covered = 0L
         var index = 0
         for (part in parts) {
@@ -105,7 +101,6 @@ class PartDownloader(
             covered += part.plainSize
             index++
         }
-
         if (covered != length) target.truncate(covered)
         return index to covered
     }

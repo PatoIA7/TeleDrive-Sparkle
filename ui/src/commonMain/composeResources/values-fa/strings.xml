@@ -45,22 +45,6 @@
         <item quantity="one">%1$d نسخه محلی حذف شد</item>
         <item quantity="other">%1$d نسخه محلی حذف شد</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="one">%1$d فایل کپی شد</item>
-        <item quantity="other">%1$d فایل کپی شد</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="one">%1$d از %2$d فایل کپی شد</item>
-        <item quantity="other">%1$d از %2$d فایل کپی شد</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="one">%1$d فایل منتقل شد</item>
-        <item quantity="other">%1$d فایل منتقل شد</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="one">%1$d مورد منتقل شد</item>
-        <item quantity="other">%1$d مورد منتقل شد</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="one">%1$d فایل که به‌صورت آفلاین در دسترس است نگه داشته شد</item>
         <item quantity="other">%1$d فایل که به‌صورت آفلاین در دسترس است نگه داشته شد</item>
@@ -87,14 +71,6 @@
     <plurals name="home_queued_files">
         <item quantity="one">%1$d فایل در صف</item>
         <item quantity="other">%1$d فایل در صف</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="one">%1$d فایل گمشده یا خالی از فهرست پشتیبان‌گیری حذف شد</item>
-        <item quantity="other">%1$d فایل گمشده یا خالی از فهرست پشتیبان‌گیری حذف شد</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="one">%1$d فایل در پوشه‌ای گمشده یا درایوی جداشده است</item>
-        <item quantity="other">%1$d فایل در پوشه‌ای گمشده یا درایوی جداشده است</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="one">%1$d انتقال در جریان است</item>
@@ -421,6 +397,8 @@
     <string name="files_sort_size">اندازه</string>
     <string name="files_sort_type">نوع</string>
     <string name="files_unhide">نمایش دوباره</string>
+    <string name="files_copied_all">%1$d مورد کپی شد</string>
+    <string name="files_copied_partial">%1$d از %2$d مورد کپی شد</string>
     <string name="files_cut_count">%1$d مورد بریده شد. یک پوشه را باز کنید و Ctrl+V را بزنید تا به آنجا منتقل شوند</string>
     <string name="files_cut">برش</string>
     <string name="files_paste">چسباندن</string>
@@ -541,6 +519,7 @@
     <string name="preview_removed_favorites">از علاقه‌مندی‌ها حذف شد</string>
     <string name="preview_requires_download">حجم این فایل %1$s است و روی این دستگاه بارگیری نشده.</string>
     <string name="preview_share_chooser_title">اشتراک‌گذاری</string>
+    <string name="preview_share_copy">اشتراک‌گذاری یک نسخه</string>
     <string name="preview_open_with">باز کردن با</string>
     <string name="preview_copy_image">کپی تصویر</string>
     <string name="preview_image_copied">تصویر کپی شد</string>
@@ -608,11 +587,11 @@
     <string name="trash">سطل زباله</string>
     <string name="trash_auto_clear_after_days">موارد پس از %1$d روز برای همیشه حذف می‌شوند.</string>
     <string name="trash_delete_permanently">برای همیشه حذف شود؟</string>
-    <string name="trash_delete_selected_message">%1$d مورد، همراه با همه محتویات پوشه‌های انتخاب‌شده، برای همیشه از Telegram حذف می‌شوند.</string>
+    <string name="trash_delete_selected_message">%1$d مورد، همراه با همه محتویات پوشه‌های انتخاب‌شده، برای همیشه از این دستگاه و از Telegram حذف می‌شوند.</string>
     <string name="trash_empty">سطل زباله خالی است</string>
     <string name="trash_empty_trash_action">خالی کردن سطل زباله</string>
     <string name="trash_empty_trash_title">سطل زباله خالی شود؟</string>
-    <string name="trash_items_permanently_deleted_device">همه موارد برای همیشه از Telegram حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
+    <string name="trash_items_permanently_deleted_device">همه موارد برای همیشه از این دستگاه و Telegram حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
     <string name="trash_kept_until_removed">موارد حذف‌شده تا وقتی آن‌ها را پاک نکنید اینجا می‌مانند.</string>
     <string name="trash_restores_with_folder">همراه با پوشه بازیابی می‌شود</string>
     <string name="trash_trashed_at">%1$s به سطل زباله رفت</string>
@@ -628,7 +607,6 @@
     <string name="transfer_stage_joining">در حال ادغام بخش‌ها</string>
     <string name="transfer_stage_sealing">در حال رمزگذاری بخش</string>
     <string name="transfer_stage_verifying">در حال بررسی فایل</string>
-    <string name="transfer_rate_limited">متوقف به دلیل محدودیت Telegram · ادامه در %1$s</string>
     <string name="transfer_eta_seconds">%1$d ثانیه</string>
     <string name="transfer_eta_minutes">%1$d دقیقه %2$d ثانیه</string>
     <string name="transfer_eta_hours">%1$d ساعت %2$d دقیقه</string>
@@ -776,8 +754,6 @@
     <string name="settings_free_up_space_title">%1$s آزاد شود؟</string>
     <string name="settings_keep_folder_structure">حفظ ساختار پوشه‌ها</string>
     <string name="settings_keep_folder_structure_summary">هنگام بارگیری، پوشه‌های TeleDrive شما را دوباره می‌سازد. اگر خاموش باشد، فایل‌ها مستقیماً در پوشه TeleDrive ذخیره می‌شوند.</string>
-    <string name="settings_auto_download">دانلود خودکار هنگام باز کردن</string>
-    <string name="settings_auto_download_wifi_only">دانلود خودکار فقط با Wi-Fi</string>
     <string name="settings_delete_after_upload">حذف نسخه محلی پس از پشتیبان‌گیری</string>
     <string name="settings_delete_after_upload_summary">وقتی فایل در کانال ذخیره شد و هش آن هنوز مطابقت داشت، آن را از این دستگاه حذف می‌کند. فایل‌های آفلاین هرگز حذف نمی‌شوند.</string>
     <string name="settings_delete_after_upload_confirm">نسخه‌های محلی پس از پشتیبان‌گیری حذف شوند؟</string>
@@ -1027,6 +1003,7 @@
     <string name="message_download_queued">بارگیری در صف قرار گرفت</string>
     <string name="message_key_backup_saved">پشتیبان کلید در Telegram ذخیره شد</string>
     <string name="message_key_restored">کلید رمزگذاری بازیابی شد، در حال فهرست‌سازی دوباره</string>
+    <string name="message_moved_count">%1$d مورد منتقل شد</string>
     <string name="message_moved_to_trash">به سطل زباله منتقل شد</string>
     <string name="message_folder_deleted">این پوشه حذف شد</string>
     <string name="message_folder_merged">این پوشه با پوشه دیگری هم‌نام ادغام شد</string>
@@ -1088,15 +1065,6 @@
         <item>۲ گیگابایت</item>
         <item>۴ گیگابایت</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>خاموش</item>
-        <item>۵ مگابایت</item>
-        <item>۱۰ مگابایت</item>
-        <item>۲۵ مگابایت</item>
-        <item>۵۰ مگابایت</item>
-        <item>۱۰۰ مگابایت</item>
-        <item>بدون محدودیت</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>فوراً</item>
         <item>پس از ۱ دقیقه</item>
@@ -1138,7 +1106,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>کلاسیک</item>

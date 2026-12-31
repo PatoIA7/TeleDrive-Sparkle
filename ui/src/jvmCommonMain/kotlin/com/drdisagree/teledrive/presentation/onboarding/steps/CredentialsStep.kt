@@ -61,7 +61,6 @@ internal fun CredentialsStep(
             Spacer(Modifier.size(8.dp))
             Text(stringResource(Res.string.onboarding_where_i_get_these))
         }
-
         Spacer(Modifier.height(20.dp))
         OnboardingField(
             value = apiId,
@@ -77,7 +76,6 @@ internal fun CredentialsStep(
             label = stringResource(Res.string.onboarding_api_hash),
             enabled = !working
         )
-
         ErrorAndAction(
             working = working,
             error = error,

@@ -63,7 +63,6 @@
     <string name="transfer_error_file_record_missing">फ़ाइल रिकॉर्ड नहीं मिला</string>
     <string name="transfer_error_no_local_copy">अपलोड के लिए कोई लोकल कॉपी नहीं है</string>
     <string name="transfer_error_local_file_gone">लोकल फ़ाइल मौजूद नहीं है</string>
-    <string name="transfer_error_source_online_only">यह फ़ाइल सिर्फ़ क्लाउड में है और पढ़ी नहीं जा सकी। इसे इस डिवाइस पर डाउनलोड करें, फिर कोशिश करें।</string>
     <string name="transfer_error_upload_ended">अपलोड अचानक बंद हो गया</string>
     <string name="transfer_error_upload_stalled">अपलोड ने जवाब देना बंद कर दिया</string>
     <string name="transfer_error_upload_damaged">अपलोड मूल फ़ाइल से मेल नहीं खाया। इसे फिर से अपलोड करने के लिए दोबारा कोशिश करें।</string>
@@ -82,10 +81,6 @@
     <string name="tray_quit">बंद करें</string>
     <string name="tray_running_title">TeleDrive अभी भी चल रहा है</string>
     <string name="tray_running_message">बैकअप और ट्रांसफ़र बैकग्राउंड में चलते रहते हैं। खोलने या बंद करने के लिए ट्रे आइकन इस्तेमाल करें।</string>
-    <string name="tray_reason_transfers">अपलोड और डाउनलोड पूरे हो रहे हैं</string>
-    <string name="tray_reason_updates">Telegram पर फ़ाइलें अपडेट हो रही हैं</string>
-    <string name="tray_reason_streaming">मीडिया अभी भी चल रहा है</string>
-    <string name="tray_quits_when_done">यह पूरा होने पर TeleDrive बंद हो जाएगा।</string>
     <string name="tray_update_message">%1$s %2$s डाउनलोड के लिए तैयार है</string>
     <string name="tray_update_title">अपडेट उपलब्ध है</string>
 </resources>

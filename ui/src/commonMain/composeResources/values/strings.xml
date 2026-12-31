@@ -45,22 +45,6 @@
         <item quantity="one">Removed %1$d local copy</item>
         <item quantity="other">Removed %1$d local copies</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="one">Copied %1$d file</item>
-        <item quantity="other">Copied %1$d files</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="one">Copied %1$d of %2$d file</item>
-        <item quantity="other">Copied %1$d of %2$d files</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="one">Moved %1$d file</item>
-        <item quantity="other">Moved %1$d files</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="one">Moved %1$d item</item>
-        <item quantity="other">Moved %1$d items</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="one">Kept %1$d file that is available offline</item>
         <item quantity="other">Kept %1$d files that are available offline</item>
@@ -87,14 +71,6 @@
     <plurals name="home_queued_files">
         <item quantity="one">%1$d file queued</item>
         <item quantity="other">%1$d files queued</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="one">Removed %1$d missing or empty file from the backup list</item>
-        <item quantity="other">Removed %1$d missing or empty files from the backup list</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="one">%1$d file is in a missing folder or disconnected drive</item>
-        <item quantity="other">%1$d files are in a missing folder or disconnected drive</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="one">%1$d transfer in progress</item>
@@ -421,6 +397,8 @@
     <string name="files_sort_size">Size</string>
     <string name="files_sort_type">Type</string>
     <string name="files_unhide">Unhide</string>
+    <string name="files_copied_all">Copied %1$d</string>
+    <string name="files_copied_partial">Copied %1$d of %2$d</string>
     <string name="files_cut_count">Cut %1$d. Open a folder and press Ctrl+V to move them there</string>
     <string name="files_cut">Cut</string>
     <string name="files_paste">Paste</string>
@@ -541,6 +519,7 @@
     <string name="preview_removed_favorites">Removed from favorites</string>
     <string name="preview_requires_download">This file is %1$s and is not downloaded on this device.</string>
     <string name="preview_share_chooser_title">Share</string>
+    <string name="preview_share_copy">Share a copy</string>
     <string name="preview_open_with">Open with</string>
     <string name="preview_copy_image">Copy image</string>
     <string name="preview_image_copied">Image copied</string>
@@ -608,11 +587,11 @@
     <string name="trash">Trash</string>
     <string name="trash_auto_clear_after_days">Items are deleted permanently after %1$d days.</string>
     <string name="trash_delete_permanently">Delete permanently?</string>
-    <string name="trash_delete_selected_message">%1$d items, including everything inside any selected folder, will be permanently deleted from Telegram.</string>
+    <string name="trash_delete_selected_message">%1$d items, including everything inside any selected folder, will be permanently deleted from this device and from Telegram.</string>
     <string name="trash_empty">Trash is empty</string>
     <string name="trash_empty_trash_action">Empty trash</string>
     <string name="trash_empty_trash_title">Empty trash?</string>
-    <string name="trash_items_permanently_deleted_device">All items will be permanently deleted from Telegram. This cannot be undone.</string>
+    <string name="trash_items_permanently_deleted_device">All items will be permanently deleted from this device and Telegram. This cannot be undone.</string>
     <string name="trash_kept_until_removed">Deleted items stay here until you remove them.</string>
     <string name="trash_restores_with_folder">Restores with the folder</string>
     <string name="trash_trashed_at">Trashed %1$s</string>
@@ -628,7 +607,6 @@
     <string name="transfer_stage_joining">Merging parts</string>
     <string name="transfer_stage_sealing">Encrypting part</string>
     <string name="transfer_stage_verifying">Checking file</string>
-    <string name="transfer_rate_limited">Paused by Telegram's limit · continuing in %1$s</string>
     <string name="transfer_eta_seconds">%1$ds</string>
     <string name="transfer_eta_minutes">%1$dm %2$ds</string>
     <string name="transfer_eta_hours">%1$dh %2$dm</string>
@@ -776,8 +754,6 @@
     <string name="settings_free_up_space_title">Free up %1$s?</string>
     <string name="settings_keep_folder_structure">Keep folder structure</string>
     <string name="settings_keep_folder_structure_summary">Recreates your TeleDrive folders when downloading. When off, files are saved directly in the TeleDrive folder.</string>
-    <string name="settings_auto_download">Auto-download when opening</string>
-    <string name="settings_auto_download_wifi_only">Auto-download on Wi-Fi only</string>
     <string name="settings_delete_after_upload">Delete local copy after backup</string>
     <string name="settings_delete_after_upload_summary">Removes the file from this device once it is stored in the channel and its hash still matches. Files available offline are never removed.</string>
     <string name="settings_delete_after_upload_confirm">Delete local copies after backup?</string>
@@ -1027,6 +1003,7 @@
     <string name="message_download_queued">Download queued</string>
     <string name="message_key_backup_saved">Key backup saved to Telegram</string>
     <string name="message_key_restored">Encryption key restored, reindexing</string>
+    <string name="message_moved_count">Moved %1$d</string>
     <string name="message_moved_to_trash">Moved to trash</string>
     <string name="message_folder_deleted">This folder was deleted</string>
     <string name="message_folder_merged">This folder was merged with another folder of the same name</string>
@@ -1088,15 +1065,6 @@
         <item>2 GB</item>
         <item>4 GB</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>Off</item>
-        <item>5 MB</item>
-        <item>10 MB</item>
-        <item>25 MB</item>
-        <item>50 MB</item>
-        <item>100 MB</item>
-        <item>No limit</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>Immediately</item>
         <item>After 1 minute</item>
@@ -1138,7 +1106,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>Classic</item>

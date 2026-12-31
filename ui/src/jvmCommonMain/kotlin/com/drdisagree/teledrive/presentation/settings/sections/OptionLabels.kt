@@ -17,6 +17,5 @@ internal fun labelFor(
 ): String {
     val labels = stringArrayResource(arrayId)
     val index = values.indexOf(value)
-
     return labels.getOrNull(index) ?: fallback(value)
 }

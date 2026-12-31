@@ -29,12 +29,10 @@ class PreviewUploader(
     private val thumbnailMemoryCache: ThumbnailMemoryCache,
     private val manifestPublisher: FileManifestPublisher
 ) {
-
     private fun stagingDir(): File = storagePaths.cacheDir.resolve("staging").apply { mkdirs() }
 
     suspend fun prepare(entity: FileEntity, contentChanged: Boolean): String? {
         if (contentChanged) forgetLocalThumbnail(entity.id)
-
         return try {
             thumbnailStore.uploadThumbnailFile(entity.id)?.absolutePath
         } catch (cancelled: CancellationException) {
@@ -63,7 +61,6 @@ class PreviewUploader(
         val wanted = encrypt || MimeTypes.isApk(entity.mimeType, entity.name)
         var icon = thumbnailPath?.takeIf { wanted }?.let { upload(chatId, encrypt, it) }
         if (icon != null || entity.iconFileId != null) fileDao.setIconFileId(fileId, icon)
-
         if (icon != null) {
             val published = fileDao.byId(fileId)?.let { manifestPublisher.publish(it) }
             if (published !is AppResult.Success) {
@@ -72,7 +69,6 @@ class PreviewUploader(
                 icon = null
             }
         }
-
         replacedIcon?.takeIf { it != icon }?.let { release(chatId, it) }
     }
 
@@ -83,7 +79,6 @@ class PreviewUploader(
 
     private suspend fun deleteMessage(chatId: Long, iconFileId: String) {
         val messageId = messageIdOf(iconFileId) ?: return
-
         try {
             telegramClient.deleteMessages(chatId, listOf(messageId))
         } catch (cancelled: CancellationException) {
@@ -104,7 +99,6 @@ class PreviewUploader(
             val uploadPath: String
             val fileName: String
             val mimeType: String
-
             if (encrypt) {
                 val key = driveKeys.forEncryption(chatId)
                 val sealed = streamCrypto.encryptBytes(key, File(thumbnailPath).readBytes())
@@ -117,7 +111,6 @@ class PreviewUploader(
                 fileName = "${UUID.randomUUID()}.jpg"
                 mimeType = "image/jpeg"
             }
-
             val completed = telegramClient.uploadDocument(
                 chatId = chatId,
                 localPath = uploadPath,
@@ -126,7 +119,6 @@ class PreviewUploader(
                 caption = ICON_CAPTION,
                 thumbnailPath = null
             ).first { it is TelegramUploadEvent.Completed } as TelegramUploadEvent.Completed
-
             "${completed.document.remoteFileId}:${completed.document.messageId}"
         } catch (cancelled: CancellationException) {
             throw cancelled

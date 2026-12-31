@@ -30,7 +30,6 @@ fun ConnectionDot(
         ConnectionIndicator.WORKING -> WORKING_COLOR
         ConnectionIndicator.OFFLINE -> MaterialTheme.colorScheme.error
     }
-
     val pulsing = status != ConnectionIndicator.CONNECTED
     val transition = rememberInfiniteTransition(label = "connectionPulse")
     val pulse by transition.animateFloat(
@@ -60,7 +59,6 @@ fun ConnectionDot(
                     .background(color, CircleShape)
             )
         }
-
         Box(
             modifier = Modifier
                 .size(DOT_SIZE)

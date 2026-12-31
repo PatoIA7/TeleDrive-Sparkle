@@ -16,7 +16,6 @@ fun shareLocalFiles(
     chooserTitle: String
 ) {
     if (paths.isEmpty()) return
-
     val uris = ArrayList(
         paths.map { path ->
             FileProvider.getUriForFile(
@@ -26,7 +25,6 @@ fun shareLocalFiles(
             )
         }
     )
-
     val intent = if (uris.size == 1) {
         Intent(Intent.ACTION_SEND).apply {
             type = mimeType
@@ -38,7 +36,6 @@ fun shareLocalFiles(
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
         }
     }
-
     intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     context.startActivity(
         Intent.createChooser(intent, chooserTitle)

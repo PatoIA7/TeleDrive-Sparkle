@@ -63,7 +63,6 @@
     <string name="transfer_error_file_record_missing">Dateieintrag fehlt</string>
     <string name="transfer_error_no_local_copy">Keine lokale Kopie zum Hochladen</string>
     <string name="transfer_error_local_file_gone">Lokale Datei ist nicht mehr vorhanden</string>
-    <string name="transfer_error_source_online_only">Diese Datei liegt nur in der Cloud und konnte nicht gelesen werden. Laden Sie sie auf dieses Gerät herunter und versuchen Sie es erneut.</string>
     <string name="transfer_error_upload_ended">Upload unerwartet beendet</string>
     <string name="transfer_error_upload_stalled">Upload reagiert nicht mehr</string>
     <string name="transfer_error_upload_damaged">Der Upload stimmte nicht mit der Originaldatei überein. Wiederholen Sie ihn, um die Datei erneut hochzuladen.</string>
@@ -82,10 +81,6 @@
     <string name="tray_quit">Beenden</string>
     <string name="tray_running_title">TeleDrive läuft weiter</string>
     <string name="tray_running_message">Sicherungen und Übertragungen laufen im Hintergrund weiter. Öffnen oder beenden Sie die App über das Symbol im Infobereich.</string>
-    <string name="tray_reason_transfers">Uploads und Downloads werden abgeschlossen</string>
-    <string name="tray_reason_updates">Dateien auf Telegram werden aktualisiert</string>
-    <string name="tray_reason_streaming">Medien werden noch gestreamt</string>
-    <string name="tray_quits_when_done">TeleDrive wird danach beendet.</string>
     <string name="tray_update_message">%1$s %2$s kann heruntergeladen werden</string>
     <string name="tray_update_title">Update verfügbar</string>
 </resources>

@@ -87,7 +87,6 @@ enum class FileCategory {
                 ?.substringAfterLast('.', "")
                 ?.lowercase()
                 .orEmpty()
-
             return when {
                 extension in appExtensions || mimeType in appMimeTypes -> APP
                 extension in bookExtensions || mimeType in bookMimeTypes -> BOOK

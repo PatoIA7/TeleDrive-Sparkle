@@ -10,11 +10,9 @@ class SecureFileDeleter {
 
     fun delete(file: File): Boolean {
         if (!file.exists()) return true
-
         runCatching {
             if (file.isFile && file.canWrite()) {
                 val buffer = ByteArray(OVERWRITE_BUFFER)
-
                 file.outputStream().use { output ->
                     var remaining = file.length()
                     while (remaining > 0) {
@@ -23,12 +21,10 @@ class SecureFileDeleter {
                         output.write(buffer, 0, toWrite)
                         remaining -= toWrite
                     }
-
                     output.fd.sync()
                 }
             }
         }
-
         return file.delete()
     }
 

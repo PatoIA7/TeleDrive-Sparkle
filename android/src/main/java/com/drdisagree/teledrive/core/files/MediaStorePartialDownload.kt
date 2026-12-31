@@ -24,7 +24,6 @@ class MediaStorePartialDownload private constructor(
 
     override fun truncate(size: Long) {
         if (size == 0L && length() == 0L) return
-
         resolver.openFileDescriptor(uri, "rw")?.use { descriptor ->
             FileOutputStream(descriptor.fileDescriptor).channel.truncate(size)
         } ?: error("No file to truncate")
@@ -45,7 +44,6 @@ class MediaStorePartialDownload private constructor(
             null
         ) > 0
         if (!published) return null
-
         return resolver.query(uri, arrayOf(MediaStore.MediaColumns.DATA), null, null, null)
             ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
             ?: uri.toString()
@@ -80,7 +78,6 @@ class MediaStorePartialDownload private constructor(
                 put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
-
             val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
             val uri = resolver.insert(collection, values) ?: return null
             return MediaStorePartialDownload(resolver, uri).materialised()

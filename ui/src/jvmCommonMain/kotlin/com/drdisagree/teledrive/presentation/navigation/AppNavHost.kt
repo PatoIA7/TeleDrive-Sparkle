@@ -1,8 +1,5 @@
 package com.drdisagree.teledrive.presentation.navigation
 
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -11,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import org.jetbrains.compose.resources.stringResource
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -27,7 +23,6 @@ import com.drdisagree.teledrive.presentation.home.HomeScreen
 import com.drdisagree.teledrive.presentation.navigateTopLevel
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformScreens
 import com.drdisagree.teledrive.presentation.navigation.NavigationTransitions.isPeerSwitch
-import com.drdisagree.teledrive.presentation.navigation.NavigationTransitions.isPreview
 import com.drdisagree.teledrive.presentation.navigation.NavigationTransitions.movesForward
 import com.drdisagree.teledrive.presentation.note.NoteEditorScreen
 import com.drdisagree.teledrive.presentation.onboarding.OnboardingScreen
@@ -50,37 +45,14 @@ fun AppNavHost(
     verticalTabMotion: Boolean = false
 ) {
     val currentEntry by navController.currentBackStackEntryAsState()
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-
     LaunchedEffect(currentEntry) { tabSwitch.end() }
-
-    val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        val tab = tabSwitch.forward
-
-        when {
-            tab != null -> tabEnterFor(verticalTabMotion, tab, rtl)
-            isPeerSwitch() -> tabEnterFor(verticalTabMotion, movesForward(), rtl)
-            else -> NavigationTransitions.sharedAxisEnter(forward = false, rtl = rtl)
-        }
-    }
-
-    val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        val tab = tabSwitch.forward
-
-        when {
-            tab != null -> tabExitFor(verticalTabMotion, tab, rtl)
-            isPeerSwitch() -> tabExitFor(verticalTabMotion, movesForward(), rtl)
-            else -> NavigationTransitions.sharedAxisExit(forward = false, rtl = rtl)
-        }
-    }
-
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier,
         enterTransition = {
             val tab = tabSwitch.forward
-
             when {
                 tab != null -> tabEnterFor(verticalTabMotion, tab, rtl)
                 isPeerSwitch() -> tabEnterFor(verticalTabMotion, movesForward(), rtl)
@@ -89,20 +61,27 @@ fun AppNavHost(
         },
         exitTransition = {
             val tab = tabSwitch.forward
-
             when {
                 tab != null -> tabExitFor(verticalTabMotion, tab, rtl)
                 isPeerSwitch() -> tabExitFor(verticalTabMotion, movesForward(), rtl)
                 else -> NavigationTransitions.sharedAxisExit(forward = true, rtl = rtl)
             }
         },
-        popEnterTransition = popEnter,
-        popExitTransition = popExit,
-        predictivePopEnterTransition = {
-            if (targetState.isPreview()) NavigationTransitions.fadeThroughEnter() else popEnter()
+        popEnterTransition = {
+            val tab = tabSwitch.forward
+            when {
+                tab != null -> tabEnterFor(verticalTabMotion, tab, rtl)
+                isPeerSwitch() -> tabEnterFor(verticalTabMotion, movesForward(), rtl)
+                else -> NavigationTransitions.sharedAxisEnter(forward = false, rtl = rtl)
+            }
         },
-        predictivePopExitTransition = {
-            if (initialState.isPreview()) NavigationTransitions.previewExit() else popExit()
+        popExitTransition = {
+            val tab = tabSwitch.forward
+            when {
+                tab != null -> tabExitFor(verticalTabMotion, tab, rtl)
+                isPeerSwitch() -> tabExitFor(verticalTabMotion, movesForward(), rtl)
+                else -> NavigationTransitions.sharedAxisExit(forward = false, rtl = rtl)
+            }
         }
     ) {
         composable<Route.Onboarding> {
@@ -115,7 +94,6 @@ fun AppNavHost(
                 }
             )
         }
-
         composable<Route.Home> {
             UnderBottomBar {
                 HomeScreen(
@@ -149,12 +127,10 @@ fun AppNavHost(
                 )
             }
         }
-
         composable<Route.Files> { entry ->
             UnderBottomBar {
                 val filesRoute = entry.toRoute<Route.Files>()
                 val isRoot = filesRoute.folderId == null
-
                 FilesScreen(
                     focusFileId = filesRoute.focusFileId,
                     onOpenFolder = { navController.navigateOnce(Route.Files(it)) },
@@ -185,12 +161,10 @@ fun AppNavHost(
                 )
             }
         }
-
         composable<Route.Gallery> {
             UnderBottomBar {
                 val unfiledAlbumName = stringResource(Res.string.album_not_in_folder)
                 val favoritesAlbumName = stringResource(Res.string.collection_favorites_title)
-
                 GalleryScreen(
                     onOpenFile = { id, sequence ->
                         navController.navigateOnce(sequence.routeFor(id))
@@ -210,7 +184,6 @@ fun AppNavHost(
                 )
             }
         }
-
         composable<Route.GalleryAlbum> {
             UnderBottomBar {
                 GalleryScreen(
@@ -224,7 +197,6 @@ fun AppNavHost(
                 )
             }
         }
-
         composable<Route.Preview>(
             enterTransition = { NavigationTransitions.previewEnter() },
             exitTransition = { NavigationTransitions.fadeThroughExit() },
@@ -240,11 +212,9 @@ fun AppNavHost(
                 }
             )
         }
-
         composable<Route.Transfers> {
             TransfersScreen(onBack = { navController.popBackStackOnce() })
         }
-
         composable<Route.Search> {
             SearchScreen(
                 onBack = { navController.popBackStackOnce() },
@@ -256,7 +226,6 @@ fun AppNavHost(
                 }
             )
         }
-
         composable<Route.Collection> {
             CollectionScreen(
                 onBack = { navController.popBackStackOnce() },
@@ -266,19 +235,15 @@ fun AppNavHost(
                 onOpenFolder = { navController.navigateOnce(Route.Files(it)) }
             )
         }
-
         composable<Route.NoteEditor> {
             NoteEditorScreen(onBack = { navController.popBackStackOnce() })
         }
-
         composable<Route.Channels> {
             ChannelsScreen(onBack = { navController.popBackStackOnce() })
         }
-
         composable<Route.Trash> {
             TrashScreen(onBack = { navController.popBackStackOnce() })
         }
-
         composable<Route.Settings> {
             UnderBottomBar {
                 SettingsScreen(
@@ -289,13 +254,11 @@ fun AppNavHost(
                 )
             }
         }
-
         composable<Route.SettingsSection> { entry ->
             val route = entry.toRoute<Route.SettingsSection>()
             val section = SettingsSectionType.entries
                 .firstOrNull { it.name == route.section }
                 ?: SettingsSectionType.ACCOUNT
-
             SettingsSectionScreen(
                 section = section,
                 onOpenChannels = { navController.navigateOnce(Route.Channels) },
@@ -309,11 +272,9 @@ fun AppNavHost(
                 }
             )
         }
-
         composable<Route.Exclusions> {
             ExclusionsScreen(onBack = { navController.popBackStackOnce() })
         }
-
         composable<Route.Proxy> {
             ProxyScreen(onBack = { navController.popBackStackOnce() })
         }

@@ -12,7 +12,6 @@ class EvaluateExclusionsUseCase {
     operator fun invoke(candidate: ExclusionCandidate, exclusions: List<Exclusion>): Boolean {
         val path = candidate.absolutePath.replace('\\', '/').lowercase()
         val fileName = path.substringAfterLast('/')
-
         for (exclusion in exclusions) {
             if (!exclusion.enabled) continue
             val value = exclusion.value.lowercase()
@@ -30,16 +29,13 @@ class EvaluateExclusionsUseCase {
                     candidate.mimeType.lowercase().startsWith(value)
 
                 ExclusionType.PATH_PATTERN -> globMatches(value, path)
-
                 ExclusionType.MAX_SIZE ->
                     value.toLongOrNull()?.let { candidate.sizeBytes > it } == true
 
                 ExclusionType.HIDDEN -> candidate.isHidden
             }
-
             if (matched) return true
         }
-
         return false
     }
 
@@ -61,11 +57,9 @@ class EvaluateExclusionsUseCase {
                     '?' -> append("[^/]")
                     else -> append(Regex.escape(c.toString()))
                 }
-
                 i++
             }
         }
-
         return Regex(regex).matches(path)
     }
 }

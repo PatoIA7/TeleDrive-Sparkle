@@ -6,7 +6,6 @@ import com.drdisagree.teledrive.domain.model.TransferState
 fun countSession(transfers: List<TransferEntity>): BackupSessionCounts {
     val remaining = transfers.filter { it.state != TransferState.CANCELLED }
     val completed = remaining.filter { it.state == TransferState.COMPLETED }
-
     return BackupSessionCounts(
         totalFiles = remaining.size,
         completedFiles = completed.size,

@@ -40,7 +40,6 @@ internal fun AudioStage(player: Player, fallbackTitle: String, modifier: Modifie
                 metadata = mediaMetadata
             }
         }
-
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
@@ -81,7 +80,6 @@ internal fun AudioStage(player: Player, fallbackTitle: String, modifier: Modifie
                 }
             }
         }
-
         Text(
             text = metadata.title?.toString() ?: fallbackTitle,
             style = MaterialTheme.typography.headlineSmall,
@@ -91,7 +89,6 @@ internal fun AudioStage(player: Player, fallbackTitle: String, modifier: Modifie
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 24.dp)
         )
-
         metadata.artist?.toString()?.let { artist ->
             Text(
                 text = artist,
@@ -103,7 +100,6 @@ internal fun AudioStage(player: Player, fallbackTitle: String, modifier: Modifie
                 modifier = Modifier.padding(top = 6.dp)
             )
         }
-
         metadata.albumTitle?.toString()?.let { album ->
             Text(
                 text = album,

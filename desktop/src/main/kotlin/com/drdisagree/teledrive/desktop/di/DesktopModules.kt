@@ -38,7 +38,6 @@ import com.drdisagree.teledrive.core.telegram.DesktopTelegramClient
 import com.drdisagree.teledrive.core.telegram.TdlibDatabaseKeyProvider
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramPacer
-import com.drdisagree.teledrive.core.transfer.BackupIssueNotifier
 import com.drdisagree.teledrive.core.transfer.BackupResumeScheduler
 import com.drdisagree.teledrive.core.transfer.BackupSessionTracker
 import com.drdisagree.teledrive.core.transfer.CountingBackupSessionTracker
@@ -69,9 +68,6 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_26_27
 import com.drdisagree.teledrive.data.local.database.MIGRATION_27_28
 import com.drdisagree.teledrive.data.local.database.MIGRATION_28_29
 import com.drdisagree.teledrive.data.local.database.MIGRATION_1_2
-import com.drdisagree.teledrive.data.local.database.MIGRATION_29_30
-import com.drdisagree.teledrive.data.local.database.MIGRATION_30_31
-import com.drdisagree.teledrive.data.local.database.MIGRATION_31_32
 import com.drdisagree.teledrive.data.local.database.MIGRATION_2_3
 import com.drdisagree.teledrive.data.local.database.MIGRATION_3_4
 import com.drdisagree.teledrive.data.local.database.MIGRATION_4_5
@@ -108,7 +104,6 @@ import com.drdisagree.teledrive.desktop.permissions.DesktopPermissionChecker
 import com.drdisagree.teledrive.desktop.power.DesktopPowerMonitor
 import com.drdisagree.teledrive.desktop.publish.DesktopPublishScheduler
 import com.drdisagree.teledrive.desktop.startup.DesktopAutoStart
-import com.drdisagree.teledrive.desktop.transfer.DesktopBackupIssueNotifier
 import com.drdisagree.teledrive.desktop.transfer.DesktopBackupResumeScheduler
 import com.drdisagree.teledrive.desktop.transfer.DesktopDamagedUploadNotifier
 import com.drdisagree.teledrive.desktop.transfer.DesktopFolderWatcher
@@ -140,12 +135,10 @@ val desktopModule = module {
     )
 
     singleOf(::DesktopStoragePaths) bind AppStoragePaths::class
-
     single<CredentialCipher> {
         val os = System.getProperty("os.name").orEmpty().lowercase()
         if (os.contains("win")) DpapiCredentialCipher() else LocalKeyCredentialCipher(get())
     }
-
     singleOf(::FileWrappedKeyRepository) bind WrappedKeyRepository::class
     singleOf(::TdlibDatabaseKeyProviderImpl) bind TdlibDatabaseKeyProvider::class
     singleOf(::DefaultDispatcherProvider) bind DispatcherProvider::class
@@ -166,7 +159,6 @@ val desktopModule = module {
     singleOf(::DesktopNetworkMonitor) bind NetworkMonitor::class
     singleOf(::DesktopPowerMonitor) bind PowerMonitor::class
     singleOf(::DesktopTransferErrorMessages) bind TransferErrorMessages::class
-    singleOf(::DesktopBackupIssueNotifier) bind BackupIssueNotifier::class
     singleOf(::DesktopDamagedUploadNotifier) bind DamagedUploadNotifier::class
     singleOf(::DesktopDownloadWriter) bind DownloadWriter::class
     single { MediaStreamServer() }
@@ -188,11 +180,9 @@ val desktopModule = module {
     singleOf(::DesktopBackgroundPolicy)
     singleOf(::DesktopLocalDataWiper) bind LocalDataWiper::class
     singleOf(::DesktopPublishScheduler) bind PublishScheduler::class
-
     single<TelegramClient> {
         DesktopTelegramClient(get(), get(), get(), BuildInfo.VERSION)
     }
-
     single<DataStore<Preferences>> {
         val storagePaths = get<AppStoragePaths>()
         PreferenceDataStoreFactory.createWithPath {
@@ -201,7 +191,6 @@ val desktopModule = module {
                 .toOkioPath()
         }
     }
-
     single<TeleDriveDatabase> {
         val storagePaths = get<AppStoragePaths>()
         Room.databaseBuilder<TeleDriveDatabase>(
@@ -235,10 +224,7 @@ val desktopModule = module {
                 MIGRATION_25_26,
                 MIGRATION_26_27,
                 MIGRATION_27_28,
-                MIGRATION_28_29,
-                MIGRATION_29_30,
-                MIGRATION_30_31,
-                MIGRATION_31_32
+                MIGRATION_28_29
             )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)

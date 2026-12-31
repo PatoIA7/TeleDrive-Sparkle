@@ -30,7 +30,6 @@ class UnhideTest {
             val folders = database.folderDao()
             folders.upsert(FolderEntity("parent", TEST_CHAT, null, "Parent", createdAt = 1, modifiedAt = 2))
             folders.upsert(FolderEntity("child", TEST_CHAT, "parent", "Child", createdAt = 1, modifiedAt = 2))
-
             val selection = listOf("first", "second")
             selection.forEachIndexed { index, id -> database.fileDao().upsert(row(id, index + 1L)) }
             val nested = row("nested", 3).copy(folderId = "child", isFavorite = true)
@@ -39,7 +38,6 @@ class UnhideTest {
 
             repository.setFolderHidden("parent", true)
             repository.setFilesHidden(selection, true)
-
             assertTrue(repository.fileIds(FileQuerySpec()).isEmpty())
             assertEquals(listOf("parent"), repository.observeHiddenFolders().first().map { it.id })
             val hidden = FileQuerySpec(showHidden = true, hiddenOnly = true)

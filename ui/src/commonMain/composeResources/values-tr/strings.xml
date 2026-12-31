@@ -45,22 +45,6 @@
         <item quantity="one">%1$d yerel kopya kaldırıldı</item>
         <item quantity="other">%1$d yerel kopya kaldırıldı</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="one">%1$d dosya kopyalandı</item>
-        <item quantity="other">%1$d dosya kopyalandı</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="one">%1$d / %2$d dosya kopyalandı</item>
-        <item quantity="other">%1$d / %2$d dosya kopyalandı</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="one">%1$d dosya taşındı</item>
-        <item quantity="other">%1$d dosya taşındı</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="one">%1$d öğe taşındı</item>
-        <item quantity="other">%1$d öğe taşındı</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="one">Çevrimdışı kullanılabilir %1$d dosya tutuldu</item>
         <item quantity="other">Çevrimdışı kullanılabilir %1$d dosya tutuldu</item>
@@ -87,14 +71,6 @@
     <plurals name="home_queued_files">
         <item quantity="one">%1$d dosya sırada</item>
         <item quantity="other">%1$d dosya sırada</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="one">Eksik veya boş %1$d dosya yedekleme listesinden kaldırıldı</item>
-        <item quantity="other">Eksik veya boş %1$d dosya yedekleme listesinden kaldırıldı</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="one">%1$d dosya eksik bir klasörde veya bağlantısı kesilmiş bir sürücüde</item>
-        <item quantity="other">%1$d dosya eksik bir klasörde veya bağlantısı kesilmiş bir sürücüde</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="one">%1$d aktarım sürüyor</item>
@@ -421,6 +397,8 @@
     <string name="files_sort_size">Boyut</string>
     <string name="files_sort_type">Tür</string>
     <string name="files_unhide">Göster</string>
+    <string name="files_copied_all">%1$d öğe kopyalandı</string>
+    <string name="files_copied_partial">%1$d / %2$d öğe kopyalandı</string>
     <string name="files_cut_count">%1$d öğe kesildi. Oraya taşımak için bir klasör açıp Ctrl+V'ye basın</string>
     <string name="files_cut">Kes</string>
     <string name="files_paste">Yapıştır</string>
@@ -541,6 +519,7 @@
     <string name="preview_removed_favorites">Favorilerden kaldırıldı</string>
     <string name="preview_requires_download">Bu dosya %1$s boyutunda ve bu cihaza indirilmedi.</string>
     <string name="preview_share_chooser_title">Paylaş</string>
+    <string name="preview_share_copy">Kopyasını paylaş</string>
     <string name="preview_open_with">Birlikte aç</string>
     <string name="preview_copy_image">Görseli kopyala</string>
     <string name="preview_image_copied">Görsel kopyalandı</string>
@@ -608,11 +587,11 @@
     <string name="trash">Çöp kutusu</string>
     <string name="trash_auto_clear_after_days">Öğeler %1$d gün sonra kalıcı olarak silinir.</string>
     <string name="trash_delete_permanently">Kalıcı olarak silinsin mi?</string>
-    <string name="trash_delete_selected_message">Seçilen klasörlerin içindeki her şey dahil %1$d öğe Telegram'dan kalıcı olarak silinecek.</string>
+    <string name="trash_delete_selected_message">Seçilen klasörlerin içindeki her şey dahil %1$d öğe bu cihazdan ve Telegram'dan kalıcı olarak silinecek.</string>
     <string name="trash_empty">Çöp kutusu boş</string>
     <string name="trash_empty_trash_action">Çöp kutusunu boşalt</string>
     <string name="trash_empty_trash_title">Çöp kutusu boşaltılsın mı?</string>
-    <string name="trash_items_permanently_deleted_device">Tüm öğeler Telegram'dan kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="trash_items_permanently_deleted_device">Tüm öğeler bu cihazdan ve Telegram'dan kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="trash_kept_until_removed">Silinen öğeler siz kaldırana kadar burada kalır.</string>
     <string name="trash_restores_with_folder">Klasörle birlikte geri yüklenir</string>
     <string name="trash_trashed_at">Silinme: %1$s</string>
@@ -628,7 +607,6 @@
     <string name="transfer_stage_joining">Parçalar birleştiriliyor</string>
     <string name="transfer_stage_sealing">Parça şifreleniyor</string>
     <string name="transfer_stage_verifying">Dosya kontrol ediliyor</string>
-    <string name="transfer_rate_limited">Telegram sınırı nedeniyle duraklatıldı · %1$s sonra devam edecek</string>
     <string name="transfer_eta_seconds">%1$d sn</string>
     <string name="transfer_eta_minutes">%1$d dk %2$d sn</string>
     <string name="transfer_eta_hours">%1$d sa %2$d dk</string>
@@ -776,8 +754,6 @@
     <string name="settings_free_up_space_title">%1$s yer açılsın mı?</string>
     <string name="settings_keep_folder_structure">Klasör yapısını koru</string>
     <string name="settings_keep_folder_structure_summary">İndirirken TeleDrive klasörlerinizi yeniden oluşturur. Kapalıyken dosyalar doğrudan TeleDrive klasörüne kaydedilir.</string>
-    <string name="settings_auto_download">Açarken otomatik indir</string>
-    <string name="settings_auto_download_wifi_only">Yalnızca Wi-Fi ile otomatik indir</string>
     <string name="settings_delete_after_upload">Yedeklemeden sonra yerel kopyayı sil</string>
     <string name="settings_delete_after_upload_summary">Dosya kanalda saklandıktan ve hash değeri hâlâ eşleştikten sonra onu bu cihazdan kaldırır. Çevrimdışı kullanılabilir dosyalar asla kaldırılmaz.</string>
     <string name="settings_delete_after_upload_confirm">Yedeklemeden sonra yerel kopyalar silinsin mi?</string>
@@ -1027,6 +1003,7 @@
     <string name="message_download_queued">İndirme sıraya alındı</string>
     <string name="message_key_backup_saved">Anahtar yedeği Telegram'a kaydedildi</string>
     <string name="message_key_restored">Şifreleme anahtarı geri yüklendi, yeniden dizine ekleniyor</string>
+    <string name="message_moved_count">%1$d öğe taşındı</string>
     <string name="message_moved_to_trash">Çöp kutusuna taşındı</string>
     <string name="message_folder_deleted">Bu klasör silindi</string>
     <string name="message_folder_merged">Bu klasör aynı adlı başka bir klasörle birleştirildi</string>
@@ -1088,15 +1065,6 @@
         <item>2 GB</item>
         <item>4 GB</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>Kapalı</item>
-        <item>5 MB</item>
-        <item>10 MB</item>
-        <item>25 MB</item>
-        <item>50 MB</item>
-        <item>100 MB</item>
-        <item>Sınır yok</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>Hemen</item>
         <item>1 dakika sonra</item>
@@ -1138,7 +1106,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>Klasik</item>

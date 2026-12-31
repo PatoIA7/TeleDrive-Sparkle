@@ -63,7 +63,6 @@
     <string name="transfer_error_file_record_missing">Không tìm thấy thông tin tệp</string>
     <string name="transfer_error_no_local_copy">Không có tệp trên thiết bị để tải lên</string>
     <string name="transfer_error_local_file_gone">Tệp không còn trên thiết bị</string>
-    <string name="transfer_error_source_online_only">Tệp này chỉ có trên đám mây và không đọc được. Hãy tải tệp về thiết bị này rồi thử lại.</string>
     <string name="transfer_error_upload_ended">Tải lên kết thúc bất ngờ</string>
     <string name="transfer_error_upload_stalled">Tải lên không phản hồi</string>
     <string name="transfer_error_upload_damaged">Bản tải lên không khớp với tệp gốc. Hãy thử lại để tải lên lần nữa.</string>
@@ -82,10 +81,6 @@
     <string name="tray_quit">Thoát</string>
     <string name="tray_running_title">TeleDrive vẫn đang chạy</string>
     <string name="tray_running_message">Sao lưu và truyền tải vẫn tiếp tục trong nền. Dùng biểu tượng ở khay hệ thống để mở hoặc thoát.</string>
-    <string name="tray_reason_transfers">Đang hoàn tất tải lên và tải xuống</string>
-    <string name="tray_reason_updates">Đang cập nhật tệp trên Telegram</string>
-    <string name="tray_reason_streaming">Nội dung vẫn đang được phát</string>
-    <string name="tray_quits_when_done">TeleDrive sẽ thoát khi hoàn tất.</string>
     <string name="tray_update_message">%1$s %2$s đã sẵn sàng để tải xuống</string>
     <string name="tray_update_title">Có bản cập nhật</string>
 </resources>

@@ -25,7 +25,6 @@ fun DividedSwitch(
             modifier = Modifier.height(32.dp),
             color = MaterialTheme.colorScheme.outlineVariant
         )
-
         Spacer(Modifier.width(16.dp))
         Switch(
             checked = checked,

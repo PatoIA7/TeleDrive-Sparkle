@@ -30,7 +30,6 @@ fun SpreadsheetPreview(
 ) {
     var selected by rememberSaveable(sheets) { mutableIntStateOf(0) }
     val direction = LocalLayoutDirection.current
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -55,9 +54,7 @@ fun SpreadsheetPreview(
                 }
             }
         }
-
         val sheet = sheets.getOrNull(selected) ?: return@Column
-
         SheetGrid(
             sheet = sheet,
             bottomPadding = contentPadding.calculateBottomPadding(),

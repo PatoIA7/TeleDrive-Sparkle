@@ -33,7 +33,6 @@ object CaptureTime {
             timeZone = zone
             isLenient = false
         }
-
         val position = ParsePosition(0)
         val date = format.parse(text, position) ?: return null
         if (position.index != text.length) return null

@@ -63,7 +63,6 @@
     <string name="transfer_error_file_record_missing">File record missing</string>
     <string name="transfer_error_no_local_copy">No local copy to upload</string>
     <string name="transfer_error_local_file_gone">Local file is gone</string>
-    <string name="transfer_error_source_online_only">This file is stored only in the cloud and couldn't be read. Download it to this device, then try again.</string>
     <string name="transfer_error_upload_ended">Upload ended unexpectedly</string>
     <string name="transfer_error_upload_stalled">Upload stopped responding</string>
     <string name="transfer_error_upload_damaged">The upload didn't match the original file. Retry to upload it again.</string>
@@ -82,10 +81,6 @@
     <string name="tray_quit">Quit</string>
     <string name="tray_running_title">TeleDrive is still running</string>
     <string name="tray_running_message">Backups and transfers keep going in the background. Use the tray icon to open or quit.</string>
-    <string name="tray_reason_transfers">Finishing uploads and downloads</string>
-    <string name="tray_reason_updates">Updating files on Telegram</string>
-    <string name="tray_reason_streaming">Media is still streaming</string>
-    <string name="tray_quits_when_done">TeleDrive will quit when this is done.</string>
     <string name="tray_update_message">%1$s %2$s is ready to download</string>
     <string name="tray_update_title">Update available</string>
 </resources>

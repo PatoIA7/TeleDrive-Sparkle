@@ -36,18 +36,6 @@
     <plurals name="files_removed_local_copies">
         <item quantity="other">已移除 %1$d 个本地副本</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="other">已复制 %1$d 个文件</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="other">已复制 %1$d 个文件，共 %2$d 个</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="other">已移动 %1$d 个文件</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="other">已移动 %1$d 项</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="other">已保留 %1$d 个离线可用的文件</item>
     </plurals>
@@ -68,12 +56,6 @@
     </plurals>
     <plurals name="home_queued_files">
         <item quantity="other">%1$d 个文件已排队</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="other">已从备份列表中移除 %1$d 个缺失或空的文件</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="other">%1$d 个文件位于缺失的文件夹或未连接的驱动器中</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="other">%1$d 个传输进行中</item>
@@ -395,6 +377,8 @@
     <string name="files_sort_size">大小</string>
     <string name="files_sort_type">类型</string>
     <string name="files_unhide">取消隐藏</string>
+    <string name="files_copied_all">已复制 %1$d 个</string>
+    <string name="files_copied_partial">已复制 %1$d 个，共 %2$d 个</string>
     <string name="files_cut_count">已剪切 %1$d 项，打开文件夹后按 Ctrl+V 即可移动到该处</string>
     <string name="files_cut">剪切</string>
     <string name="files_paste">粘贴</string>
@@ -515,6 +499,7 @@
     <string name="preview_removed_favorites">已从收藏中移除</string>
     <string name="preview_requires_download">此文件大小为 %1$s，且尚未下载到本设备。</string>
     <string name="preview_share_chooser_title">分享</string>
+    <string name="preview_share_copy">分享副本</string>
     <string name="preview_open_with">打开方式</string>
     <string name="preview_copy_image">复制图片</string>
     <string name="preview_image_copied">已复制图片</string>
@@ -582,11 +567,11 @@
     <string name="trash">回收站</string>
     <string name="trash_auto_clear_after_days">项目将在 %1$d 天后永久删除。</string>
     <string name="trash_delete_permanently">永久删除？</string>
-    <string name="trash_delete_selected_message">%1$d 项（包括所选文件夹内的全部内容）将从 Telegram 中永久删除。</string>
+    <string name="trash_delete_selected_message">%1$d 项（包括所选文件夹内的全部内容）将从本设备和 Telegram 中永久删除。</string>
     <string name="trash_empty">回收站是空的</string>
     <string name="trash_empty_trash_action">清空回收站</string>
     <string name="trash_empty_trash_title">清空回收站？</string>
-    <string name="trash_items_permanently_deleted_device">所有项目都将从 Telegram 中永久删除，此操作无法撤销。</string>
+    <string name="trash_items_permanently_deleted_device">所有项目都将从本设备和 Telegram 中永久删除，此操作无法撤销。</string>
     <string name="trash_kept_until_removed">已删除的项目会一直保留在这里，直到你将其移除。</string>
     <string name="trash_restores_with_folder">随文件夹一起恢复</string>
     <string name="trash_trashed_at">于 %1$s 移入回收站</string>
@@ -602,7 +587,6 @@
     <string name="transfer_stage_joining">正在合并分片</string>
     <string name="transfer_stage_sealing">正在加密分片</string>
     <string name="transfer_stage_verifying">正在校验文件</string>
-    <string name="transfer_rate_limited">因 Telegram 限制暂停 · %1$s 后继续</string>
     <string name="transfer_eta_seconds">%1$d秒</string>
     <string name="transfer_eta_minutes">%1$d分%2$d秒</string>
     <string name="transfer_eta_hours">%1$d小时%2$d分</string>
@@ -750,8 +734,6 @@
     <string name="settings_free_up_space_title">释放 %1$s？</string>
     <string name="settings_keep_folder_structure">保留文件夹结构</string>
     <string name="settings_keep_folder_structure_summary">下载时重建 TeleDrive 中的文件夹。关闭后，文件直接保存到 TeleDrive 文件夹。</string>
-    <string name="settings_auto_download">打开时自动下载</string>
-    <string name="settings_auto_download_wifi_only">仅在 Wi-Fi 下自动下载</string>
     <string name="settings_delete_after_upload">备份后删除本地副本</string>
     <string name="settings_delete_after_upload_summary">文件存入频道且哈希仍匹配后，将从本设备移除。离线可用的文件不会被移除。</string>
     <string name="settings_delete_after_upload_confirm">备份后删除本地副本？</string>
@@ -1001,6 +983,7 @@
     <string name="message_download_queued">下载已排队</string>
     <string name="message_key_backup_saved">密钥备份已保存到 Telegram</string>
     <string name="message_key_restored">加密密钥已恢复，正在重建索引</string>
+    <string name="message_moved_count">已移动 %1$d 项</string>
     <string name="message_moved_to_trash">已移入回收站</string>
     <string name="message_folder_deleted">此文件夹已被删除</string>
     <string name="message_folder_merged">此文件夹已与另一个同名文件夹合并</string>
@@ -1062,15 +1045,6 @@
         <item>2 GB</item>
         <item>4 GB</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>关闭</item>
-        <item>5 MB</item>
-        <item>10 MB</item>
-        <item>25 MB</item>
-        <item>50 MB</item>
-        <item>100 MB</item>
-        <item>无限制</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>立即</item>
         <item>1 分钟后</item>
@@ -1112,7 +1086,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>经典</item>

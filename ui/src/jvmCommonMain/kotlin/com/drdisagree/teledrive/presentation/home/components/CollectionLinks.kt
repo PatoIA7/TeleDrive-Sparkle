@@ -36,7 +36,6 @@ internal fun CollectionLinks(
                 CollectionType.HIDDEN -> showHidden
                 else -> true
             }
-
             add(visible = visible) {
                 CollectionRow(
                     icon = collection.icon,
@@ -55,7 +54,6 @@ internal fun CollectionLinks(
                 )
             }
         }
-
         add {
             CollectionRow(
                 icon = Icons.Filled.SwapVert,
@@ -72,7 +70,6 @@ internal fun CollectionLinks(
                 onClick = onOpenTransfers
             )
         }
-
         add {
             CollectionRow(
                 icon = Icons.Filled.Delete,

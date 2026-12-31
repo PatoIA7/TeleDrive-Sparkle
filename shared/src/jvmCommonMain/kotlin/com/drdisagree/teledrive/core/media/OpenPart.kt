@@ -5,6 +5,5 @@ internal class OpenPart(
     val index: Int,
     val fileId: Int,
     val storedSize: Long,
-    val salt: ByteArray?,
-    val file: StreamedFile?
+    val salt: ByteArray?
 )

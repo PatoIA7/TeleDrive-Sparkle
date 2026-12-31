@@ -114,19 +114,13 @@ class FieldMergeTest {
     }
 
     private fun drainer() = PublishOutboxDrainer(
-        fileDao = files,
-        folderDao = database.folderDao(),
-        pendingDeleteDao = database.pendingDeleteDao(),
-        telegramClient = telegram,
-        manifestPublisher = FileManifestPublisher(
-            telegramClient = telegram,
-            manifestCodec = harness.codec,
-            folderPathResolver = harness.folderPaths,
-            filePartDao = database.filePartDao(),
-            captionOverrideDao = database.captionOverrideDao()
-        ),
-        folderStateSynchronizer = harness.folderState,
-        tombstoneDao = database.folderTombstoneDao(),
-        database = database
+        files,
+        database.folderDao(),
+        database.pendingDeleteDao(),
+        telegram,
+        FileManifestPublisher(telegram, harness.codec, harness.folderPaths, database.filePartDao()),
+        harness.folderState,
+        database.folderTombstoneDao(),
+        database
     )
 }

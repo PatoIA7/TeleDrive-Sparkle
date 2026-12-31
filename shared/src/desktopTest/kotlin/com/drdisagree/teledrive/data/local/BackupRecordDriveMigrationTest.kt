@@ -14,7 +14,6 @@ class BackupRecordDriveMigrationTest {
         runBlocking {
             val file = File.createTempFile("teledrive-v14", ".db")
             file.delete()
-
             createLegacyDatabase(
                 file,
                 version = 14,
@@ -25,7 +24,6 @@ class BackupRecordDriveMigrationTest {
             val database = openMigrated(file)
             try {
                 val backups = database.backupDao()
-
                 assertEquals("a", backups.recordByPath(PATH, 7)!!.fileId)
                 assertNull(backups.recordByPath(PATH, 8))
                 assertEquals("a", database.fileDao().byLocalPath(PATH, 7)!!.id)
@@ -40,7 +38,6 @@ class BackupRecordDriveMigrationTest {
     fun `two drives can each keep a backup record for the same path`() = runBlocking {
         val file = File.createTempFile("teledrive-v14", ".db")
         file.delete()
-
         createLegacyDatabase(file, version = 14)
 
         val database = openMigrated(file)

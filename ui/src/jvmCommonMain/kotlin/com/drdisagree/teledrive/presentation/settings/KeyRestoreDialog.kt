@@ -45,7 +45,6 @@ fun KeyRestoreDialog(
     onDismiss: () -> Unit
 ) {
     var passphrase by remember { mutableStateOf("") }
-
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.settings_restore_encryption_key)) },
@@ -57,7 +56,6 @@ fun KeyRestoreDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-
                     Spacer(Modifier.height(8.dp))
                     when (hint) {
                         KeyHint.Unknown, KeyHint.Loading, KeyHint.Failed -> Text(
@@ -79,7 +77,6 @@ fun KeyRestoreDialog(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-
                     if (hint != KeyHint.Missing) {
                         Spacer(Modifier.height(16.dp))
                         OutlinedTextField(

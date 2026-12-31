@@ -6,7 +6,6 @@ import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.dispatchers.DispatcherProvider
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.HashAccumulator
-import com.drdisagree.teledrive.core.files.SafePaths
 import com.drdisagree.teledrive.core.media.ThumbnailStore
 import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.telegram.TelegramClient
@@ -19,6 +18,7 @@ import com.drdisagree.teledrive.data.local.entity.PendingDeleteEntity
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
 import com.drdisagree.teledrive.data.remote.telegram.RemoteFileManifest
 import java.io.File
+import java.io.InputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -52,14 +52,8 @@ class PartUploader(
     ): Flow<PartUploadEvent> = flow {
         val totalSize = source.length()
         val partCount = FileParts.countFor(totalSize)
-        val recorded = filePartDao.partsOf(entity.id).filter { it.messageId != null }
-        val sourceChanged = entity.messageId == null && recorded.any { part ->
-            part.plainOffset != FileParts.offsetOf(part.partIndex) ||
-                    part.plainSize != FileParts.sizeOf(part.partIndex, totalSize) ||
-                    part.uploadedAt < source.lastModified()
-        }
-        if (sourceChanged) discardParts(entity.id)
-        val done = recorded.takeUnless { sourceChanged }.orEmpty()
+        val done = filePartDao.partsOf(entity.id)
+            .filter { it.messageId != null }
             .associateBy { it.partIndex }
             .toMutableMap()
 
@@ -73,7 +67,7 @@ class PartUploader(
 
             val plainOffset = FileParts.offsetOf(index)
             val plainSize = FileParts.sizeOf(index, totalSize)
-            val scratch = SafePaths.child(scratchDir(), "${entity.id}.${index}.part")
+            val scratch = File(scratchDir(), "${entity.id}.${index}.part")
 
             try {
                 if (encrypt) emit(PartUploadEvent.Sealing(index))
@@ -151,10 +145,8 @@ class PartUploader(
             val messageId = part.messageId ?: return@mapNotNull null
             PendingDeleteEntity(chatId, messageId, PendingDeleteEntity.NO_FILE)
         }
-
         if (sent.isNotEmpty()) pendingDeleteDao.upsertAll(sent)
         filePartDao.deleteFor(listOf(fileId))
-
         for ((chatId, group) in sent.groupBy { it.chatId }) {
             val messageIds = group.map { it.messageId }
             try {
@@ -179,7 +171,9 @@ class PartUploader(
         hasher: HashAccumulator?
     ) {
         target.parentFile?.mkdirs()
-        source.readRange(plainOffset, plainSize) { ranged ->
+        source.inputStream().use { input ->
+            skipExactly(input, plainOffset)
+            val ranged = RangeInputStream(input, plainSize)
             val hashed = hasher?.wrap(ranged) ?: ranged
             target.outputStream().buffered().use { output ->
                 if (encrypt) {
@@ -188,6 +182,19 @@ class PartUploader(
                 } else {
                     hashed.copyTo(output)
                 }
+            }
+        }
+    }
+
+    private fun skipExactly(input: InputStream, count: Long) {
+        var remaining = count
+        while (remaining > 0) {
+            val skipped = input.skip(remaining)
+            if (skipped <= 0) {
+                if (input.read() == -1) return
+                remaining--
+            } else {
+                remaining -= skipped
             }
         }
     }

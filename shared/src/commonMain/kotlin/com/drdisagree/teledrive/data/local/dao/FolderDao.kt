@@ -189,7 +189,6 @@ interface FolderDao {
             ORDER BY name COLLATE NOCASE ASC"""
     )
     fun observeAvailableOffline(chatId: Long?): Flow<List<FolderWithCount>>
-
     @Query(
         """WITH RECURSIVE covering_folders(id) AS (
                SELECT id FROM folders WHERE isArchived = 1
@@ -209,7 +208,6 @@ interface FolderDao {
             ORDER BY name COLLATE NOCASE ASC"""
     )
     fun observeArchived(chatId: Long?): Flow<List<FolderWithCount>>
-
     @Query(
         """WITH RECURSIVE covering_folders(id) AS (
                SELECT id FROM folders WHERE isHidden = 1

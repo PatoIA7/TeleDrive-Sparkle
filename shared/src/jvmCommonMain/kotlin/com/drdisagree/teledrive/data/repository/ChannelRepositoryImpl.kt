@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Switching only points the app at another chat id; nothing is deleted or downloaded again. */
 class ChannelRepositoryImpl(
@@ -51,9 +52,8 @@ class ChannelRepositoryImpl(
     override suspend fun refresh(): AppResult<List<DriveChannel>> = runTelegram {
         val remote = discoverChannels()
             ?: return@runTelegram AppResult.Failure(
-                AppError.TelegramError(TelegramException.TIMEOUT_CODE, "Telegram did not respond")
+                AppError.TelegramError(DISCOVERY_TIMEOUT_CODE, "Telegram did not respond")
             )
-
         val now = System.currentTimeMillis()
         for (channel in remote) {
             val known = channelDao.byId(channel.chatId)
@@ -76,16 +76,13 @@ class ChannelRepositoryImpl(
                     channelDao.setRemoteFileCount(channel.chatId, channel.documentCount)
                 }
             }
-
             seedDefaultsOnce(channel.chatId)
             refreshPhoto(channel.chatId)
         }
-
         val activeId = settingsRepository.preferences.first().storageChatId
         if (activeId != null && channelDao.byId(activeId)?.lastOpenedAt == 0L) {
             channelDao.touch(activeId, now)
         }
-
         val remoteIds = remote.map { it.chatId }.toSet()
         channelDao.all()
             .filter { it.chatId !in remoteIds && it.chatId != activeId }
@@ -95,7 +92,6 @@ class ChannelRepositoryImpl(
                     forget(stale.chatId)
                 }
             }
-
         AppResult.Success(channelDao.all().map { it.toDomain(activeId) })
     }
 
@@ -105,29 +101,23 @@ class ChannelRepositoryImpl(
      */
     private suspend fun discoverChannels(): List<StorageChannel>? {
         val knownIds = channelDao.all().map { it.chatId }
-        val found = try {
-            scanForChannels(knownIds)
-        } catch (e: TelegramException) {
-            if (!e.isTimeout) throw e
-            SafeLog.w(TAG, "Telegram stopped answering during drive discovery")
+        val found = withTimeoutOrNull(DISCOVERY_BUDGET_MS.milliseconds) {
+            var pass: List<StorageChannel> = emptyList()
+            repeat(DISCOVERY_ATTEMPTS) { attempt ->
+                pass = telegramClient.listStorageChannels(knownIds)
+                if (pass.isNotEmpty() && pass.map { it.chatId }.containsAll(knownIds)) {
+                    return@withTimeoutOrNull pass
+                }
+                if (attempt < DISCOVERY_ATTEMPTS - 1) delay(DISCOVERY_RETRY_MS.milliseconds)
+            }
+            pass
+        }
+        if (found == null) {
+            SafeLog.w(TAG, "Drive discovery ran out of time")
             return null
         }
-
         if (found.isEmpty()) SafeLog.d(TAG, "No drive channels found on this account")
         return found
-    }
-
-    private suspend fun scanForChannels(knownIds: List<Long>): List<StorageChannel> {
-        var pass = telegramClient.listStorageChannels(knownIds)
-
-        repeat(DISCOVERY_RETRIES) {
-            if (pass.isEmpty() || pass.map { it.chatId }.containsAll(knownIds)) return pass
-
-            delay(DISCOVERY_RETRY_MS.milliseconds)
-            pass = telegramClient.listStorageChannels(knownIds)
-        }
-
-        return pass
     }
 
     override suspend fun refreshKnown(): AppResult<Unit> = runTelegram {
@@ -135,7 +125,6 @@ class ChannelRepositoryImpl(
             seedDefaultsOnce(channel.chatId)
             refreshPhoto(channel.chatId)
         }
-
         AppResult.Success(Unit)
     }
 
@@ -153,14 +142,12 @@ class ChannelRepositoryImpl(
                 SafeLog.d(TAG, "Dropped a drive whose channel is gone")
             }
         }
-
         val activeId = settingsRepository.preferences.first().storageChatId
         if (removed > 0 && activeId != null && channelDao.fileCount(activeId) == 0) {
             channelDao.touch(activeId, System.currentTimeMillis())
             seedDefaultsOnce(activeId)
             syncRepository.fullResync()
         }
-
         AppResult.Success(removed)
     }
 
@@ -176,7 +163,6 @@ class ChannelRepositoryImpl(
                 lastOpenedAt = 0
             )
         )
-
         seedDefaultsOnce(created.chatId)
         SafeLog.d(TAG, "Registered a new drive channel")
         AppResult.Success(channelDao.byId(created.chatId)!!.toDomain(activeId = null))
@@ -213,7 +199,6 @@ class ChannelRepositoryImpl(
 
     override suspend fun setPhoto(chatId: Long, imagePath: String?): AppResult<Unit> {
         if (imagePath == null) return uploadPhoto(chatId, null)
-
         val prepared = photoFile(chatId)
         val ready = withContext(Dispatchers.IO) { photoPreparer.prepare(File(imagePath), prepared) }
         if (!ready) return AppResult.Failure(AppError.ImageUnreadable)
@@ -242,7 +227,6 @@ class ChannelRepositoryImpl(
             channelDao.setPhotoPath(chatId, path)
             prepared?.delete()
         }
-
         AppResult.Success(Unit)
     }
 
@@ -250,7 +234,6 @@ class ChannelRepositoryImpl(
         if (channelDao.all().size <= 1) {
             return AppResult.Failure(AppError.LastDriveRemaining)
         }
-
         return deleteConfirmed(chatId)
     }
 
@@ -261,7 +244,6 @@ class ChannelRepositoryImpl(
             if (telegramClient.chatExists(chatId) != false) throw e
             SafeLog.w(TAG, "Drive channel was already gone, removing it here")
         }
-
         forget(chatId)
         AppResult.Success(Unit)
     }
@@ -285,7 +267,6 @@ class ChannelRepositoryImpl(
 
     override suspend fun setBackupFolders(chatId: Long, folders: Set<String>) {
         channelDao.setBackupFolders(chatId, folders.joinToString(FOLDER_SEPARATOR))
-
         val paused = pausedBackupFolders(chatId)
         if (paused.any { it !in folders }) {
             channelDao.setPausedBackupFolders(
@@ -356,13 +337,11 @@ class ChannelRepositoryImpl(
         channelDao.deleteFiles(chatId)
         channelDao.deleteFolders(chatId)
         channelDao.delete(chatId)
-
         if (settingsRepository.preferences.first().storageChatId == chatId) {
             val fallback = channelDao.all().firstOrNull()
             settingsRepository.update { it.copy(storageChatId = fallback?.chatId) }
             fallback?.let { channelOwnership.claimUnowned(it.chatId) }
         }
-
         SafeLog.d(TAG, "Removed a drive from this device")
     }
 
@@ -409,7 +388,9 @@ class ChannelRepositoryImpl(
     private companion object {
         const val TAG = "ChannelRepository"
         const val PHOTO_DIR = "drive-photos"
-        const val DISCOVERY_RETRIES = 3
+        const val DISCOVERY_BUDGET_MS = 60_000L
+        const val DISCOVERY_TIMEOUT_CODE = 408
+        const val DISCOVERY_ATTEMPTS = 4
         const val DISCOVERY_RETRY_MS = 1_500L
         const val FOLDER_SEPARATOR = "\n"
     }

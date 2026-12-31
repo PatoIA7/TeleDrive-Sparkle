@@ -92,8 +92,6 @@ object NavigationTransitions {
         return to > from
     }
 
-    fun NavBackStackEntry.isPreview(): Boolean = destination.hasRoute(Route.Preview::class)
-
     private fun NavBackStackEntry.topLevelIndex(): Int? = TopLevelDestination.entries
         .indexOfFirst { destination.hasRoute(it.route::class) }
         .takeIf { it >= 0 }

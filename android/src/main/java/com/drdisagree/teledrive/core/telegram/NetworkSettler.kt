@@ -29,14 +29,12 @@ class NetworkSettler<T : Any>(
                 reported = current
                 return
             }
-
             pending?.cancel()
             pending = scope.launch {
                 delay(settleMs)
                 val changed = synchronized(lock) {
                     (current != reported).also { if (it) reported = current }
                 }
-
                 if (changed) onChange()
             }
         }

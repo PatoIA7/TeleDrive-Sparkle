@@ -84,7 +84,6 @@ internal fun DrivePictureDialog(
                             modifier = Modifier.size((PREVIEW_SIZE / 2).dp)
                         )
                     }
-
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -99,7 +98,6 @@ internal fun DrivePictureDialog(
                             }
                         }
                     }
-
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -107,7 +105,6 @@ internal fun DrivePictureDialog(
                     ) {
                         DrivePicturePresets.colors.forEachIndexed { index, option ->
                             val selected = index == colorIndex
-
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
@@ -140,7 +137,6 @@ internal fun DrivePictureDialog(
                             }
                         }
                     }
-
                     Column {
                         TextButton(onClick = onChooseImage) {
                             Icon(Icons.Filled.Image, contentDescription = null)
@@ -149,7 +145,6 @@ internal fun DrivePictureDialog(
                                 modifier = Modifier.padding(start = 8.dp)
                             )
                         }
-
                         if (hasPicture) {
                             TextButton(onClick = onRemove) {
                                 Icon(Icons.Filled.Delete, contentDescription = null)

@@ -43,7 +43,6 @@ internal fun AdvancedSection(
     val prefs = state.preferences
     val capabilities = LocalPlatformCapabilities.current
     val reveals = LocalFileRevealer.current != null
-
     SettingsGroup(stringResource(Res.string.settings_group_network)) {
         add {
             SettingsClickRow(
@@ -53,7 +52,6 @@ internal fun AdvancedSection(
                 onClick = onOpenProxy
             )
         }
-
         add(visible = capabilities.detectsMeteredNetworks) {
             SettingsSwitchRow(
                 icon = Icons.Filled.NetworkWifi,
@@ -66,7 +64,6 @@ internal fun AdvancedSection(
             )
         }
     }
-
     SettingsGroup(stringResource(Res.string.settings_group_transfers)) {
         add {
             SettingsSliderRow(
@@ -79,7 +76,6 @@ internal fun AdvancedSection(
                 }
             )
         }
-
         add {
             SettingsSliderRow(
                 icon = Icons.Filled.Replay,
@@ -92,7 +88,6 @@ internal fun AdvancedSection(
             )
         }
     }
-
     SettingsGroup(stringResource(Res.string.settings_group_debugging)) {
         add {
             SettingsSwitchRow(
@@ -102,7 +97,6 @@ internal fun AdvancedSection(
                 onChange = { value -> viewModel.update { it.copy(debugLogging = value) } }
             )
         }
-
         if (prefs.debugLogging) {
             add {
                 SettingsClickRow(

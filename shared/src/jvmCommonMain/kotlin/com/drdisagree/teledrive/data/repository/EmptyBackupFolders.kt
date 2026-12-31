@@ -16,16 +16,13 @@ class EmptyBackupFolders(
     suspend fun remove(folderIds: Collection<String>, createdSince: Long) {
         val deletedAt = System.currentTimeMillis()
         var removed = 0
-
         for (start in folderIds) {
             var cursor: String? = start
             var guard = 0
-
             while (cursor != null && guard++ < MAX_DEPTH) {
                 val folder = folderDao.byId(cursor) ?: break
                 if (folder.createdAt < createdSince || folder.trashedAt != null) break
                 if (folderDao.childCount(folder.id) > 0 || fileDao.countInFolder(folder.id) > 0) break
-
                 tombstoneDao.upsert(
                     listOf(FolderTombstoneEntity(folder.id, folder.chatId, deletedAt, pendingPublish = true))
                 )
@@ -34,7 +31,6 @@ class EmptyBackupFolders(
                 cursor = folder.parentId
             }
         }
-
         if (removed > 0) publishScheduler.kick()
     }
 

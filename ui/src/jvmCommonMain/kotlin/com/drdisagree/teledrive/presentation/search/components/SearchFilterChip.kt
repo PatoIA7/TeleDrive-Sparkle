@@ -29,12 +29,10 @@ internal fun SearchFilterChip(
     val icon: (@Composable () -> Unit)? = leadingIcon?.let { vector ->
         { Icon(vector, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
     }
-
     if (backdrop == null) {
         FilterChip(selected = selected, onClick = onClick, label = { Text(label) }, leadingIcon = icon)
         return
     }
-
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         FilterChip(
             selected = selected,

@@ -12,9 +12,7 @@ sealed interface ScrollerTarget {
     val viewport: Int
     val padding: Int
     val spacing: Int
-
     fun lines(): List<ScrollLine>
-
     suspend fun scrollToItem(index: Int, offset: Int)
 
     class Grid(private val state: LazyGridState) : ScrollerTarget {

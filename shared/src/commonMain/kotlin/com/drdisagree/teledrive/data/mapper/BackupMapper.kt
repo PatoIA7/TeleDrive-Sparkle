@@ -14,6 +14,5 @@ fun BackupSessionEntity.toDomain(): BackupSession = BackupSession(
     totalBytes = totalBytes,
     transferredBytes = transferredBytes,
     startedAt = startedAt,
-    completedAt = completedAt,
-    chatId = chatId
+    completedAt = completedAt
 )

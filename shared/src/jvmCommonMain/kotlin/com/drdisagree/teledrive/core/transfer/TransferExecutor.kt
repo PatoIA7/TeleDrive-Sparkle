@@ -9,17 +9,13 @@ import com.drdisagree.teledrive.core.files.DownloadWriter
 import com.drdisagree.teledrive.core.files.FileImporter
 import com.drdisagree.teledrive.core.files.Hashing
 import com.drdisagree.teledrive.core.files.LocalCopyDeleter
-import com.drdisagree.teledrive.core.files.OnlineOnlyFile
 import com.drdisagree.teledrive.core.files.PartialDownload
-import com.drdisagree.teledrive.core.files.SafePaths
 import com.drdisagree.teledrive.core.media.ThumbnailStore
-import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
 import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.telegram.RemoteDocument
 import com.drdisagree.teledrive.core.telegram.TelegramLimits
-import com.drdisagree.teledrive.core.telegram.TelegramPacer
 import com.drdisagree.teledrive.core.telegram.TelegramUploadEvent
 import com.drdisagree.teledrive.data.local.dao.BackupDao
 import com.drdisagree.teledrive.data.local.dao.FileDao
@@ -41,11 +37,15 @@ import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.FilterOutputStream
 import java.security.MessageDigest
@@ -76,16 +76,30 @@ class TransferExecutor(
     private val partDownloader: PartDownloader,
     private val previewUploader: PreviewUploader,
     private val localCopyDeleter: LocalCopyDeleter,
-    private val uploadVerifier: UploadVerifier,
-    private val publishScheduler: PublishScheduler,
-    private val pacer: TelegramPacer
+    private val uploadVerifier: UploadVerifier
 ) {
 
-    private fun <T> Flow<T>.failWhenIdle(
-        message: String,
-        isHeld: () -> Boolean = { false }
-    ): Flow<T> = failWhenIdle(STALL_TIMEOUT_MS.milliseconds, isHeld) {
-        TelegramException(STALL_CODE, message)
+    /**
+     * A dead connection stops emitting without an error, which would leave the row RUNNING forever.
+     */
+    private fun <T> Flow<T>.failWhenIdle(message: String): Flow<T> = channelFlow {
+        val relay = Channel<T>(Channel.BUFFERED)
+        launch {
+            try {
+                collect { relay.send(it) }
+                relay.close()
+            } catch (e: Throwable) {
+                relay.close(e)
+            }
+        }
+        while (true) {
+            val received =
+                withTimeoutOrNull(STALL_TIMEOUT_MS.milliseconds) { relay.receiveCatching() }
+                    ?: throw TelegramException(STALL_CODE, message)
+            received.exceptionOrNull()?.let { throw it }
+            if (received.isClosed) break
+            send(received.getOrThrow())
+        }
     }
 
     suspend fun execute(transfer: TransferEntity): TransferOutcome {
@@ -100,47 +114,18 @@ class TransferExecutor(
             throw e
         } catch (e: Throwable) {
             SafeLog.w(TAG, "Transfer ${transfer.id} failed unexpectedly", e)
-            rateLimitOf(e) ?: TransferOutcome.Failed(messages.unexpected)
+            TransferOutcome.Failed(messages.unexpected)
         }
-
-        return when {
-            outcome !is TransferOutcome.Failed -> outcome
-            sourceGone(transfer) -> TransferOutcome.SourceGone
-            sourceOnlineOnly(transfer) -> outcome.copy(message = messages.sourceOnlineOnly)
-            else -> outcome
+        return if (outcome is TransferOutcome.Failed && sourceGone(transfer)) {
+            TransferOutcome.SourceGone
+        } else {
+            outcome
         }
-    }
-
-    private fun rateLimitOf(e: Throwable): TransferOutcome? =
-        (e as? TelegramException)?.retryAfterSeconds?.let(TransferOutcome::RateLimited)
-
-    private fun failureOf(e: TelegramException): TransferOutcome =
-        rateLimitOf(e) ?: TransferOutcome.Failed(e.message)
-
-    private suspend fun uploadFailure(fileId: String, e: TelegramException): TransferOutcome {
-        val outcome = failureOf(e)
-        fileDao.setBackupStateIfLocalOnly(
-            fileId,
-            if (outcome is TransferOutcome.RateLimited) BackupState.QUEUED else BackupState.FAILED
-        )
-
-        return outcome
-    }
-
-    private suspend fun sourceOnlineOnly(transfer: TransferEntity): Boolean {
-        val localPath = uploadedFile(transfer)?.localPath ?: return false
-
-        return withContext(Dispatchers.IO) { OnlineOnlyFile.isUnreadable(File(localPath)) }
-    }
-
-    private suspend fun uploadedFile(transfer: TransferEntity): FileEntity? {
-        if (transfer.type != TransferType.UPLOAD && transfer.type != TransferType.BACKUP) return null
-
-        return transfer.fileId?.let { fileDao.byId(it) }
     }
 
     private suspend fun sourceGone(transfer: TransferEntity): Boolean {
-        val entity = uploadedFile(transfer) ?: return false
+        if (transfer.type != TransferType.UPLOAD && transfer.type != TransferType.BACKUP) return false
+        val entity = transfer.fileId?.let { fileDao.byId(it) } ?: return false
         val localPath = entity.localPath ?: return false
         return entity.messageId == null &&
                 entity.remoteFileId == null &&
@@ -180,7 +165,6 @@ class TransferExecutor(
         if (sizeChanged || (contentHash != null && contentHash != entity.contentHash)) {
             fileDao.upsert(entity.copy(sizeBytes = uploadSize, contentHash = contentHash))
         }
-
         val contentChanged = entity.messageId != null && (sizeChanged ||
                 (contentHash != null && entity.contentHash != null && contentHash != entity.contentHash))
         val supersededMessageId = entity.messageId
@@ -238,7 +222,7 @@ class TransferExecutor(
 
         var stagingFile: File? = null
         val (uploadPath, uploadName) = if (encrypt) {
-            val staging = SafePaths.child(stagingDir(), "${entity.id}.tde")
+            val staging = File(stagingDir(), "${entity.id}.tde")
             val key = driveKeys.forEncryption(chatId)
             sourceFile.inputStream().use { input ->
                 staging.outputStream().buffered().use { output ->
@@ -253,7 +237,6 @@ class TransferExecutor(
 
         val startedAt = System.currentTimeMillis()
         val ticker = ProgressTicker().apply { start(0, startedAt) }
-        val progressLog = UploadProgressLog(transfer.transferredBytes, uploadSize)
 
         return try {
             var outcome: TransferOutcome =
@@ -265,13 +248,11 @@ class TransferExecutor(
                 mimeType = if (encrypt) "application/octet-stream" else entity.mimeType,
                 caption = caption,
                 thumbnailPath = previewPath
-            ).failWhenIdle(messages.uploadStalled) { pacer.floodWaitSeconds > 0 }.collect { event ->
+            ).failWhenIdle(messages.uploadStalled).collect { event ->
                 currentCoroutineContext().ensureActive()
                 when (event) {
                     is TelegramUploadEvent.Started -> Unit
                     is TelegramUploadEvent.Progress -> {
-                        progressLog.report(event.transferredBytes)
-
                         val now = System.currentTimeMillis()
                         ticker.tick(event.transferredBytes, now)?.let { speed ->
                             transferDao.updateProgress(
@@ -288,7 +269,6 @@ class TransferExecutor(
                         } else {
                             UploadCheck.VERIFIED
                         }
-
                         if (check == UploadCheck.DAMAGED) {
                             runCatching {
                                 telegramClient.deleteMessages(
@@ -299,7 +279,6 @@ class TransferExecutor(
                             outcome = TransferOutcome.Failed(messages.uploadDamaged, damaged = true)
                             return@collect
                         }
-
                         fileDao.setRemoteMapping(
                             id = entity.id,
                             chatId = document.chatId,
@@ -310,8 +289,6 @@ class TransferExecutor(
                             encrypted = encrypt
                         )
                         fileDao.setRemoteBase(entity.id, FileBase.of(manifest).toText())
-                        publishChangesMadeDuringUpload(entity.id, manifest)
-
                         if (transfer.type == TransferType.BACKUP) {
                             backupDao.upsertRecord(
                                 BackupRecordEntity(
@@ -326,7 +303,6 @@ class TransferExecutor(
                                 )
                             )
                         }
-
                         supersededMessageId
                             ?.takeIf { it != document.messageId }
                             ?.let { stale ->
@@ -334,18 +310,15 @@ class TransferExecutor(
                                     telegramClient.deleteMessages(chatId, listOf(stale))
                                 }
                             }
-
                         finishPreview(preview, document.messageId)
                         if (check == UploadCheck.VERIFIED) {
                             releaseLocalCopy(transfer.type, entity, localPath, contentHash)
                         }
-
                         transferDao.setCompleted(transfer.id, System.currentTimeMillis())
                         outcome = TransferOutcome.Completed
                     }
                 }
             }
-
             outcome
         } catch (e: TransferControlException) {
             fileDao.setBackupStateIfLocalOnly(
@@ -354,28 +327,19 @@ class TransferExecutor(
             )
             if (e.paused) TransferOutcome.Paused else TransferOutcome.Canceled
         } catch (e: TelegramException) {
-            uploadFailure(entity.id, e)
+            fileDao.setBackupStateIfLocalOnly(entity.id, BackupState.FAILED)
+            TransferOutcome.Failed(e.message, e.retryAfterSeconds)
         } finally {
             stagingFile?.delete()
         }
-    }
-
-    private suspend fun publishChangesMadeDuringUpload(id: String, uploaded: RemoteFileManifest) {
-        val current = fileDao.byId(id) ?: return
-        if (FileBase.of(current) == FileBase.of(uploaded)) return
-
-        fileDao.markPendingPublish(listOf(id))
-        publishScheduler.kick()
     }
 
     private suspend fun finishPreview(preview: PendingPreview, messageId: Long?) {
         val oldMessageId = preview.entity.messageId
         val sameMessage = oldMessageId != null && oldMessageId == messageId
         if (sameMessage && !preview.contentChanged && preview.previousIcon != null) return
-
         val oldMessageKept = oldMessageId != null && !sameMessage &&
                 preview.supersededMessageId == null
-
         withContext(NonCancellable) {
             previewUploader.attach(
                 fileId = preview.entity.id,
@@ -397,11 +361,9 @@ class TransferExecutor(
         encrypt: Boolean
     ): Boolean {
         if (filePartDao.countOf(entity.id) > 0) return true
-
         val limit = runCatching { telegramClient.getLimits() }
             .getOrDefault(TelegramLimits.REGULAR)
             .maxFileBytes
-
         val plainSize = source.length()
         val uploadSize = if (encrypt) streamCrypto.storedSize(plainSize) else plainSize
         return FileParts.splits(uploadSize, limit)
@@ -465,7 +427,6 @@ class TransferExecutor(
                                 )
                                 return@collect
                             }
-
                             val first = event.parts.firstOrNull()
                                 ?: error("Upload finished with no parts")
                             event.contentHash
@@ -482,7 +443,6 @@ class TransferExecutor(
                                 encrypted = encrypt
                             )
                             fileDao.setRemoteBase(entity.id, FileBase.of(manifest).toText())
-                            publishChangesMadeDuringUpload(entity.id, manifest)
                             if (transfer.type == TransferType.BACKUP) {
                                 backupDao.upsertRecord(
                                     BackupRecordEntity(
@@ -497,24 +457,20 @@ class TransferExecutor(
                                     )
                                 )
                             }
-
                             supersededMessageId?.let { stale ->
                                 runCatching {
                                     telegramClient.deleteMessages(chatId, listOf(stale))
                                 }
                             }
-
                             finishPreview(preview, first.messageId)
                             if (check == UploadCheck.VERIFIED) {
                                 releaseLocalCopy(transfer.type, entity, localPath, contentHash)
                             }
-
                             transferDao.setCompleted(transfer.id, System.currentTimeMillis())
                             outcome = TransferOutcome.Completed
                         }
                     }
                 }
-
             outcome
         } catch (e: TransferControlException) {
             fileDao.setBackupStateIfLocalOnly(
@@ -526,7 +482,8 @@ class TransferExecutor(
             }
             if (e.paused) TransferOutcome.Paused else TransferOutcome.Canceled
         } catch (e: TelegramException) {
-            uploadFailure(entity.id, e)
+            fileDao.setBackupStateIfLocalOnly(entity.id, BackupState.FAILED)
+            TransferOutcome.Failed(e.message, e.retryAfterSeconds)
         }
     }
 
@@ -574,12 +531,11 @@ class TransferExecutor(
                         }
                     }
                 }
-
             outcome
         } catch (e: TransferControlException) {
             if (e.paused) TransferOutcome.Paused else TransferOutcome.Canceled
         } catch (e: TelegramException) {
-            failureOf(e)
+            TransferOutcome.Failed(e.message, e.retryAfterSeconds)
         }
     }
 
@@ -641,7 +597,6 @@ class TransferExecutor(
                         }
                     }
                 }
-
             outcome
         } catch (e: TransferControlException) {
             if (!e.paused) {
@@ -650,7 +605,7 @@ class TransferExecutor(
             }
             if (e.paused) TransferOutcome.Paused else TransferOutcome.Canceled
         } catch (e: TelegramException) {
-            failureOf(e)
+            TransferOutcome.Failed(e.message, e.retryAfterSeconds)
         }
     }
 
@@ -670,7 +625,6 @@ class TransferExecutor(
         val existing = withContext(Dispatchers.IO) {
             downloadWriter.findCopy(entity.name, folderPath, entity.sizeBytes, contentHash)
         } ?: return null
-
         fileDao.setLocalPath(entity.id, existing)
         transferDao.setCompleted(transfer.id, System.currentTimeMillis())
         return TransferOutcome.Completed
@@ -689,13 +643,11 @@ class TransferExecutor(
                     )
         }
         transferDao.setStage(transfer.id, null, System.currentTimeMillis())
-
         if (!intact) {
             target.discard()
             transferDao.setLocalPath(transfer.id, null)
             return TransferOutcome.Failed(messages.verifyFailed)
         }
-
         val savedPath = target.finish() ?: return TransferOutcome.Failed(messages.saveFailed)
         transferDao.setLocalPath(transfer.id, null)
         fileDao.setLocalPath(entity.id, savedPath)
@@ -746,7 +698,6 @@ class TransferExecutor(
                     }
                 }
             }
-
             source.inputStream().buffered().use { input ->
                 if (key != null) {
                     streamCrypto.decryptStream(key, input, tracked)
@@ -754,9 +705,7 @@ class TransferExecutor(
                     input.copyTo(tracked)
                 }
             }
-
             tracked.flush()
-
             val sizeMismatch = entity.sizeBytes > 0 && writtenBytes != entity.sizeBytes
             val hashMismatch = digest != null && !digest.digest()
                 .joinToString("") { "%02x".format(it) }
@@ -793,7 +742,6 @@ class TransferExecutor(
             fileDao.setLocalPath(entity.id, null)
             return
         }
-
         if (type != TransferType.BACKUP) return
         if (!settingsRepository.preferences.first().deleteAfterUpload) return
         if (fileDao.isKeptOffline(entity.id)) return
@@ -805,7 +753,6 @@ class TransferExecutor(
         ) {
             return
         }
-
         val cleanup = localCopyDeleter.delete(listOf(localPath))
         if (cleanup.deletedCount > 0) fileDao.setLocalPath(entity.id, null)
     }

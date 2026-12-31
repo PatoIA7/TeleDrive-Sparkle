@@ -25,6 +25,7 @@ import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.domain.repository.TrashRepository
 import com.drdisagree.teledrive.domain.usecase.MakeAvailableOfflineUseCase
 import com.drdisagree.teledrive.presentation.collection.CollectionGalleryRoute
+import com.drdisagree.teledrive.presentation.common.Formatters
 import com.drdisagree.teledrive.presentation.common.ListPosition
 import com.drdisagree.teledrive.presentation.common.UiText
 import com.drdisagree.teledrive.presentation.common.folderPathOf
@@ -92,7 +93,6 @@ class GalleryViewModel(
     private val collectionRoute = if (savedStateHandle.contains("overview")) {
         savedStateHandle.toRoute<CollectionGalleryRoute>()
     } else null
-
     private val route = if (collectionRoute == null && savedStateHandle.contains("title")) {
         savedStateHandle.toRoute<Route.GalleryAlbum>()
     } else null
@@ -106,7 +106,6 @@ class GalleryViewModel(
 
     private val tab = MutableStateFlow(GalleryTab.ALL)
     private val ownSort = route != null || collectionRoute != null
-
     private val sort = combine(
         settingsRepository.preferences.map { it.gallerySortField to it.gallerySortDirection },
         savedStateHandle.getStateFlow<String?>(LOCAL_SORT_FIELD, null),
@@ -117,7 +116,6 @@ class GalleryViewModel(
         } else {
             global
         }
-
         if (chosen in GALLERY_SORT_FIELDS) chosen to order else FileSortField.DATE_TAKEN to order
     }.distinctUntilChanged()
 
@@ -222,7 +220,6 @@ class GalleryViewModel(
         val (selected, capabilities) = selectionState
         val (albumList, mode, albumOrder) = extras
         val (gridSize, albumGridSize) = sizes
-
         GalleryUiState(
             tab = currentTab,
             albums = albumList,
@@ -252,13 +249,11 @@ class GalleryViewModel(
 
     private fun pagedItems(spec: FileQuerySpec): Flow<PagingData<GalleryListItem>> {
         val scope = spec.categories.joinToString("+") { it.name }
-
         if (!spec.isDated()) {
             return fileRepository.pagedFiles(spec).map { data ->
                 data.map<DriveFile, GalleryListItem> { GalleryListItem.Media(it, scope) }
             }
         }
-
         return fileRepository.pagedGallery(spec).map { data ->
             data.map { entry ->
                 when (entry) {
@@ -277,7 +272,6 @@ class GalleryViewModel(
 
     fun refresh() {
         if (_refreshing.value) return
-
         _refreshing.update { true }
         viewModelScope.launch {
             val startedAt = System.currentTimeMillis()
@@ -299,7 +293,6 @@ class GalleryViewModel(
             savedStateHandle[LOCAL_SORT_DIRECTION] = direction.name
             return
         }
-
         viewModelScope.launch {
             settingsRepository.update {
                 it.copy(gallerySortField = field, gallerySortDirection = direction)
@@ -411,7 +404,6 @@ class GalleryViewModel(
     fun cutSelected() {
         val ids = selection.value.toList()
         if (ids.isEmpty()) return
-
         clearSelection()
         clipboard.cut(CutItems(ids, emptyList()))
         _messages.tryEmit(UiText.Resource(Res.string.files_cut_count, ids.size))
@@ -455,12 +447,10 @@ class GalleryViewModel(
 
     fun showInfoForSelection() {
         val id = selection.value.singleOrNull() ?: return
-
         viewModelScope.launch {
             _fileInfo.value = fileRepository.getFile(id)?.let { file ->
                 FileInfoTarget(file, fileRepository.folderPathOf(file.folderId))
             }
-
             clearSelection()
         }
     }
@@ -491,7 +481,6 @@ class GalleryViewModel(
         viewModelScope.launch {
             val ids = fileRepository.fileIdsInTree(folderId)
             ids.forEach { transferRepository.enqueueDownload(it).reportFailure() }
-
             if (ids.isNotEmpty()) {
                 _messages.tryEmit(UiText.Resource(Res.string.files_queued_for_download, ids.size))
             }

@@ -45,22 +45,6 @@
         <item quantity="one">%1$d lokale Kopie entfernt</item>
         <item quantity="other">%1$d lokale Kopien entfernt</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="one">%1$d Datei kopiert</item>
-        <item quantity="other">%1$d Dateien kopiert</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="one">%1$d von %2$d Datei kopiert</item>
-        <item quantity="other">%1$d von %2$d Dateien kopiert</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="one">%1$d Datei verschoben</item>
-        <item quantity="other">%1$d Dateien verschoben</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="one">%1$d Element verschoben</item>
-        <item quantity="other">%1$d Elemente verschoben</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="one">%1$d offline verfügbare Datei behalten</item>
         <item quantity="other">%1$d offline verfügbare Dateien behalten</item>
@@ -87,14 +71,6 @@
     <plurals name="home_queued_files">
         <item quantity="one">%1$d Datei in der Warteschlange</item>
         <item quantity="other">%1$d Dateien in der Warteschlange</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="one">%1$d fehlende oder leere Datei aus der Backup-Liste entfernt</item>
-        <item quantity="other">%1$d fehlende oder leere Dateien aus der Backup-Liste entfernt</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="one">%1$d Datei liegt in einem fehlenden Ordner oder auf einem getrennten Laufwerk</item>
-        <item quantity="other">%1$d Dateien liegen in einem fehlenden Ordner oder auf einem getrennten Laufwerk</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="one">%1$d Übertragung läuft</item>
@@ -421,6 +397,8 @@
     <string name="files_sort_size">Größe</string>
     <string name="files_sort_type">Typ</string>
     <string name="files_unhide">Einblenden</string>
+    <string name="files_copied_all">%1$d kopiert</string>
+    <string name="files_copied_partial">%1$d von %2$d kopiert</string>
     <string name="files_cut_count">%1$d ausgeschnitten. Öffnen Sie einen Ordner und drücken Sie Strg+V, um sie dorthin zu verschieben</string>
     <string name="files_cut">Ausschneiden</string>
     <string name="files_paste">Einfügen</string>
@@ -541,6 +519,7 @@
     <string name="preview_removed_favorites">Aus Favoriten entfernt</string>
     <string name="preview_requires_download">Diese Datei ist %1$s groß und nicht auf dieses Gerät heruntergeladen.</string>
     <string name="preview_share_chooser_title">Teilen</string>
+    <string name="preview_share_copy">Kopie teilen</string>
     <string name="preview_open_with">Öffnen mit</string>
     <string name="preview_copy_image">Bild kopieren</string>
     <string name="preview_image_copied">Bild kopiert</string>
@@ -608,11 +587,11 @@
     <string name="trash">Papierkorb</string>
     <string name="trash_auto_clear_after_days">Elemente werden nach %1$d Tagen endgültig gelöscht.</string>
     <string name="trash_delete_permanently">Endgültig löschen?</string>
-    <string name="trash_delete_selected_message">%1$d Elemente, einschließlich des gesamten Inhalts ausgewählter Ordner, werden endgültig aus Telegram gelöscht.</string>
+    <string name="trash_delete_selected_message">%1$d Elemente, einschließlich des gesamten Inhalts ausgewählter Ordner, werden endgültig von diesem Gerät und aus Telegram gelöscht.</string>
     <string name="trash_empty">Papierkorb ist leer</string>
     <string name="trash_empty_trash_action">Papierkorb leeren</string>
     <string name="trash_empty_trash_title">Papierkorb leeren?</string>
-    <string name="trash_items_permanently_deleted_device">Alle Elemente werden endgültig aus Telegram gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="trash_items_permanently_deleted_device">Alle Elemente werden endgültig von diesem Gerät und aus Telegram gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="trash_kept_until_removed">Gelöschte Elemente bleiben hier, bis Sie sie entfernen.</string>
     <string name="trash_restores_with_folder">Wird mit dem Ordner wiederhergestellt</string>
     <string name="trash_trashed_at">Gelöscht: %1$s</string>
@@ -628,7 +607,6 @@
     <string name="transfer_stage_joining">Teile werden zusammengefügt</string>
     <string name="transfer_stage_sealing">Teil wird verschlüsselt</string>
     <string name="transfer_stage_verifying">Datei wird geprüft</string>
-    <string name="transfer_rate_limited">Durch das Limit von Telegram pausiert · geht in %1$s weiter</string>
     <string name="transfer_eta_seconds">%1$d Sek.</string>
     <string name="transfer_eta_minutes">%1$d Min. %2$d Sek.</string>
     <string name="transfer_eta_hours">%1$d Std. %2$d Min.</string>
@@ -776,8 +754,6 @@
     <string name="settings_free_up_space_title">%1$s freigeben?</string>
     <string name="settings_keep_folder_structure">Ordnerstruktur beibehalten</string>
     <string name="settings_keep_folder_structure_summary">Erstellt beim Herunterladen Ihre TeleDrive-Ordner neu. Wenn aus, werden Dateien direkt im TeleDrive-Ordner gespeichert.</string>
-    <string name="settings_auto_download">Beim Öffnen automatisch herunterladen</string>
-    <string name="settings_auto_download_wifi_only">Nur über WLAN automatisch herunterladen</string>
     <string name="settings_delete_after_upload">Lokale Kopie nach der Sicherung löschen</string>
     <string name="settings_delete_after_upload_summary">Entfernt die Datei von diesem Gerät, sobald sie im Kanal gespeichert ist und ihr Hash noch übereinstimmt. Offline verfügbare Dateien werden nie entfernt.</string>
     <string name="settings_delete_after_upload_confirm">Lokale Kopien nach der Sicherung löschen?</string>
@@ -1027,6 +1003,7 @@
     <string name="message_download_queued">Download in der Warteschlange</string>
     <string name="message_key_backup_saved">Schlüsselsicherung in Telegram gespeichert</string>
     <string name="message_key_restored">Verschlüsselungsschlüssel wiederhergestellt, wird neu indexiert</string>
+    <string name="message_moved_count">%1$d verschoben</string>
     <string name="message_moved_to_trash">In den Papierkorb verschoben</string>
     <string name="message_folder_deleted">Dieser Ordner wurde gelöscht</string>
     <string name="message_folder_merged">Dieser Ordner wurde mit einem anderen Ordner gleichen Namens zusammengeführt</string>
@@ -1088,15 +1065,6 @@
         <item>2 GB</item>
         <item>4 GB</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>Aus</item>
-        <item>5 MB</item>
-        <item>10 MB</item>
-        <item>25 MB</item>
-        <item>50 MB</item>
-        <item>100 MB</item>
-        <item>Kein Limit</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>Sofort</item>
         <item>Nach 1 Minute</item>
@@ -1138,7 +1106,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>Klassisch</item>

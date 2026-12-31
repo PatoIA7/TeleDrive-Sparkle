@@ -9,7 +9,6 @@ import androidx.compose.ui.unit.dp
 fun Modifier.wheelToHorizontalScroll(state: ScrollableState): Modifier =
     pointerInput(state) {
         val step = 48.dp.toPx()
-
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent()
@@ -19,7 +18,6 @@ fun Modifier.wheelToHorizontalScroll(state: ScrollableState): Modifier =
                 if (delta.x != 0f || delta.y == 0f) continue
                 val canMove = if (delta.y > 0f) state.canScrollForward else state.canScrollBackward
                 if (!canMove) continue
-
                 state.dispatchRawDelta(delta.y * step)
                 change.consume()
             }

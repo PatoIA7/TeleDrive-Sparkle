@@ -41,7 +41,6 @@ internal fun KeyBackupWarning(onSetPassphrase: () -> Unit) {
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onErrorContainer
             )
-
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -49,14 +48,12 @@ internal fun KeyBackupWarning(onSetPassphrase: () -> Unit) {
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
-
                 Text(
                     text = stringResource(Res.string.settings_uploads_stay_unencrypted_set),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
-
             Spacer(Modifier.width(12.dp))
             TextButton(onClick = onSetPassphrase) {
                 Text(

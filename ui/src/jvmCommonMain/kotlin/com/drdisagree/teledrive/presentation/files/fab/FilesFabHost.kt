@@ -69,12 +69,10 @@ internal fun FilesFabHost(
     val target = last?.lift ?: 0.dp
     val lift = remember { Animatable(target, Dp.VectorConverter) }
     var settled by remember { mutableStateOf(false) }
-
     LaunchedEffect(target, visible) {
         if (visible && settled) lift.animateTo(target) else lift.snapTo(target)
         settled = visible
     }
-
     Box(modifier = modifier.fillMaxSize()) {
         if (state.expanded) {
             Box(
@@ -83,7 +81,6 @@ internal fun FilesFabHost(
                     .pointerInput(Unit) { detectTapGestures { state.expanded = false } }
             )
         }
-
         AnimatedVisibility(
             visible = visible,
             enter = scaleIn() + fadeIn(),
@@ -124,7 +121,6 @@ internal fun FilesFabHost(
                     icon = { Icon(Icons.Filled.Upload, contentDescription = null) },
                     text = { Text(stringResource(Res.string.files_add_files)) }
                 )
-
                 FloatingActionButtonMenuItem(
                     onClick = {
                         state.expanded = false
@@ -133,7 +129,6 @@ internal fun FilesFabHost(
                     icon = { Icon(Icons.Filled.DriveFolderUpload, contentDescription = null) },
                     text = { Text(stringResource(Res.string.files_add_folder)) }
                 )
-
                 FloatingActionButtonMenuItem(
                     onClick = {
                         state.expanded = false

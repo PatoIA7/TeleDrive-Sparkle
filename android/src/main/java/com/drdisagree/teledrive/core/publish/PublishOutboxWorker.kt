@@ -21,20 +21,16 @@ class PublishOutboxWorker(
 
     override suspend fun doWork(): Result {
         if (!telegramSession.ensureReady()) return Result.retry()
-
         var channelsReady = false
         var lastPublished = 0
         var lastTotal = 0
-
         suspend fun show(info: ForegroundInfo) {
             if (!channelsReady) {
                 appNotifications.createChannels()
                 channelsReady = true
             }
-
             runCatching { setForeground(info) }
         }
-
         val drained = drainer.drain(
             isStopped = { isStopped },
             onProgress = { published, total ->
@@ -46,7 +42,6 @@ class PublishOutboxWorker(
                 show(foregroundInfo(lastPublished, lastTotal, secondsLeft))
             }
         )
-
         return if (drained) Result.success() else Result.retry()
     }
 
@@ -60,14 +55,12 @@ class PublishOutboxWorker(
             published,
             total
         )
-
         val text = waitSeconds?.let {
             applicationContext.getString(
                 R.string.notification_publish_waiting,
                 "%d:%02d".format(it / 60, it % 60)
             )
         } ?: progressText
-
         val notification = NotificationCompat.Builder(
             applicationContext,
             AppNotifications.CHANNEL_TRANSFERS
@@ -84,7 +77,6 @@ class PublishOutboxWorker(
             )
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
-
         val id = AppNotifications.NOTIFICATION_ID_PUBLISH
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ForegroundInfo(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)

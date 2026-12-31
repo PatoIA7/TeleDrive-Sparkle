@@ -32,7 +32,6 @@ class ExclusionRepositoryImpl(
 
     override suspend fun ensureDefaults(chatId: Long) {
         if (exclusionDao.countByType(chatId, ExclusionType.HIDDEN) > 0) return
-
         exclusionDao.upsert(
             ExclusionEntity(
                 id = UUID.randomUUID().toString(),
@@ -43,7 +42,6 @@ class ExclusionRepositoryImpl(
                 createdAt = System.currentTimeMillis()
             )
         )
-
         SafeLog.d(TAG, "Seeded the default hidden-file exclusion")
     }
 
@@ -59,7 +57,6 @@ class ExclusionRepositoryImpl(
             enabled = true,
             createdAt = System.currentTimeMillis()
         )
-
         exclusionDao.upsert(entity)
         entity.chatId?.let { cancelExcludedBackups(it) }
         return entity.toDomain()
@@ -72,10 +69,8 @@ class ExclusionRepositoryImpl(
 
     private suspend fun cancelExcludedBackups(chatId: Long) {
         val exclusions = getEnabled(chatId)
-
         transferRepository.cancelWaitingBackups(chatId) { path, sizeBytes ->
             val name = path.substringAfterLast('/').substringAfterLast('\\')
-
             evaluateExclusions(
                 ExclusionCandidate(
                     absolutePath = path,

@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun RowIcon(icon: ImageVector?, tint: Color? = null) {
     icon ?: return
-
     Icon(
         imageVector = icon,
         contentDescription = null,

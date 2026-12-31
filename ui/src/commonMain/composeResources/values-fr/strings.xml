@@ -54,26 +54,6 @@
         <item quantity="many">%1$d copies locales supprimées</item>
         <item quantity="other">%1$d copies locales supprimées</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="one">%1$d fichier copié</item>
-        <item quantity="many">%1$d fichiers copiés</item>
-        <item quantity="other">%1$d fichiers copiés</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="one">%1$d sur %2$d fichier copié</item>
-        <item quantity="many">%1$d sur %2$d fichiers copiés</item>
-        <item quantity="other">%1$d sur %2$d fichiers copiés</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="one">%1$d fichier déplacé</item>
-        <item quantity="many">%1$d fichiers déplacés</item>
-        <item quantity="other">%1$d fichiers déplacés</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="one">%1$d élément déplacé</item>
-        <item quantity="many">%1$d éléments déplacés</item>
-        <item quantity="other">%1$d éléments déplacés</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="one">%1$d fichier disponible hors connexion conservé</item>
         <item quantity="many">%1$d fichiers disponibles hors connexion conservés</item>
@@ -106,16 +86,6 @@
         <item quantity="one">%1$d fichier en attente</item>
         <item quantity="many">%1$d fichiers en attente</item>
         <item quantity="other">%1$d fichiers en attente</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="one">%1$d fichier manquant ou vide retiré de la liste de sauvegarde</item>
-        <item quantity="many">%1$d fichiers manquants ou vides retirés de la liste de sauvegarde</item>
-        <item quantity="other">%1$d fichiers manquants ou vides retirés de la liste de sauvegarde</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="one">%1$d fichier se trouve dans un dossier manquant ou sur un lecteur déconnecté</item>
-        <item quantity="many">%1$d fichiers se trouvent dans un dossier manquant ou sur un lecteur déconnecté</item>
-        <item quantity="other">%1$d fichiers se trouvent dans un dossier manquant ou sur un lecteur déconnecté</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="one">%1$d transfert en cours</item>
@@ -447,6 +417,8 @@
     <string name="files_sort_size">Taille</string>
     <string name="files_sort_type">Type</string>
     <string name="files_unhide">Afficher</string>
+    <string name="files_copied_all">%1$d copié(s)</string>
+    <string name="files_copied_partial">%1$d copié(s) sur %2$d</string>
     <string name="files_cut_count">%1$d coupé(s). Ouvrez un dossier et appuyez sur Ctrl+V pour les y déplacer</string>
     <string name="files_cut">Couper</string>
     <string name="files_paste">Coller</string>
@@ -567,6 +539,7 @@
     <string name="preview_removed_favorites">Retiré des favoris</string>
     <string name="preview_requires_download">Ce fichier fait %1$s et n'est pas téléchargé sur cet appareil.</string>
     <string name="preview_share_chooser_title">Partager</string>
+    <string name="preview_share_copy">Partager une copie</string>
     <string name="preview_open_with">Ouvrir avec</string>
     <string name="preview_copy_image">Copier l'image</string>
     <string name="preview_image_copied">Image copiée</string>
@@ -634,11 +607,11 @@
     <string name="trash">Corbeille</string>
     <string name="trash_auto_clear_after_days">Les éléments sont supprimés définitivement après %1$d jours.</string>
     <string name="trash_delete_permanently">Supprimer définitivement ?</string>
-    <string name="trash_delete_selected_message">%1$d éléments, y compris tout le contenu des dossiers sélectionnés, seront définitivement supprimés de Telegram.</string>
+    <string name="trash_delete_selected_message">%1$d éléments, y compris tout le contenu des dossiers sélectionnés, seront définitivement supprimés de cet appareil et de Telegram.</string>
     <string name="trash_empty">La corbeille est vide</string>
     <string name="trash_empty_trash_action">Vider la corbeille</string>
     <string name="trash_empty_trash_title">Vider la corbeille ?</string>
-    <string name="trash_items_permanently_deleted_device">Tous les éléments seront définitivement supprimés de Telegram. Cette action est irréversible.</string>
+    <string name="trash_items_permanently_deleted_device">Tous les éléments seront définitivement supprimés de cet appareil et de Telegram. Cette action est irréversible.</string>
     <string name="trash_kept_until_removed">Les éléments supprimés restent ici jusqu'à ce que vous les retiriez.</string>
     <string name="trash_restores_with_folder">Restauré avec le dossier</string>
     <string name="trash_trashed_at">Placé dans la corbeille %1$s</string>
@@ -654,7 +627,6 @@
     <string name="transfer_stage_joining">Fusion des parties</string>
     <string name="transfer_stage_sealing">Chiffrement d'une partie</string>
     <string name="transfer_stage_verifying">Vérification du fichier</string>
-    <string name="transfer_rate_limited">En pause à cause de la limite de Telegram · reprise dans %1$s</string>
     <string name="transfer_eta_seconds">%1$d s</string>
     <string name="transfer_eta_minutes">%1$d min %2$d s</string>
     <string name="transfer_eta_hours">%1$d h %2$d min</string>
@@ -802,8 +774,6 @@
     <string name="settings_free_up_space_title">Libérer %1$s ?</string>
     <string name="settings_keep_folder_structure">Conserver l'arborescence</string>
     <string name="settings_keep_folder_structure_summary">Recrée vos dossiers TeleDrive lors du téléchargement. Si désactivé, les fichiers sont enregistrés directement dans le dossier TeleDrive.</string>
-    <string name="settings_auto_download">Télécharger automatiquement à l'ouverture</string>
-    <string name="settings_auto_download_wifi_only">Télécharger automatiquement en Wi-Fi uniquement</string>
     <string name="settings_delete_after_upload">Supprimer la copie locale après la sauvegarde</string>
     <string name="settings_delete_after_upload_summary">Supprime le fichier de cet appareil une fois qu'il est stocké dans le canal et que son hash correspond toujours. Les fichiers disponibles hors connexion ne sont jamais supprimés.</string>
     <string name="settings_delete_after_upload_confirm">Supprimer les copies locales après la sauvegarde ?</string>
@@ -1053,6 +1023,7 @@
     <string name="message_download_queued">Téléchargement en attente</string>
     <string name="message_key_backup_saved">Sauvegarde de la clé enregistrée dans Telegram</string>
     <string name="message_key_restored">Clé de chiffrement restaurée, réindexation</string>
+    <string name="message_moved_count">%1$d déplacé(s)</string>
     <string name="message_moved_to_trash">Placé dans la corbeille</string>
     <string name="message_folder_deleted">Ce dossier a été supprimé</string>
     <string name="message_folder_merged">Ce dossier a été fusionné avec un autre dossier du même nom</string>
@@ -1114,15 +1085,6 @@
         <item>2 Go</item>
         <item>4 Go</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>Désactivé</item>
-        <item>5 Mo</item>
-        <item>10 Mo</item>
-        <item>25 Mo</item>
-        <item>50 Mo</item>
-        <item>100 Mo</item>
-        <item>Aucune limite</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>Immédiatement</item>
         <item>Après 1 minute</item>
@@ -1164,7 +1126,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>Classique</item>

@@ -63,30 +63,6 @@
         <item quantity="many">Удалено локальных копий: %1$d</item>
         <item quantity="other">Удалено локальных копий: %1$d</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="one">Скопирован %1$d файл</item>
-        <item quantity="few">Скопировано %1$d файла</item>
-        <item quantity="many">Скопировано %1$d файлов</item>
-        <item quantity="other">Скопировано %1$d файла</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="one">Скопировано %1$d из %2$d файла</item>
-        <item quantity="few">Скопировано %1$d из %2$d файлов</item>
-        <item quantity="many">Скопировано %1$d из %2$d файлов</item>
-        <item quantity="other">Скопировано %1$d из %2$d файла</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="one">Перемещён %1$d файл</item>
-        <item quantity="few">Перемещено %1$d файла</item>
-        <item quantity="many">Перемещено %1$d файлов</item>
-        <item quantity="other">Перемещено %1$d файла</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="one">Перемещён %1$d элемент</item>
-        <item quantity="few">Перемещено %1$d элемента</item>
-        <item quantity="many">Перемещено %1$d элементов</item>
-        <item quantity="other">Перемещено %1$d элемента</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="one">Сохранено файлов, доступных офлайн: %1$d</item>
         <item quantity="few">Сохранено файлов, доступных офлайн: %1$d</item>
@@ -125,18 +101,6 @@
         <item quantity="few">%1$d файла в очереди</item>
         <item quantity="many">%1$d файлов в очереди</item>
         <item quantity="other">%1$d файлов в очереди</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="one">%1$d отсутствующий или пустой файл удалён из списка резервного копирования</item>
-        <item quantity="few">%1$d отсутствующих или пустых файла удалены из списка резервного копирования</item>
-        <item quantity="many">%1$d отсутствующих или пустых файлов удалены из списка резервного копирования</item>
-        <item quantity="other">%1$d отсутствующих или пустых файлов удалены из списка резервного копирования</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="one">%1$d файл находится в отсутствующей папке или на отключённом диске</item>
-        <item quantity="few">%1$d файла находятся в отсутствующей папке или на отключённом диске</item>
-        <item quantity="many">%1$d файлов находятся в отсутствующей папке или на отключённом диске</item>
-        <item quantity="other">%1$d файлов находятся в отсутствующей папке или на отключённом диске</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="one">%1$d передача выполняется</item>
@@ -473,6 +437,8 @@
     <string name="files_sort_size">Размер</string>
     <string name="files_sort_type">Тип</string>
     <string name="files_unhide">Показать</string>
+    <string name="files_copied_all">Скопировано %1$d</string>
+    <string name="files_copied_partial">Скопировано %1$d из %2$d</string>
     <string name="files_cut_count">Вырезано: %1$d. Откройте папку и нажмите Ctrl+V, чтобы переместить их туда</string>
     <string name="files_cut">Вырезать</string>
     <string name="files_paste">Вставить</string>
@@ -593,6 +559,7 @@
     <string name="preview_removed_favorites">Убрано из избранного</string>
     <string name="preview_requires_download">Этот файл весит %1$s и еще не скачан на устройство.</string>
     <string name="preview_share_chooser_title">Поделиться</string>
+    <string name="preview_share_copy">Поделиться копией</string>
     <string name="preview_open_with">Открыть с помощью</string>
     <string name="preview_copy_image">Копировать изображение</string>
     <string name="preview_image_copied">Изображение скопировано</string>
@@ -660,11 +627,11 @@
     <string name="trash">Корзина</string>
     <string name="trash_auto_clear_after_days">Объекты удаляются навсегда через %1$d дн.</string>
     <string name="trash_delete_permanently">Удалить навсегда?</string>
-    <string name="trash_delete_selected_message">%1$d элементов, включая содержимое выбранных папок, будут безвозвратно удалены из Telegram.</string>
+    <string name="trash_delete_selected_message">%1$d элементов, включая содержимое выбранных папок, будут безвозвратно удалены из устройства и из Telegram.</string>
     <string name="trash_empty">Корзина пуста</string>
     <string name="trash_empty_trash_action">Очистить корзину</string>
     <string name="trash_empty_trash_title">Очистить корзину?</string>
-    <string name="trash_items_permanently_deleted_device">Все элементы будут навсегда удалены из Telegram. Это действие нельзя отменить.</string>
+    <string name="trash_items_permanently_deleted_device">Все элементы будут навсегда удалены с устройства и из Telegram. Это действие нельзя отменить.</string>
     <string name="trash_kept_until_removed">Удалённые объекты хранятся здесь, пока вы их не удалите.</string>
     <string name="trash_restores_with_folder">Восстанавливается вместе с папкой</string>
     <string name="trash_trashed_at">Удалено %1$s</string>
@@ -680,7 +647,6 @@
     <string name="transfer_stage_joining">Объединение частей</string>
     <string name="transfer_stage_sealing">Шифрование части</string>
     <string name="transfer_stage_verifying">Проверка файла</string>
-    <string name="transfer_rate_limited">Пауза из-за лимита Telegram · продолжение через %1$s</string>
     <string name="transfer_eta_seconds">%1$d с</string>
     <string name="transfer_eta_minutes">%1$d мин %2$d с</string>
     <string name="transfer_eta_hours">%1$d ч %2$d мин</string>
@@ -828,8 +794,6 @@
     <string name="settings_free_up_space_title">Освободить %1$s?</string>
     <string name="settings_keep_folder_structure">Сохранять структуру папок</string>
     <string name="settings_keep_folder_structure_summary">Воссоздаёт папки TeleDrive при скачивании. Если выключено, файлы сохраняются прямо в папку TeleDrive.</string>
-    <string name="settings_auto_download">Автозагрузка при открытии</string>
-    <string name="settings_auto_download_wifi_only">Автозагрузка только по Wi-Fi</string>
     <string name="settings_delete_after_upload">Удалять локальную копию после бэкапа</string>
     <string name="settings_delete_after_upload_summary">Удаляет файл с этого устройства, когда он сохранён в канале и его хеш совпадает. Файлы, доступные офлайн, не удаляются.</string>
     <string name="settings_delete_after_upload_confirm">Удалять локальные копии после резервного копирования?</string>
@@ -1079,6 +1043,7 @@
     <string name="message_download_queued">Скачивание добавлено в очередь</string>
     <string name="message_key_backup_saved">Копия ключа сохранена в Telegram</string>
     <string name="message_key_restored">Ключ шифрования восстановлен, переиндексация</string>
+    <string name="message_moved_count">Перемещено %1$d</string>
     <string name="message_moved_to_trash">Перемещено в корзину</string>
     <string name="message_folder_deleted">Эта папка удалена</string>
     <string name="message_folder_merged">Эта папка объединена с другой папкой с таким же именем</string>
@@ -1140,15 +1105,6 @@
         <item>2 ГБ</item>
         <item>4 ГБ</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>Выключено</item>
-        <item>5 МБ</item>
-        <item>10 МБ</item>
-        <item>25 МБ</item>
-        <item>50 МБ</item>
-        <item>100 МБ</item>
-        <item>Без ограничений</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>Сразу</item>
         <item>Через 1 минуту</item>
@@ -1190,7 +1146,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>Классический</item>

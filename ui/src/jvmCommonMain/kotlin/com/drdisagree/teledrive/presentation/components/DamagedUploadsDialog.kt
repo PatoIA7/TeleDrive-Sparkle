@@ -19,7 +19,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun DamagedUploadsDialog(fileNames: List<String>, onDismiss: () -> Unit) {
     val single = fileNames.distinct().singleOrNull()
-
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.upload_damaged_title)) },

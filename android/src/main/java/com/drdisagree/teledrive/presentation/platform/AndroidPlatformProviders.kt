@@ -120,7 +120,6 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
                         copy.outputStream().use { output -> input.copyTo(output) }
                     } != null
                 }.getOrDefault(false)
-
                 imageCallback.fire(
                     if (copied) PickResult.Picked(copy.absolutePath) else PickResult.Unreadable
                 )
@@ -207,7 +206,6 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
     val standardFolders = remember {
         StandardBackupFolder.entries.map { StandardFolderOption(it.labelRes, it.path) }
     }
-
     val appIcon: @Composable (Modifier) -> Unit = { modifier ->
         AsyncImage(
             model = R.mipmap.ic_launcher,

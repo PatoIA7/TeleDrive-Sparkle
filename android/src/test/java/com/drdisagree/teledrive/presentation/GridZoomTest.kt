@@ -43,7 +43,6 @@ class GridZoomTest {
             level = level.zoomedOut()
             out += level
         }
-
         assertEquals(
             listOf(
                 GridZoomLevel(ViewMode.GRID, 2),
@@ -62,7 +61,6 @@ class GridZoomTest {
             back = back.zoomedIn()
             inward += back
         }
-
         assertEquals(GridZoomLevel(ViewMode.GRID, MIN_GRID_COLUMNS), inward.last())
     }
 }

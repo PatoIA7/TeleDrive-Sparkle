@@ -13,7 +13,6 @@ import com.drdisagree.teledrive.domain.model.TransferType
 import com.drdisagree.teledrive.domain.model.UserPreferences
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
@@ -37,8 +36,7 @@ class TransferQueueDrainer(
     private val powerMonitor: PowerMonitor,
     private val backupResumeScheduler: BackupResumeScheduler,
     private val damagedUploadNotifier: DamagedUploadNotifier,
-    private val missingSourceCleaner: MissingSourceCleaner,
-    private val rateLimitWaits: RateLimitWaits
+    private val missingSourceCleaner: MissingSourceCleaner
 ) {
 
     private val claimLock = Mutex()
@@ -60,13 +58,11 @@ class TransferQueueDrainer(
                                 interrupted = true
                                 return@launch
                             }
-
                             val prefs = settingsRepository.preferences.first()
                             if (slot >= concurrencyOf(prefs)) {
                                 if (!awaitSlot(slot)) return@launch
                                 continue
                             }
-
                             val status = networkMonitor.currentStatus()
                             val blocked = status == NetworkStatus.UNAVAILABLE ||
                                     (status == NetworkStatus.METERED &&
@@ -75,7 +71,6 @@ class TransferQueueDrainer(
                                 interrupted = true
                                 return@launch
                             }
-
                             val hold = BackupGate.hold(prefs, status, powerMonitor.isCharging())
                             val next = claimNextQueued(includeBackups = hold == null)
                             if (next == null) {
@@ -88,12 +83,8 @@ class TransferQueueDrainer(
                                 }
                                 return@launch
                             }
-
                             try {
                                 runTransfer(next, prefs.transferRetryCount, onTerminalFailure)
-                            } catch (e: CancellationException) {
-                                withContext(NonCancellable) { transferDao.requeueIfRunning(next) }
-                                throw e
                             } finally {
                                 withContext(NonCancellable) {
                                     claimLock.withLock { executing.remove(next) }
@@ -109,7 +100,6 @@ class TransferQueueDrainer(
             SafeLog.w(TAG, "Draining the transfer queue failed", e)
             interrupted = true
         }
-
         if (backupsHeld) scheduleResume()
         if (interrupted) {
             withContext(NonCancellable) {
@@ -149,7 +139,6 @@ class TransferQueueDrainer(
             settingsRepository.preferences.first { slot < concurrencyOf(it) }
         }
         if (widened != null) return true
-
         val hold = currentHold(settingsRepository.preferences.first())
         return nextClaimable(includeBackups = hold == null) != null
     }
@@ -174,7 +163,6 @@ class TransferQueueDrainer(
             next = nextClaimable(includeBackups, executing.keys, includeUploads = !uploading)
                 ?: return@withLock null
         } while (transferDao.claimQueued(next.id, System.currentTimeMillis()) == 0)
-
         executing[next.id] = next.type
         next.id
     }
@@ -217,68 +205,33 @@ class TransferQueueDrainer(
                     return
                 }
 
-                is TransferOutcome.RateLimited -> {
-                    SafeLog.w(
-                        TAG,
-                        "${current.type} rate limited, waiting ${outcome.retryAfterSeconds}s"
-                    )
-
-                    val waitSeconds = outcome.retryAfterSeconds + 1
-                    rateLimitWaits.during(transferId, waitSeconds) {
-                        awaitRetry(transferId, waitSeconds)
-                    }
-                }
-
                 is TransferOutcome.Failed -> {
                     attempt++
-                    SafeLog.w(
-                        TAG,
-                        "${current.type} attempt $attempt failed: ${loggableReason(outcome.message)}"
-                    )
-
                     if (attempt > maxRetries) {
-                        failTransfer(current, outcome, onTerminalFailure)
+                        withContext(NonCancellable) {
+                            transferDao.setFailed(
+                                transferId,
+                                TransferState.FAILED,
+                                outcome.message,
+                                System.currentTimeMillis()
+                            )
+                            current.fileId?.let { fileId ->
+                                fileDao.setBackupStateIfLocalOnly(fileId, BackupState.FAILED)
+                            }
+                            if (outcome.damaged) {
+                                damagedUploadNotifier.report(current.displayName)
+                            } else {
+                                onTerminalFailure(current)
+                            }
+                        }
+                        refreshSession(current.backupSessionId)
                         return
                     }
-
-                    val backoffSeconds =
-                        (BASE_BACKOFF_SECONDS shl (attempt - 1)).coerceAtMost(MAX_BACKOFF_SECONDS)
-                    awaitRetry(transferId, backoffSeconds)
+                    val backoffSeconds = outcome.retryAfterSeconds
+                        ?: (BASE_BACKOFF_SECONDS shl (attempt - 1)).coerceAtMost(MAX_BACKOFF_SECONDS)
+                    delay((backoffSeconds * 1000L).milliseconds)
                 }
             }
-        }
-    }
-
-    private suspend fun failTransfer(
-        transfer: TransferEntity,
-        outcome: TransferOutcome.Failed,
-        onTerminalFailure: suspend (TransferEntity) -> Unit
-    ) {
-        withContext(NonCancellable) {
-            transferDao.setFailed(
-                transfer.id,
-                TransferState.FAILED,
-                outcome.message,
-                System.currentTimeMillis()
-            )
-
-            transfer.fileId?.let { fileId ->
-                fileDao.setBackupStateIfLocalOnly(fileId, BackupState.FAILED)
-            }
-
-            if (outcome.damaged) {
-                damagedUploadNotifier.report(transfer.displayName, transfer.chatId)
-            } else {
-                onTerminalFailure(transfer)
-            }
-        }
-
-        refreshSession(transfer.backupSessionId)
-    }
-
-    private suspend fun awaitRetry(transferId: String, seconds: Int) {
-        withTimeoutOrNull(seconds.seconds) {
-            transferDao.observeById(transferId).first { it?.state != TransferState.RUNNING }
         }
     }
 

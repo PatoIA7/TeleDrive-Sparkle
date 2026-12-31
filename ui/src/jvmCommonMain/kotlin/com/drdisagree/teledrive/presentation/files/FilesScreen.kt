@@ -238,14 +238,12 @@ fun FilesScreen(
     var iconTarget by remember { mutableStateOf<DriveFolder?>(null) }
     var showSelectionOverflow by remember { mutableStateOf(false) }
     var confirmTrash by remember { mutableStateOf(false) }
-
     val uploadPicker = LocalMultiFilePicker.current
     val onPickUploads = {
         uploadPicker.pick { references ->
             if (references.isNotEmpty()) viewModel.importAndUpload(references)
         }
     }
-
     val folderUploadPicker = LocalFolderPicker.current
     val onPickUploadFolder = {
         folderUploadPicker.pick { result ->
@@ -256,16 +254,13 @@ fun FilesScreen(
     val deleteConsentLauncher = LocalDeleteConsentLauncher.current
 
     CollectSnackbarMessages(viewModel.messages, snackbarHostState)
-
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(state.folderGone) {
         if (!state.folderGone) return@LaunchedEffect
-
         val survivor = viewModel.onFolderGone()
         lifecycleOwner.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
         if (survivor != null) onReplaceFolder(survivor) else onBack?.invoke()
     }
-
     LaunchedEffect(Unit) {
         viewModel.deleteConsentRequests.collect { request ->
             deleteConsentLauncher.launch(request) { granted ->
@@ -278,7 +273,6 @@ fun FilesScreen(
     working?.let { BlockingProgressDialog(message = it.resolve()) }
 
     AppBackHandler(enabled = state.selectionMode) { viewModel.clearSelection() }
-
     val clickSelected by viewModel.clickSelection.collectAsStateWithLifecycle()
     val plainClick = LocalPlatformCapabilities.current.usesPointerSelection && clickSelected
 
@@ -308,7 +302,6 @@ fun FilesScreen(
                     }
                 ) { viewModel.favoriteSelected(!state.allSelectedFavorite) }
             )
-
             add(
                 MenuAction(
                     label = stringResource(
@@ -321,14 +314,12 @@ fun FilesScreen(
                     icon = Icons.Filled.OfflinePin
                 ) { viewModel.setSelectedAvailableOffline(!state.allSelectedAvailableOffline) }
             )
-
             add(
                 MenuAction(
                     label = stringResource(Res.string.files_hide),
                     icon = Icons.Filled.VisibilityOff
                 ) { viewModel.hideSelected(true) }
             )
-
             add(
                 MenuAction(
                     label = stringResource(Res.string.files_archive),
@@ -346,7 +337,6 @@ fun FilesScreen(
                     ) { viewModel.downloadSelected() }
                 )
             }
-
             if (filesOnly && state.capabilities.canUpload) {
                 add(
                     MenuAction(
@@ -355,7 +345,6 @@ fun FilesScreen(
                     ) { viewModel.uploadSelected() }
                 )
             }
-
             if (filesOnly && state.capabilities.canFreeUpSpace) {
                 add(
                     MenuAction(
@@ -364,7 +353,6 @@ fun FilesScreen(
                     ) { confirmDeleteLocal = true }
                 )
             }
-
             if (fileRevealer != null && revealPath != null) {
                 add(
                     MenuAction(
@@ -384,7 +372,6 @@ fun FilesScreen(
                     ) { viewModel.shareSelected() }
                 )
             }
-
             if (state.selectionCount == 1) {
                 add(
                     MenuAction(
@@ -393,7 +380,6 @@ fun FilesScreen(
                     ) { viewModel.requestRenameSelected() }
                 )
             }
-
             val soleFolder = state.folderSelection.singleOrNull()
                 ?.takeIf { state.selectionCount == 1 }
                 ?.let { id -> state.folders.firstOrNull { it.id == id } }
@@ -405,7 +391,6 @@ fun FilesScreen(
                     ) { iconTarget = soleFolder }
                 )
             }
-
             if (filesOnly) {
                 add(
                     MenuAction(
@@ -414,7 +399,6 @@ fun FilesScreen(
                     ) { showCopyPicker = true }
                 )
             }
-
             if (storage.isNotEmpty()) {
                 add(
                     MenuAction(
@@ -424,7 +408,6 @@ fun FilesScreen(
                     )
                 )
             }
-
             add(
                 MenuAction(
                     label = stringResource(Res.string.common_organize),
@@ -432,7 +415,6 @@ fun FilesScreen(
                     children = organize
                 )
             )
-
             if (editableNote) {
                 add(
                     MenuAction(
@@ -441,7 +423,6 @@ fun FilesScreen(
                     ) { viewModel.editSelectedNote() }
                 )
             }
-
             if (state.selectionCount == 1) {
                 add(
                     MenuAction(
@@ -450,7 +431,6 @@ fun FilesScreen(
                     ) { viewModel.showInfoForSelection() }
                 )
             }
-
             add(
                 MenuAction(
                     label = stringResource(Res.string.common_move_trash),
@@ -458,17 +438,14 @@ fun FilesScreen(
                 ) { confirmTrash = true }
             )
         }
-
         actions
     } else {
         emptyList()
     }
-
     var contextMenuAt by remember { mutableStateOf<Offset?>(null) }
     var backgroundMenuAt by remember { mutableStateOf<Offset?>(null) }
     var screenOrigin by remember { mutableStateOf(Offset.Zero) }
     var contextCreatedSelection by remember { mutableStateOf(false) }
-
     val canPaste by viewModel.canPaste.collectAsStateWithLifecycle()
     val pasteAction = MenuAction(
         label = stringResource(Res.string.files_paste),
@@ -478,7 +455,6 @@ fun FilesScreen(
         label = stringResource(Res.string.files_cut),
         icon = Icons.Filled.ContentCut
     ) { viewModel.cutSelected() }
-
     val backgroundActions = listOfNotNull(
         pasteAction.takeIf { canPaste },
         MenuAction(
@@ -501,29 +477,24 @@ fun FilesScreen(
 
     val gridState = rememberLazyGridState()
     gridState.rememberPosition(viewModel.listPosition, state.folders.size + files.itemCount)
-
     var fabVisible by remember { mutableStateOf(true) }
     val listScrolls by remember {
         derivedStateOf { gridState.canScrollForward || gridState.canScrollBackward }
     }
     LaunchedEffect(listScrolls) { if (!listScrolls) fabVisible = true }
-
     val fabScrollConnection = remember {
         object : NestedScrollConnection {
             @Suppress("SameReturnValue")
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (!listScrolls) return Offset.Zero
-
                 when {
                     available.y < -FAB_SCROLL_THRESHOLD -> fabVisible = false
                     available.y > FAB_SCROLL_THRESHOLD -> fabVisible = true
                 }
-
                 return Offset.Zero
             }
         }
     }
-
     val lifted by rememberToolbarLift(gridState)
 
     var highlightedFileId by remember(focusFileId) { mutableStateOf<String?>(null) }
@@ -545,7 +516,6 @@ fun FilesScreen(
                     snapshotFlow { files.peek(missing) }.first { it != null }
                 } ?: return@LaunchedEffect
             }
-
             val index = (start until end).firstOrNull { files.peek(it)?.id == target }
             if (index != null) {
                 gridState.animateScrollToItem(state.folders.size + index)
@@ -554,7 +524,6 @@ fun FilesScreen(
                 highlightedFileId = null
                 return@LaunchedEffect
             }
-
             start = end
         }
     }
@@ -567,15 +536,12 @@ fun FilesScreen(
         if (LocalBottomBarInset.current > 0.dp) FabBottomBarInset else 0.dp
     )
     val selectionHidesFab by rememberUpdatedState(state.selectionMode && !plainClick)
-
     LaunchedEffect(fabBinding) {
         snapshotFlow { fabVisible && !selectionHidesFab }.collect { fabBinding.visible = it }
     }
-
     LaunchedEffect(fabBinding) {
         snapshotFlow { snackbarHeight + barLift }.collect { fabBinding.lift = it }
     }
-
     SideEffect {
         fabBinding.visible = fabVisible && !selectionHidesFab
         fabBinding.lift = snackbarHeight + barLift
@@ -583,12 +549,10 @@ fun FilesScreen(
         fabBinding.onAddFolder = onPickUploadFolder
         fabBinding.onNewNote = { onNewNote(state.folderId) }
     }
-
     DisposableEffect(filesFab, fabBinding) {
         filesFab.claim(fabBinding)
         onDispose { filesFab.release(fabBinding) }
     }
-
     val scaffoldBackdrop = rememberScaffoldBackdrop()
 
     FileDropArea(onDropped = { references -> viewModel.importAndUpload(references) }) {
@@ -605,13 +569,11 @@ fun FilesScreen(
                     if (!acted && contextCreatedSelection) viewModel.clearSelection()
                 }
             )
-
             PointerMenu(
                 at = backgroundMenuAt?.minus(screenOrigin),
                 actions = backgroundActions,
                 onDismiss = { backgroundMenuAt = null }
             )
-
             GlassScaffold(
                 backdrop = scaffoldBackdrop,
                 snackbarHost = {},
@@ -634,13 +596,11 @@ fun FilesScreen(
                                 },
                                 navigationIcon = {
                                     GlassToolbarItem {
-                                        val clearLabel = stringResource(Res.string.common_clear_selection)
-
-                                        IconTooltip(label = clearLabel) {
+                                        IconTooltip(label = stringResource(Res.string.common_clear_selection)) {
                                             IconButton(onClick = viewModel::clearSelection) {
                                                 Icon(
                                                     Icons.Filled.Close,
-                                                    contentDescription = clearLabel
+                                                    contentDescription = stringResource(Res.string.common_clear_selection)
                                                 )
                                             }
                                         }
@@ -654,15 +614,10 @@ fun FilesScreen(
                                             } else {
                                                 stringResource(Res.string.common_select_all)
                                             }
-
                                             IconTooltip(label = selectAllLabel) {
                                                 IconButton(
                                                     onClick = {
-                                                        if (allSelected) {
-                                                            viewModel.clearSelection()
-                                                        } else {
-                                                            viewModel.selectAll()
-                                                        }
+                                                        if (allSelected) viewModel.clearSelection() else viewModel.selectAll()
                                                     }
                                                 ) {
                                                     Icon(
@@ -675,7 +630,6 @@ fun FilesScreen(
                                                     )
                                                 }
                                             }
-
                                             IconTooltip(label = stringResource(Res.string.files_move)) {
                                                 IconButton(onClick = { showMovePicker = true }) {
                                                     Icon(
@@ -684,19 +638,15 @@ fun FilesScreen(
                                                     )
                                                 }
                                             }
-
                                             Box {
-                                                val actionsLabel = stringResource(Res.string.common_actions)
-
-                                                IconTooltip(label = actionsLabel) {
+                                                IconTooltip(label = stringResource(Res.string.common_actions)) {
                                                     IconButton(onClick = { showSelectionOverflow = true }) {
                                                         Icon(
                                                             Icons.Filled.MoreVert,
-                                                            contentDescription = actionsLabel
+                                                            contentDescription = stringResource(Res.string.common_actions)
                                                         )
                                                     }
                                                 }
-
                                                 ActionMenu(
                                                     expanded = showSelectionOverflow,
                                                     onDismissRequest = { showSelectionOverflow = false },
@@ -734,7 +684,6 @@ fun FilesScreen(
                                                 refreshing = refreshing,
                                                 onRefresh = viewModel::refresh
                                             )
-
                                             IconTooltip(label = stringResource(Res.string.files_search)) {
                                                 IconButton(onClick = { onOpenSearch(state.folderId) }) {
                                                     Icon(
@@ -743,7 +692,6 @@ fun FilesScreen(
                                                     )
                                                 }
                                             }
-
                                             IconTooltip(label = stringResource(Res.string.files_new_folder)) {
                                                 IconButton(onClick = { showCreateFolder = true }) {
                                                     Icon(
@@ -752,7 +700,6 @@ fun FilesScreen(
                                                     )
                                                 }
                                             }
-
                                             Box {
                                                 IconTooltip(label = stringResource(Res.string.files_sort)) {
                                                     IconButton(onClick = { showSortMenu = true }) {
@@ -762,7 +709,6 @@ fun FilesScreen(
                                                         )
                                                     }
                                                 }
-
                                                 SortMenu(
                                                     expanded = showSortMenu,
                                                     current = state.sortField,
@@ -779,7 +725,6 @@ fun FilesScreen(
                                 }
                             )
                         }
-
                         if (state.breadcrumbs.size > 1) {
                             Breadcrumbs(
                                 crumbs = state.breadcrumbs,
@@ -794,11 +739,9 @@ fun FilesScreen(
                 LaunchedEffect(loadingNow) {
                     if (!loadingNow) everLoaded = true
                 }
-
                 val isLoading = loadingNow && !everLoaded
                 val isEmpty = files.itemCount == 0 && state.folders.isEmpty() && !loadingNow
                 val contentTop = padding.calculateTopPadding()
-
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -846,7 +789,6 @@ fun FilesScreen(
                                     onBack = onBack,
                                     viewModel = viewModel
                                 )
-
                                 if (isEmpty) {
                                     EmptyState(
                                         icon = Icons.Outlined.FolderOff,
@@ -866,7 +808,6 @@ fun FilesScreen(
                     }
                 }
             }
-
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -899,10 +840,8 @@ fun FilesScreen(
             onDismiss = viewModel::cancelFolderImport
         )
     }
-
     folderConflict?.takeIf { it.names.size == 1 }?.let { conflict ->
         val single = conflict.names.singleOrNull()
-
         GlassAlertDialog(
             onDismissRequest = viewModel::cancelFolderImport,
             title = {
@@ -969,10 +908,8 @@ fun FilesScreen(
             onDismiss = viewModel::cancelFileImport
         )
     }
-
     fileConflict?.takeIf { it.pending.size == 1 }?.let { conflict ->
         val single = conflict.pending.singleOrNull()
-
         GlassAlertDialog(
             onDismissRequest = viewModel::cancelFileImport,
             title = {
@@ -1024,7 +961,6 @@ fun FilesScreen(
 
     if (showMovePicker || showCopyPicker) {
         val moving = showMovePicker
-
         FolderPickerHost(
             title = stringResource(
                 if (moving) Res.string.files_move_to else Res.string.files_copy_to
@@ -1046,7 +982,6 @@ fun FilesScreen(
             }
         )
     }
-
     iconTarget?.let { target ->
         FolderIconDialog(
             current = target.icon,
@@ -1057,7 +992,6 @@ fun FilesScreen(
             onDismiss = { iconTarget = null }
         )
     }
-
     if (showCreateFolder) {
         RenameDialog(
             title = stringResource(Res.string.files_new_folder),
@@ -1070,7 +1004,6 @@ fun FilesScreen(
             onDismiss = { showCreateFolder = false }
         )
     }
-
     renameTarget?.let { target ->
         RenameDialog(
             title = if (target.isFolder) stringResource(Res.string.files_rename_folder) else stringResource(
@@ -1082,7 +1015,6 @@ fun FilesScreen(
             onDismiss = viewModel::dismissRename
         )
     }
-
     if (confirmTrash) {
         ConfirmDialog(
             title = stringResource(
@@ -1099,7 +1031,6 @@ fun FilesScreen(
             onDismiss = { confirmTrash = false }
         )
     }
-
     if (confirmDeleteLocal) {
         ConfirmDialog(
             title = stringResource(Res.string.files_delete_local_copies),
@@ -1113,7 +1044,6 @@ fun FilesScreen(
             onDismiss = { confirmDeleteLocal = false }
         )
     }
-
     LaunchedEffect(Unit) {
         viewModel.editRequests.collect { request ->
             onEditNote(request.fileId, request.title)

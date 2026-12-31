@@ -22,7 +22,6 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PlaybackSection(state: SettingsUiState, viewModel: SettingsViewModel) {
     val prefs = state.preferences
     val capabilities = LocalPlatformCapabilities.current
-
     SettingsGroup {
         add {
             SettingsSwitchRow(
@@ -35,7 +34,6 @@ internal fun PlaybackSection(state: SettingsUiState, viewModel: SettingsViewMode
                 }
             )
         }
-
         add(visible = capabilities.supportsBackgroundPlayback) {
             SettingsSwitchRow(
                 icon = Icons.Filled.Headphones,
@@ -46,7 +44,6 @@ internal fun PlaybackSection(state: SettingsUiState, viewModel: SettingsViewMode
                 }
             )
         }
-
         add {
             SettingsSwitchRow(
                 icon = Icons.Filled.History,

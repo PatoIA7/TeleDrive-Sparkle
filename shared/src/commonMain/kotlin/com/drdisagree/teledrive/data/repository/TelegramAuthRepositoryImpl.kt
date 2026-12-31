@@ -39,7 +39,6 @@ class TelegramAuthRepositoryImpl(
                 AppError.InvalidApiCredentials
             )
         }
-
         settingsRepository.setTelegramCredentials(credentials)
         return runTelegram {
             telegramClient.start(credentials)
@@ -54,7 +53,6 @@ class TelegramAuthRepositoryImpl(
             } else {
                 AppResult.Success(false)
             }
-
         return when (val result = runTelegram {
             telegramClient.start(credentials)
             proxyRepository.applyActive()
@@ -67,7 +65,6 @@ class TelegramAuthRepositoryImpl(
     override suspend fun countries(): AppResult<CountryList> = try {
         val all = telegramClient.countries()
         val detectedCode = runCatching { telegramClient.detectedCountryCode() }.getOrNull()
-
         AppResult.Success(
             CountryList(
                 countries = all,
@@ -123,7 +120,6 @@ class TelegramAuthRepositoryImpl(
     private fun TelegramException.toAppError(): AppError = when {
         isRateLimit -> AppError.RateLimited(retryAfterSeconds ?: 0)
         code == 401 -> AppError.AuthenticationRequired
-
         message.contains("PHONE_NUMBER_INVALID") ->
             AppError.InvalidPhoneNumber
 

@@ -36,7 +36,6 @@ internal fun TabButtonRow(
     ) {
         GalleryTab.entries.forEachIndexed { index, tab ->
             val checked = tab == selected
-
             ToggleButton(
                 checked = checked,
                 onCheckedChange = { onSelect(tab) },
@@ -54,7 +53,7 @@ internal fun TabButtonRow(
                 colors = if (backdrop != null) {
                     translucentToggleColors()
                 } else {
-                    ToggleButtonDefaults.colors()
+                    ToggleButtonDefaults.toggleButtonColors()
                 },
                 modifier = (if (compact) Modifier else Modifier.weight(1f)).then(
                     if (backdrop != null && checked) {
@@ -81,7 +80,7 @@ internal fun TabButtonRow(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun translucentToggleColors(): ToggleButtonColors {
-    val colors = ToggleButtonDefaults.colors()
+    val colors = ToggleButtonDefaults.toggleButtonColors()
     return colors.copy(
         containerColor = colors.containerColor.copy(alpha = TAB_ALPHA),
         checkedContainerColor = Color.Transparent,

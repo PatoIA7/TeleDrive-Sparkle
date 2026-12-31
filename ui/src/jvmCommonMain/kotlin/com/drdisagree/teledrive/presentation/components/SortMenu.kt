@@ -39,7 +39,6 @@ internal fun SortMenu(
             fields.forEach { field ->
                 val selected = field == current
                 val ascending = direction == SortDirection.ASCENDING
-
                 DropdownMenuItem(
                     text = {
                         Text(
@@ -82,7 +81,6 @@ internal fun SortMenu(
                             field in LARGEST_FIRST -> SortDirection.DESCENDING
                             else -> SortDirection.ASCENDING
                         }
-
                         onSelect(field, newDirection)
                     }
                 )

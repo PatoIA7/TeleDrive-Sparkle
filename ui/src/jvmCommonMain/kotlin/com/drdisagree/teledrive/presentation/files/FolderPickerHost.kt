@@ -34,7 +34,6 @@ internal fun FolderPickerHost(
         val level = requestedLevel ?: return@LaunchedEffect
         val parentId = level.takeIf { it != ROOT_KEY }
         val folders = loadChildren(parentId)
-
         childrenCache[level] = folders
         folders.forEach { folder ->
             namesCache[folder.id] = folder.name

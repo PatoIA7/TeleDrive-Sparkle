@@ -51,7 +51,6 @@ internal fun ArchiveRow(
     } else {
         iconFor(node.name)
     }
-
     val chevronRotation by animateFloatAsState(
         targetValue = if (row.expanded) 180f else 0f,
         animationSpec = tween(CHEVRON_ROTATE_MS),
@@ -98,7 +97,6 @@ internal fun ArchiveRow(
                 modifier = Modifier.size(20.dp)
             )
         }
-
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -111,7 +109,6 @@ internal fun ArchiveRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-
             Text(
                 text = if (node.isDirectory) {
                     val items = node.children.size
@@ -125,7 +122,6 @@ internal fun ArchiveRow(
                 maxLines = 1
             )
         }
-
         if (node.isDirectory) {
             Icon(
                 imageVector = Icons.Filled.ExpandMore,

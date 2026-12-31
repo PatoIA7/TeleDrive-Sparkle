@@ -25,11 +25,7 @@ class RepeatSyncTest {
     @Test
     fun `syncing an unchanged channel again rewrites nothing`() = runBlocking {
         telegram.publishFolderState(
-            RemoteFolderState(
-                folders = listOf(
-                    RemoteFolderEntry(id = "trips", name = "Trips", createdAt = 1, modifiedAt = 1)
-                )
-            )
+            RemoteFolderState(folders = listOf(RemoteFolderEntry(id = "trips", name = "Trips", createdAt = 1, modifiedAt = 1)))
         )
         val split = manifest("f3", "big.mkv", size = 9_000_000_000)
         telegram.documents = listOf(
@@ -52,7 +48,6 @@ class RepeatSyncTest {
         ).withIdVersion(ANDROID_ID_VERSION)
 
         stats(harness.newSync().fullResync())
-
         telegram.documents = telegram.documents.map {
             it.copy(remoteFileId = persistentId("${it.messageId}-next-session", ANDROID_ID_VERSION))
         }
@@ -77,7 +72,6 @@ class RepeatSyncTest {
         val second = stats(harness.newSync().fullResync())
 
         assertEquals(0, second.updated)
-
         val stored = harness.database.fileDao().byIds(listOf("g1", "g2"))
         assertEquals(2, stored.size)
         stored.forEach { entity ->

@@ -127,7 +127,6 @@ fun MediaPlayer(
     val audioLanguage by rememberUpdatedState(preferredAudioLanguage)
     val subtitleLanguage by rememberUpdatedState(preferredSubtitleLanguage)
     val savePosition by rememberUpdatedState(onSavePosition)
-
     val rememberPosition: (Player) -> Unit = { current ->
         val duration = current.duration
         if (duration != C.TIME_UNSET && duration > 0) {
@@ -136,13 +135,11 @@ fun MediaPlayer(
     }
 
     val holder = remember(content) { mutableStateOf<ExoPlayer?>(null) }
-    val streamSession = remember(content) { dataSourceFactory.newSession() }
     val player = holder.value
     val failedDecoders = remember(content) { mutableSetOf<String>() }
 
     LaunchedEffect(holder, isActivePage) {
         if (!isActivePage || holder.value != null) return@LaunchedEffect
-
         val startAt = resumePosition()
         val renderers = DefaultRenderersFactory(context)
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
@@ -156,14 +153,12 @@ fun MediaPlayer(
             .setTargetBufferBytes(MAX_BUFFER_BYTES)
             .build()
         val builder = ExoPlayer.Builder(context, renderers).setLoadControl(loadControl)
-
         holder.value = builder.build().apply {
             trackSelectionParameters = trackSelectionParameters.buildUpon()
                 .setPreferredAudioLanguage(audioLanguage.ifEmpty { null })
                 .setPreferredTextLanguage(subtitleLanguage.ifEmpty { null })
                 .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, subtitleLanguage.isEmpty())
                 .build()
-
             when (content) {
                 is PreviewContent.LocalMedia -> {
                     setMediaItem(MediaItem.fromUri(Uri.fromFile(File(content.path))))
@@ -174,13 +169,11 @@ fun MediaPlayer(
                         dataSourceFactory.createParted(
                             parts = content.parts,
                             encrypted = content.encrypted,
-                            chatId = content.chatId,
-                            session = streamSession
+                            chatId = content.chatId
                         )
                     } else {
-                        dataSourceFactory.create(content.remoteFileId, streamSession)
+                        dataSourceFactory.create(content.remoteFileId)
                     }
-
                     val source = ProgressiveMediaSource.Factory(factory)
                         .createMediaSource(MediaItem.fromUri("telegram://stream"))
                     setMediaSource(source)
@@ -188,7 +181,6 @@ fun MediaPlayer(
 
                 else -> Unit
             }
-
             if (startAt > 0) seekTo(startAt)
             prepare()
             playWhenReady = true
@@ -201,7 +193,6 @@ fun MediaPlayer(
                 rememberPosition(current)
                 current.release()
             }
-            streamSession.close()
         }
     }
 
@@ -210,13 +201,11 @@ fun MediaPlayer(
             current.pause()
             rememberPosition(current)
         }
-
         onDispose { }
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     val backgroundAllowed by rememberUpdatedState(allowBackgroundPlayback)
-
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
@@ -226,7 +215,6 @@ fun MediaPlayer(
                 }
             }
         }
-
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
@@ -242,9 +230,7 @@ fun MediaPlayer(
     var lockHintVisible by remember(content) { mutableStateOf(false) }
     val visibleControls by rememberUpdatedState(controlsVisible)
     var resizeMode by session::resizeMode
-
     LaunchedEffect(player) { player?.setPlaybackSpeed(session.speed) }
-
     var playing by remember(player) { mutableStateOf(player?.isPlaying == true) }
     var sized by remember(player) { mutableStateOf((player?.videoSize?.width ?: 0) > 0) }
     var videoRatio by remember(player) {
@@ -255,7 +241,6 @@ fun MediaPlayer(
 
     DisposableEffect(player) {
         if (player == null) return@DisposableEffect onDispose { }
-
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 playing = isPlaying
@@ -299,7 +284,6 @@ fun MediaPlayer(
                 }
             }
         }
-
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
@@ -308,7 +292,6 @@ fun MediaPlayer(
         if (!controlsVisible || controlsHeld || !playing || !activePage || audioOnly) {
             return@LaunchedEffect
         }
-
         delay(CONTROLLER_TIMEOUT_MS.milliseconds)
         notifyControls(false)
     }
@@ -318,7 +301,6 @@ fun MediaPlayer(
             lockHintVisible = false
             return@LaunchedEffect
         }
-
         if (!lockHintVisible) return@LaunchedEffect
         delay(CONTROLLER_TIMEOUT_MS.milliseconds)
         lockHintVisible = false
@@ -329,7 +311,6 @@ fun MediaPlayer(
     val pipAvailable by pipController.available.collectAsStateWithLifecycle()
 
     val pipOwner = remember { Any() }
-
     DisposableEffect(pipController, pipOwner, videoRatio, activePage, audioOnly) {
         pipController.offerVideo(pipOwner, videoRatio.takeIf { activePage && !audioOnly })
         onDispose { pipController.offerVideo(pipOwner, null) }
@@ -337,12 +318,10 @@ fun MediaPlayer(
 
     val activity = LocalActivity.current
     val glass = LocalLiquidGlass.current
-
     DisposableEffect(activity, playing, activePage, audioOnly) {
         val window = activity?.window
         val holding = playing && activePage && !audioOnly
         if (holding) window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-
         onDispose {
             if (holding) window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
@@ -359,10 +338,8 @@ fun MediaPlayer(
     val stageFocus = remember { FocusRequester() }
     val playFocus = remember { FocusRequester() }
     var focusPlayOnShow by remember { mutableStateOf(false) }
-
     LaunchedEffect(tv, isActivePage, controlsVisible, player) {
         if (!tv || !isActivePage || player == null) return@LaunchedEffect
-
         if (!controlsVisible) {
             runCatching { stageFocus.requestFocus() }
         } else if (focusPlayOnShow) {
@@ -380,13 +357,11 @@ fun MediaPlayer(
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 interactionTick++
-
                 val current = player ?: return@onPreviewKeyEvent false
                 val action = RemoteKeys.playerAction(
                     event.nativeKeyEvent.keyCode,
                     controlsVisible = visibleControls || locked
                 ) ?: return@onPreviewKeyEvent false
-
                 when (action) {
                     RemoteAction.TOGGLE_PLAY ->
                         if (current.isPlaying) current.pause() else current.play()
@@ -407,7 +382,6 @@ fun MediaPlayer(
                         notifyControls(true)
                     }
                 }
-
                 true
             }
             .focusable()
@@ -419,7 +393,6 @@ fun MediaPlayer(
                 modifier = Modifier.align(Alignment.Center)
             )
         }
-
         if (!audioOnly && player != null) {
             key(glass) {
                 AndroidView(
@@ -443,7 +416,6 @@ fun MediaPlayer(
                 )
             }
         }
-
         if (!audioOnly && !sized) {
             Box(
                 modifier = Modifier
@@ -458,7 +430,6 @@ fun MediaPlayer(
                 )
             }
         }
-
         if (decoderFailed || playbackFailed) {
             Column(
                 modifier = Modifier
@@ -474,7 +445,6 @@ fun MediaPlayer(
                     modifier = Modifier.size(48.dp),
                     tint = MaterialTheme.colorScheme.error
                 )
-
                 Text(
                     text = stringResource(
                         if (decoderFailed) {
@@ -488,7 +458,6 @@ fun MediaPlayer(
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-
                 if (playbackFailed && player != null) {
                     Button(
                         onClick = {
@@ -504,7 +473,6 @@ fun MediaPlayer(
                 }
             }
         }
-
         if (!inPipMode) {
             PlayerGestureArea(
                 onTap = {
@@ -520,7 +488,6 @@ fun MediaPlayer(
                 modifier = Modifier.matchParentSize()
             )
         }
-
         if (player != null) {
             PlayerControls(
                 player = player,
@@ -547,7 +514,6 @@ fun MediaPlayer(
                 playFocusRequester = playFocus
             )
         }
-
         if (locked) {
             AnimatedVisibility(
                 visible = lockHintVisible,

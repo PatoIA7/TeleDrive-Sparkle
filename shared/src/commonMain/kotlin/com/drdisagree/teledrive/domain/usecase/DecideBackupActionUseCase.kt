@@ -33,7 +33,6 @@ class DecideBackupActionUseCase(
                 }
             }
         }
-
         return BackupDecision.BACKUP
     }
 }

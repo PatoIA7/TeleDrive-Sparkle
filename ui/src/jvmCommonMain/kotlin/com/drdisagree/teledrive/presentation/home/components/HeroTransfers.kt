@@ -62,7 +62,6 @@ internal fun HeroTransfers(
             exit = fadeOut() + shrinkVertically()
         ) {
             val fraction by animateFloatAsState(lastProgress.fraction)
-
             LinearWavyProgressIndicator(
                 progress = { fraction },
                 modifier = Modifier
@@ -70,7 +69,6 @@ internal fun HeroTransfers(
                     .fillMaxWidth()
             )
         }
-
         AnimatedVisibility(
             visible = failedCount > 0,
             enter = fadeIn() + expandVertically(),

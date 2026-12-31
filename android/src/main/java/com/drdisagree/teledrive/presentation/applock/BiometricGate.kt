@@ -17,7 +17,6 @@ fun requireDeviceOwner(
         onConfirmed()
         return
     }
-
     val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or
             BiometricManager.Authenticators.DEVICE_CREDENTIAL
     if (BiometricManager.from(host).canAuthenticate(authenticators) !=
@@ -43,7 +42,6 @@ fun requireDeviceOwner(
             }
         }
     )
-
     prompt.authenticate(
         BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)

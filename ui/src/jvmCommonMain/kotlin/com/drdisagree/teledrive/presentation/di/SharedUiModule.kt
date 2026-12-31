@@ -10,7 +10,6 @@ import com.drdisagree.teledrive.presentation.home.HomeViewModel
 import com.drdisagree.teledrive.presentation.onboarding.OnboardingViewModel
 import com.drdisagree.teledrive.presentation.note.NoteEditorViewModel
 import com.drdisagree.teledrive.presentation.preview.PreviewContentResolver
-import com.drdisagree.teledrive.presentation.preview.PreviewFileActions
 import com.drdisagree.teledrive.presentation.preview.PreviewViewModel
 import com.drdisagree.teledrive.presentation.proxy.ProxyViewModel
 import com.drdisagree.teledrive.presentation.search.SearchViewModel
@@ -25,10 +24,8 @@ import com.drdisagree.teledrive.presentation.common.UserNotices
 
 val sharedUiModule = module {
     singleOf(::PreviewContentResolver)
-    singleOf(::PreviewFileActions)
     singleOf(::FileClipboard)
     single { UserNotices() }
-
     viewModelOf(::AppViewModel)
     viewModelOf(::PreviewViewModel)
     viewModelOf(::ChannelsViewModel)

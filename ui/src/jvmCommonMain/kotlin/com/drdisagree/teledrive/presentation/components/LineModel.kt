@@ -14,12 +14,10 @@ class LineModel private constructor(
     fun lineOf(index: Int): Int {
         var low = 0
         var high = starts.lastIndex
-
         while (low < high) {
             val mid = (low + high + 1) / 2
             if (starts[mid] <= index) low = mid else high = mid - 1
         }
-
         return low.coerceAtLeast(0)
     }
 
@@ -35,20 +33,16 @@ class LineModel private constructor(
             val starts = ArrayList<Int>()
             val headers = ArrayList<Boolean>()
             var index = 0
-
             for (count in counts) {
                 starts += index
                 headers += true
                 index++
-
                 for (line in 0 until (count + perLine - 1) / perLine) {
                     starts += index + line * perLine
                     headers += false
                 }
-
                 index += count
             }
-
             return LineModel(starts.toIntArray(), headers.toBooleanArray(), index)
         }
     }

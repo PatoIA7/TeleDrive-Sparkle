@@ -11,10 +11,8 @@ internal class FieldChoice(
         val mine = local ?: return false
         val theirs = remote ?: return true
         val agreed = base ?: return localIsNewer
-
         val changedHere = field(mine) != field(agreed)
         val changedThere = field(theirs) != field(agreed)
-
         return changedHere && (!changedThere || localIsNewer)
     }
 

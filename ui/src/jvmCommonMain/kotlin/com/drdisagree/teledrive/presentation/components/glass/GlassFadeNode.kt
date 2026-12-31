@@ -68,7 +68,6 @@ internal class GlassFadeNode(
         val blur = blurLayer
         val fade = fadeLayer
         if (blur == null || fade == null || size.minDimension <= 0f) return drawContent()
-
         val scale = GlassTuning.downsample(density)
         val shift = positionOnScreen - backdrop.origin
         val sigma = GlassTuning.blurSigma(GlassTuning.BLUR_RADIUS.toPx()) / scale
@@ -76,7 +75,6 @@ internal class GlassFadeNode(
             blurSigma = sigma
             blurEffect = glassBlurEffect(sigma)
         }
-
         blur.renderEffect = blurEffect
         blur.record(
             IntSize(
@@ -88,7 +86,6 @@ internal class GlassFadeNode(
                 translate(-shift.x, -shift.y) { drawLayer(backdrop.layer) }
             }
         }
-
         val height = size.height
         val mask = fadeBrush(1f, height, MASK_FADE.toPx())
         fade.record {
@@ -96,7 +93,6 @@ internal class GlassFadeNode(
             scale(scale, pivot = Offset.Zero) { drawLayer(blur) }
             drawRect(mask, blendMode = BlendMode.DstIn)
         }
-
         drawLayer(fade)
         drawRect(fadeBrush(OVERLAY_ALPHA, height, OVERLAY_FADE.toPx()))
         drawContent()
@@ -112,7 +108,6 @@ internal class GlassFadeNode(
                 add(start + x * (1f - start) to background.copy(alpha = alpha * remaining))
             }
         }
-
         return Brush.verticalGradient(*stops.toTypedArray(), startY = 0f, endY = height)
     }
 

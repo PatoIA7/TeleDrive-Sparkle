@@ -37,7 +37,6 @@ internal fun BigButton(
             )
             Spacer(Modifier.size(10.dp))
         }
-
         Text(label, style = MaterialTheme.typography.titleMedium)
     }
 }

@@ -83,17 +83,14 @@ fun DriveAvatarSwitcher(
                             scope.launch { offset.animateTo(0f, spring()) }
                             return@detectVerticalDragGestures
                         }
-
                         val direction = if (travelled < 0) 1 else -1
                         scope.launch {
                             offset.animateTo(
                                 -direction * sizePx,
                                 tween(EXIT_MILLIS)
                             )
-
                             incoming = direction
                             onCycle(direction)
-
                             delay(SWITCH_TIMEOUT_MILLIS.milliseconds)
                             if (incoming != 0) {
                                 incoming = 0
@@ -110,7 +107,6 @@ fun DriveAvatarSwitcher(
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
         )
-
         Box(
             modifier = Modifier.graphicsLayer {
                 translationY = offset.value

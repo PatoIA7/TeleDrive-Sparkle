@@ -103,7 +103,6 @@ fun FileSystemFolderPickerDialog(
     val parentPath = remember(currentPath, rootPath) {
         val trimmed = currentPath.trimEnd('/')
         val rootTrimmed = rootPath.trimEnd('/')
-
         if (trimmed.isEmpty() || trimmed == rootTrimmed) null
         else {
             val idx = trimmed.lastIndexOf('/')
@@ -120,7 +119,6 @@ fun FileSystemFolderPickerDialog(
             QuickFolderChip(label = "DCIM", path = "$base/DCIM"),
             QuickFolderChip(label = "Pictures", path = "$base/Pictures")
         )
-
         candidates.filter { it.isHome || File(it.path).exists() }
     }
 
@@ -143,12 +141,10 @@ fun FileSystemFolderPickerDialog(
                     }
                     Spacer(Modifier.width(4.dp))
                 }
-
                 Text(
                     stringResource(Res.string.picker_title_select_folder),
                     modifier = Modifier.weight(1f)
                 )
-
                 if (createSubfolder != null && resultState is FolderListResult.Success) {
                     IconTooltip(label = stringResource(Res.string.files_new_folder)) {
                         IconButton(onClick = { naming = true }) {
@@ -167,7 +163,6 @@ fun FileSystemFolderPickerDialog(
                     if (quickChips.isNotEmpty()) {
                         Column {
                             val chipsScroll = rememberScrollState()
-
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -187,11 +182,7 @@ fun FileSystemFolderPickerDialog(
                                         },
                                         leadingIcon = {
                                             Icon(
-                                                imageVector = when {
-                                                    chip.isHome -> Icons.Filled.Home
-                                                    chip.label == "Download" -> Icons.Filled.SystemUpdateAlt
-                                                    else -> Icons.Filled.Folder
-                                                },
+                                                imageVector = if (chip.isHome) Icons.Filled.Home else if (chip.label == "Download") Icons.Filled.SystemUpdateAlt else Icons.Filled.Folder,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(16.dp)
                                             )
@@ -199,7 +190,6 @@ fun FileSystemFolderPickerDialog(
                                     )
                                 }
                             }
-
                             HorizontalScrollbar(chipsScroll)
                         }
                     }
@@ -230,7 +220,6 @@ fun FileSystemFolderPickerDialog(
                                         color = MaterialTheme.colorScheme.error
                                     )
                                 }
-
                                 Spacer(Modifier.height(6.dp))
                                 Text(
                                     text = stringResource(Res.string.picker_folder_unreadable_hint),
@@ -242,7 +231,6 @@ fun FileSystemFolderPickerDialog(
 
                         is FolderListResult.Success -> {
                             val subfolders = res.items
-
                             if (subfolders.isEmpty() && !loading) {
                                 Text(
                                     text = stringResource(Res.string.common_no_subfolders),
@@ -253,7 +241,6 @@ fun FileSystemFolderPickerDialog(
                             } else {
                                 val listState = remember(currentPath) { LazyListState() }
                                 val keyboard = rememberKeyboardCollection(listState)
-
                                 Box(modifier = Modifier.heightIn(max = 260.dp)) {
                                     LazyColumn(
                                         state = listState,
@@ -285,15 +272,12 @@ fun FileSystemFolderPickerDialog(
                                             }
                                         }
                                     }
-
                                     VerticalScrollbar(listState)
-
                                     ScrollEdgeFade(
                                         visible = listState.canScrollBackward,
                                         top = true,
                                         modifier = Modifier.align(Alignment.TopCenter)
                                     )
-
                                     ScrollEdgeFade(
                                         visible = listState.canScrollForward,
                                         top = false,
@@ -338,7 +322,6 @@ fun FileSystemFolderPickerDialog(
     if (naming && createSubfolder != null) {
         var name by remember { mutableStateOf("") }
         var createError by remember { mutableStateOf(false) }
-
         GlassAlertDialog(
             onDismissRequest = { naming = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -414,7 +397,6 @@ private fun ScrollEdgeFade(
         } else {
             listOf(Color.Transparent, container)
         }
-
         Box(
             modifier = Modifier
                 .fillMaxWidth()

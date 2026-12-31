@@ -24,7 +24,6 @@ fun LinkedText(
     modifier: Modifier = Modifier
 ) {
     val annotated = remember(text, linkColor) { annotateLinks(text, linkColor) }
-
     @Suppress("DEPRECATION")
     ClickableText(
         text = annotated,
@@ -40,7 +39,6 @@ fun LinkedText(
 
 private fun annotateLinks(text: String, linkColor: Color): AnnotatedString = buildAnnotatedString {
     var cursor = 0
-
     URL_PATTERN.findAll(text).forEach { match ->
         append(text.substring(cursor, match.range.first))
         val url = match.value.trimEnd('.', ',', ';', ':')
@@ -51,6 +49,5 @@ private fun annotateLinks(text: String, linkColor: Color): AnnotatedString = bui
         pop()
         cursor = match.range.first + url.length
     }
-
     append(text.substring(cursor))
 }

@@ -6,13 +6,11 @@ import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.media.MediaPart
 import com.drdisagree.teledrive.core.media.ThumbnailStore
 import com.drdisagree.teledrive.core.telegram.TelegramClient
-import com.drdisagree.teledrive.core.telegram.TelegramPacer
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.FilePartEntity
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
 import com.drdisagree.teledrive.data.repository.ActiveChannel
-import com.drdisagree.teledrive.data.repository.CountingScheduler
 import com.drdisagree.teledrive.data.repository.FakeSettings
 import com.drdisagree.teledrive.data.repository.FolderPathResolver
 import com.drdisagree.teledrive.data.repository.SyncHarness
@@ -90,7 +88,6 @@ class SplitReuploadCancelTest {
                 addedAt = 1
             )
         )
-
         repeat(uploadedParts) { index ->
             database.filePartDao().upsert(
                 FilePartEntity(
@@ -131,13 +128,11 @@ class SplitReuploadCancelTest {
     private fun executor(): TransferExecutor {
         val settings = FakeSettings(UserPreferences(storageChatId = 1))
         val codec = ManifestCodec(StreamCrypto(), testDriveKeys())
-
         val telegram = object : TelegramClient by unused() {
             override suspend fun deleteMessages(chatId: Long, messageIds: List<Long>) {
                 deleted += messageIds
             }
         }
-
         val thumbnails = object : ThumbnailStore {
             override suspend fun thumbnailBytes(fileId: String): ByteArray? = null
             override suspend fun uploadThumbnailFile(fileId: String): File? = null
@@ -149,18 +144,15 @@ class SplitReuploadCancelTest {
                 encrypted: Boolean
             ) = Unit
         }
-
         val paths = object : AppStoragePaths by unused() {
             override val filesDir: File = workDir
             override val cacheDir: File = workDir
         }
-
         val dispatchers = object : DispatcherProvider {
             override val main = Dispatchers.Unconfined
             override val io = Dispatchers.IO
             override val default = Dispatchers.Default
         }
-
         return TransferExecutor(
             messages = namedErrorMessages(),
             storagePaths = paths,
@@ -182,29 +174,15 @@ class SplitReuploadCancelTest {
             settingsRepository = settings,
             filePartDao = database.filePartDao(),
             partUploader = PartUploader(
-                storagePaths = paths,
-                telegramClient = telegram,
-                filePartDao = database.filePartDao(),
-                manifestCodec = codec,
-                streamCrypto = StreamCrypto(),
-                driveKeys = testDriveKeys(),
-                thumbnailStore = thumbnails,
-                dispatchers = dispatchers,
-                pendingDeleteDao = database.pendingDeleteDao(),
-                publishScheduler = unused()
+                paths, telegram, database.filePartDao(), codec, StreamCrypto(), testDriveKeys(),
+                thumbnails, dispatchers, database.pendingDeleteDao(), unused()
             ),
             partDownloader = PartDownloader(
-                telegramClient = telegram,
-                filePartDao = database.filePartDao(),
-                streamCrypto = StreamCrypto(),
-                driveKeys = testDriveKeys(),
-                dispatchers = dispatchers
+                telegram, database.filePartDao(), StreamCrypto(), testDriveKeys(), dispatchers
             ),
             previewUploader = testPreviewUploader(database, telegram, thumbnails),
             localCopyDeleter = unused(),
-            uploadVerifier = UploadVerifier(telegram, StreamCrypto(), testDriveKeys()),
-            publishScheduler = CountingScheduler(),
-            pacer = TelegramPacer()
+            uploadVerifier = UploadVerifier(telegram, StreamCrypto(), testDriveKeys())
         )
     }
 }

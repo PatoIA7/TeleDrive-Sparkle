@@ -31,11 +31,9 @@ class SafeNavigationTest {
             override val lifecycle: Lifecycle get() = registry
         }
         host.registry.currentState = Lifecycle.State.STARTED
-
         val store = object : ViewModelStoreOwner {
             override val viewModelStore = ViewModelStore()
         }
-
         lateinit var navController: NavHostController
         rule.setContent {
             CompositionLocalProvider(
@@ -59,7 +57,6 @@ class SafeNavigationTest {
         assertTrue(navController.isReadyForNavigation)
         rule.runOnIdle { navController.popBackStackOnce() }
         rule.waitForIdle()
-
         assertEquals(1, navController.currentBackStack.value.count { it.destination.route?.endsWith("Home") == true })
     }
 }

@@ -30,7 +30,6 @@ class ProgressTicker(
         } else {
             (measured * smoothing + speed * (1 - smoothing)).toLong()
         }
-
         lastBytes = bytes
         lastTick = now
         return speed

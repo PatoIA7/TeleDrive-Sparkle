@@ -75,7 +75,6 @@ fun FolderIconDialog(
                             .align(Alignment.CenterHorizontally)
                             .size(PREVIEW_SIZE.dp)
                     )
-
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -90,7 +89,6 @@ fun FolderIconDialog(
                             }
                         }
                     }
-
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -100,7 +98,6 @@ fun FolderIconDialog(
                             val option = index?.let { FolderIcons.colors[it] }
                                 ?: MaterialTheme.colorScheme.primary
                             val selected = index == colorIndex
-
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
@@ -158,7 +155,6 @@ fun FolderIconDialog(
                             Text(stringResource(Res.string.files_default_icon))
                         }
                     }
-
                     OutlinedButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.common_cancel))
                     }

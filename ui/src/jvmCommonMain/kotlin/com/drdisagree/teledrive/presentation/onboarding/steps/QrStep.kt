@@ -96,7 +96,6 @@ internal fun QrStep(
                     }
                 }
             }
-
             Spacer(Modifier.height(20.dp))
             QrInstruction(1, stringResource(Res.string.onboarding_qr_step_1))
             QrInstruction(2, stringResource(Res.string.onboarding_qr_step_2))
@@ -109,7 +108,6 @@ internal fun QrStep(
                     openFailed = link == null || !telegramLinkOpener.open(link)
                 }
             )
-
             if (openFailed) {
                 Spacer(Modifier.height(12.dp))
                 Text(
@@ -144,7 +142,6 @@ internal fun QrStep(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
             Spacer(Modifier.height(8.dp))
         }
 
@@ -165,7 +162,6 @@ internal fun QrStep(
                 )
             }
         }
-
         TextButton(
             onClick = onCancel,
             enabled = !working,

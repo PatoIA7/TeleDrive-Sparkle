@@ -42,17 +42,12 @@ import com.drdisagree.teledrive.presentation.theme.systemDarkTheme
 import org.koin.compose.viewmodel.koinViewModel
 import com.drdisagree.teledrive.presentation.common.platformConfiguration
 import com.drdisagree.teledrive.presentation.scaffold.MainScaffold
-import com.drdisagree.teledrive.core.common.NotificationTarget
-import com.drdisagree.teledrive.presentation.components.BlockingProgressDialog
-import com.drdisagree.teledrive.resources.Res
-import com.drdisagree.teledrive.resources.channels_opening_drive
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TeleDriveApp(
     pendingShare: PendingShare,
-    notificationTarget: NotificationTarget? = null,
-    onTargetHandled: () -> Unit = {},
+    notificationDestination: String? = null,
+    onDestinationHandled: () -> Unit = {},
     viewModel: AppViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -66,7 +61,6 @@ fun TeleDriveApp(
                 else -> Unit
             }
         }
-
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
@@ -81,7 +75,6 @@ fun TeleDriveApp(
     val sessionBroken by viewModel.sessionBroken.collectAsStateWithLifecycle()
     val sessionRevoked by viewModel.sessionRevoked.collectAsStateWithLifecycle()
     val damagedUploadNames by viewModel.damagedUploadNames.collectAsStateWithLifecycle()
-    val switchingDrive by viewModel.switchingDrive.collectAsStateWithLifecycle()
     val urlOpener = LocalUrlOpener.current
 
     val systemLocaleList = LocalLocaleList.current
@@ -91,13 +84,11 @@ fun TeleDriveApp(
             else -> LocaleList(Locale(state.language.code))
         }
     }
-
     val layoutDirection = remember(state.language, targetLocaleList) {
         val effective = when (state.language) {
             AppLanguage.SYSTEM -> AppLanguage.fromCode(targetLocaleList.localeList.firstOrNull()?.language)
             else -> state.language
         }
-
         if (effective.rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr
     }
 
@@ -149,33 +140,25 @@ fun TeleDriveApp(
                     else -> MainScaffold(
                         pendingShare = pendingShare,
                         onboardingComplete = state.onboardingComplete,
-                        notificationTarget = notificationTarget,
-                        onTargetHandled = onTargetHandled,
-                        onOpenDrive = viewModel::openDrive,
+                        notificationDestination = notificationDestination,
+                        onDestinationHandled = onDestinationHandled,
                         onUpdateRequested = { viewModel.checkForUpdate(force = true) },
                         driveMissing = viewModel.driveMissing
                     )
                 }
             }
-
             if (sessionBroken || sessionRevoked) {
                 SessionBrokenDialog(
                     revoked = sessionRevoked && !sessionBroken,
                     onSignInAgain = viewModel::resetSession
                 )
             }
-
-            if (switchingDrive && !state.locked) {
-                BlockingProgressDialog(message = stringResource(Res.string.channels_opening_drive))
-            }
-
             if (damagedUploadNames.isNotEmpty() && !state.loading && !state.locked) {
                 DamagedUploadsDialog(
                     fileNames = damagedUploadNames,
                     onDismiss = viewModel::dismissDamagedUploads
                 )
             }
-
             pendingUpdate?.takeIf { !state.loading && !state.locked }?.let { release ->
                 UpdateDialog(
                     currentVersion = LocalAppVersion.current,

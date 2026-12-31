@@ -33,7 +33,6 @@ class StreamCrypto {
             val isFinal = nextSize <= 0
             writeChunk(secretKey, salt, chunkIndex, current, currentSize, isFinal, output)
             if (isFinal) break
-
             val swap = current
             current = next
             next = swap
@@ -84,14 +83,12 @@ class StreamCrypto {
             val lengthRead = readFully(input, lengthBytes)
             if (lengthRead == 0) throw EOFException("Encrypted stream is truncated")
             if (lengthRead != 4) throw EOFException("Truncated chunk length")
-
             val marker = ByteBuffer.wrap(lengthBytes).int
             val isFinal = marker and FINAL_FLAG != 0
             val sealedLength = marker and FINAL_FLAG.inv()
             if (sealedLength < TAG_BYTES || sealedLength > CHUNK_SIZE + TAG_BYTES) {
                 throw IllegalArgumentException("Invalid chunk length")
             }
-
             val sealed = ByteArray(sealedLength)
             if (readFully(input, sealed) != sealedLength) throw EOFException("Truncated chunk")
 
@@ -106,7 +103,6 @@ class StreamCrypto {
             sawFinalChunk = isFinal
             chunkIndex++
         }
-
         if (input.read() != -1) throw IllegalArgumentException("Data after the final chunk")
         output.flush()
     }
@@ -125,7 +121,6 @@ class StreamCrypto {
 
     fun storedSize(plainSize: Long): Long {
         if (plainSize <= 0) return headerSize().toLong() + frameStoredSize(0)
-
         val whole = plainSize / CHUNK_SIZE
         val remainder = (plainSize % CHUNK_SIZE).toInt()
         var total = headerSize().toLong() + whole * frameStoredSize(CHUNK_SIZE)
@@ -141,7 +136,6 @@ class StreamCrypto {
         if (header[MAGIC.size] != VERSION.toByte()) {
             throw IllegalArgumentException("Unsupported encryption version")
         }
-
         return header.copyOfRange(MAGIC.size + 1, headerSize())
     }
 
@@ -208,7 +202,6 @@ class StreamCrypto {
             if (read == -1) break
             offset += read
         }
-
         return offset
     }
 

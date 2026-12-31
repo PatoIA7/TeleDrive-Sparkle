@@ -9,11 +9,8 @@ import com.drdisagree.teledrive.core.network.NetworkStatus
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.data.local.dao.FilePartDao
 import com.drdisagree.teledrive.data.local.entity.FileEntity
-import com.drdisagree.teledrive.domain.model.AutoDownload
-import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -23,15 +20,15 @@ class StreamedFrameSource(
     private val streamCrypto: StreamCrypto,
     private val driveKeys: DriveKeys,
     private val filePartDao: FilePartDao,
-    private val networkMonitor: NetworkMonitor,
-    private val settingsRepository: SettingsRepository
+    private val networkMonitor: NetworkMonitor
 ) {
 
     private val semaphore = Semaphore(1)
     private val failures = ConcurrentHashMap.newKeySet<String>()
 
     suspend fun <T : Any> grab(entity: FileEntity, frameOf: suspend (MediaByteSource) -> T?): T? {
-        if (entity.id in failures || !allowed(entity)) return null
+        if (!MimeTypes.isVideo(entity.mimeType) || entity.id in failures) return null
+        if (networkMonitor.currentStatus() != NetworkStatus.UNMETERED) return null
         val parts = partsOf(entity) ?: return null
         val key = if (entity.isEncrypted) {
             driveKeys.get(entity.chatId) ?: return null
@@ -59,7 +56,6 @@ class StreamedFrameSource(
             telegramClient.isFileClaimed(first.fileId) ||
                     telegramClient.fileClaimCount(first.fileId) != claimsBefore
         }
-
         val startedAt = System.currentTimeMillis()
         val source = PartedMediaByteSource(
             telegramClient,
@@ -67,7 +63,7 @@ class StreamedFrameSource(
             parts,
             entity.isEncrypted,
             key,
-            byteBudget = budgetFor(entity),
+            byteBudget = BYTE_BUDGET,
             interfered = interfered
         )
 
@@ -88,24 +84,9 @@ class StreamedFrameSource(
                     "${source.requestedBytes / 1024} KiB requested of ${entity.sizeBytes / 1024} KiB " +
                     "in ${System.currentTimeMillis() - startedAt} ms"
         )
-
         if (frame == null && !interfered()) failures += entity.id
         return frame
     }
-
-    private suspend fun allowed(entity: FileEntity): Boolean {
-        val network = networkMonitor.currentStatus()
-        return when {
-            MimeTypes.isVideo(entity.mimeType) -> network == NetworkStatus.UNMETERED
-            MimeTypes.isImage(entity.mimeType) -> entity.sizeBytes > 0 &&
-                    AutoDownload.allows(settingsRepository.preferences.first(), entity.sizeBytes, network)
-
-            else -> false
-        }
-    }
-
-    private fun budgetFor(entity: FileEntity): Long =
-        if (MimeTypes.isImage(entity.mimeType)) entity.sizeBytes + IMAGE_OVERHEAD else BYTE_BUDGET
 
     private suspend fun partsOf(entity: FileEntity): List<MediaPart>? {
         val stored = filePartDao.partsOf(entity.id)
@@ -124,6 +105,5 @@ class StreamedFrameSource(
     private companion object {
         const val TAG = "StreamedFrameSource"
         const val BYTE_BUDGET = 16L * 1024 * 1024
-        const val IMAGE_OVERHEAD = 2L * 1024 * 1024
     }
 }

@@ -52,7 +52,6 @@ internal fun searchSelectionActions(
 ): List<MenuAction> {
     val selectedFile = state.selectedFiles.singleOrNull()
     val folderId = selectedFile?.folderId
-
     val organize = listOf(
         MenuAction(
             label = stringResource(
@@ -85,7 +84,6 @@ internal fun searchSelectionActions(
             icon = if (state.allSelectedArchived) Icons.Filled.Unarchive else Icons.Filled.Archive
         ) { viewModel.archiveSelected(!state.allSelectedArchived) }
     )
-
     return buildList {
         if (folderId != null && !selectedFile.isArchived) {
             add(
@@ -98,14 +96,12 @@ internal fun searchSelectionActions(
                 }
             )
         }
-
         add(
             MenuAction(
                 label = stringResource(Res.string.common_share),
                 icon = Icons.Filled.Share
             ) { viewModel.shareSelected() }
         )
-
         if (selectedFile != null) {
             add(
                 MenuAction(
@@ -114,7 +110,6 @@ internal fun searchSelectionActions(
                 ) { viewModel.requestRenameSelected() }
             )
         }
-
         if (includeMove) {
             add(
                 MenuAction(
@@ -124,7 +119,6 @@ internal fun searchSelectionActions(
                 )
             )
         }
-
         add(
             MenuAction(
                 label = stringResource(Res.string.files_copy),
@@ -132,7 +126,6 @@ internal fun searchSelectionActions(
                 onClick = onCopy
             )
         )
-
         if (state.capabilities.canDownload) {
             add(
                 MenuAction(
@@ -147,7 +140,6 @@ internal fun searchSelectionActions(
                 )
             )
         }
-
         add(
             MenuAction(
                 label = stringResource(Res.string.common_organize),
@@ -155,7 +147,6 @@ internal fun searchSelectionActions(
                 children = organize
             )
         )
-
         if (selectedFile != null) {
             add(
                 MenuAction(
@@ -164,7 +155,6 @@ internal fun searchSelectionActions(
                 ) { viewModel.showInfoForSelection() }
             )
         }
-
         add(
             MenuAction(
                 label = stringResource(Res.string.common_move_trash),

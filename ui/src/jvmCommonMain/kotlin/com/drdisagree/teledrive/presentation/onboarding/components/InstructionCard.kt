@@ -51,7 +51,6 @@ internal fun InstructionCard(number: Int, content: @Composable () -> Unit) {
                     color = MaterialTheme.colorScheme.onPrimary
                 )
             }
-
             Spacer(Modifier.size(14.dp))
             Box(modifier = Modifier.weight(1f)) { content() }
         }

@@ -35,7 +35,6 @@ class StreamingService : Service() {
             stopStreaming()
             return START_NOT_STICKY
         }
-
         appNotifications.createChannels()
         ServiceCompat.startForeground(
             this,
@@ -43,7 +42,6 @@ class StreamingService : Service() {
             notification(intent?.getStringExtra(EXTRA_NAME).orEmpty()),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         )
-
         watcher?.cancel()
         watcher = scope.launch {
             while (true) {
@@ -55,7 +53,6 @@ class StreamingService : Service() {
                 }
             }
         }
-
         return START_NOT_STICKY
     }
 

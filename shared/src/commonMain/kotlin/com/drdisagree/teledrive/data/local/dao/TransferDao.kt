@@ -75,10 +75,7 @@ interface TransferDao {
     )
     fun observeCompleted(limit: Int, chatId: Long?): Flow<List<TransferEntity>>
 
-    @Query(
-        """SELECT COUNT(*) FROM transfers
-           WHERE state = :state AND (:chatId IS NULL OR chatId IS NULL OR chatId = :chatId)"""
-    )
+    @Query("SELECT COUNT(*) FROM transfers WHERE state = :state AND (:chatId IS NULL OR chatId IS NULL OR chatId = :chatId)")
     fun observeCountByState(state: TransferState, chatId: Long?): Flow<Int>
 
     @Query(
@@ -112,13 +109,7 @@ interface TransferDao {
     @Query("SELECT EXISTS(SELECT 1 FROM transfers WHERE state = 'QUEUED' AND type = :type)")
     suspend fun hasQueued(type: TransferType): Boolean
 
-    @Query("SELECT EXISTS(SELECT 1 FROM transfers WHERE state = 'RUNNING')")
-    suspend fun hasRunning(): Boolean
-
-    @Query(
-        """SELECT COUNT(*) FROM transfers
-           WHERE state IN ('QUEUED', 'RUNNING') AND (:chatId IS NULL OR chatId IS NULL OR chatId = :chatId)"""
-    )
+    @Query("SELECT COUNT(*) FROM transfers WHERE state IN ('QUEUED', 'RUNNING') AND (:chatId IS NULL OR chatId IS NULL OR chatId = :chatId)")
     fun observeActiveCount(chatId: Long?): Flow<Int>
 
     @Query(
@@ -126,21 +117,6 @@ interface TransferDao {
            WHERE type = 'DOWNLOAD' AND fileId IS NOT NULL AND state IN ('QUEUED', 'RUNNING')"""
     )
     fun observeActiveDownloads(): Flow<List<TransferEntity>>
-
-    @Query(
-        """SELECT EXISTS(SELECT 1 FROM transfers
-           WHERE type IN ('DOWNLOAD', 'RESTORE') AND state IN ('QUEUED', 'RUNNING', 'PAUSED')
-           AND (fileId IN (SELECT id FROM files WHERE remoteFileId = :remoteFileId)
-           OR fileId IN (SELECT fileId FROM file_parts WHERE remoteFileId = :remoteFileId)))"""
-    )
-    suspend fun hasUnfinishedDownload(remoteFileId: String): Boolean
-
-    @Query(
-        """SELECT EXISTS(SELECT 1 FROM transfers
-           WHERE type IN ('DOWNLOAD', 'RESTORE')
-           AND (state = 'RUNNING' OR (state IN ('QUEUED', 'PAUSED') AND transferredBytes > 0)))"""
-    )
-    suspend fun hasStartedDownload(): Boolean
 
     @Query("UPDATE transfers SET localPath = :localPath WHERE id = :id")
     suspend fun setLocalPath(id: String, localPath: String?)
@@ -181,12 +157,6 @@ interface TransferDao {
 
     @Query(
         """UPDATE transfers SET state = 'QUEUED', telegramFileId = NULL
-           WHERE id = :id AND state = 'RUNNING'"""
-    )
-    suspend fun requeueIfRunning(id: String)
-
-    @Query(
-        """UPDATE transfers SET state = 'QUEUED', telegramFileId = NULL
            WHERE state = 'RUNNING' AND type = 'BACKUP'"""
     )
     suspend fun requeueRunningBackups(): Int
@@ -206,10 +176,7 @@ interface TransferDao {
     )
     suspend fun sessionsForFiles(fileIds: List<String>): List<String>
 
-    @Query(
-        """DELETE FROM transfers
-           WHERE state IN ('COMPLETED', 'CANCELLED') AND (:chatId IS NULL OR chatId IS NULL OR chatId = :chatId)"""
-    )
+    @Query("DELETE FROM transfers WHERE state IN ('COMPLETED', 'CANCELLED') AND (:chatId IS NULL OR chatId IS NULL OR chatId = :chatId)")
     suspend fun clearFinished(chatId: Long?)
 
     @Query(
@@ -226,8 +193,7 @@ interface TransferDao {
 
     @Query(
         """UPDATE transfers SET state = 'CANCELLED', updatedAt = :now
-           WHERE state IN ('QUEUED', 'RUNNING', 'PAUSED', 'FAILED')
-           AND (:chatId IS NULL OR chatId IS NULL OR chatId = :chatId)"""
+           WHERE state IN ('QUEUED', 'RUNNING', 'PAUSED', 'FAILED') AND (:chatId IS NULL OR chatId IS NULL OR chatId = :chatId)"""
     )
     suspend fun cancelAll(now: Long, chatId: Long?): Int
 

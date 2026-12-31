@@ -23,10 +23,8 @@ class UnknownMimeRepairTest {
             )
             openMigrated(file)
         }
-
         try {
             val files = database.fileDao()
-
             assertEquals("video/mp2t", files.byId("show")!!.mimeType)
             assertEquals(FileCategory.VIDEO, files.byId("show")!!.category)
             assertEquals("video/x-msvideo", files.byId("clip")!!.mimeType)

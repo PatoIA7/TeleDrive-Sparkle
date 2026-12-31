@@ -34,7 +34,6 @@ class DesktopDatabaseTest {
                 port = 1080,
                 addedAt = 42L
             )
-
             database.proxyDao().upsert(proxy)
             assertEquals(listOf(proxy), database.proxyDao().all())
         } finally {

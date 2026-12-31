@@ -39,7 +39,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -137,7 +136,6 @@ fun PlayerControls(
     var rotation by remember(activity) {
         mutableStateOf(PlayerRotation.of(activity?.requestedOrientation))
     }
-
     LaunchedEffect(visible) {
         if (visible) rotation = PlayerRotation.of(activity?.requestedOrientation)
     }
@@ -185,7 +183,6 @@ fun PlayerControls(
                 subtitlesOn = current.groups.any { it.type == C.TRACK_TYPE_TEXT && it.isSelected }
             }
         }
-
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
@@ -198,7 +195,6 @@ fun PlayerControls(
                 pendingSeek = null
                 position = current
             }
-
             duration = player.duration.coerceAtLeast(0)
             delay(PROGRESS_INTERVAL_MS.milliseconds)
         }
@@ -254,7 +250,6 @@ fun PlayerControls(
                                     }
                                 )
                             }
-
                             if (onEnterPip != null) {
                                 ControlButton(
                                     icon = Icons.Filled.PictureInPictureAlt,
@@ -267,7 +262,6 @@ fun PlayerControls(
                                     }
                                 )
                             }
-
                             if (!audioOnly) {
                                 ControlButton(
                                     icon = Icons.Filled.Lock,
@@ -278,7 +272,6 @@ fun PlayerControls(
                                     }
                                 )
                             }
-
                             ExtraControl(expanded) {
                                 ControlButton(
                                     icon = rotation.icon,
@@ -291,7 +284,6 @@ fun PlayerControls(
                                     }
                                 )
                             }
-
                             if (!audioOnly) {
                                 ExtraControl(expanded) {
                                     ControlButton(
@@ -304,7 +296,6 @@ fun PlayerControls(
                                     )
                                 }
                             }
-
                             ExtraControl(expanded) {
                                 ControlButton(
                                     icon = Icons.Filled.SlowMotionVideo,
@@ -316,7 +307,6 @@ fun PlayerControls(
                                     }
                                 )
                             }
-
                             ExtraControl(expanded) {
                                 ControlButton(
                                     icon = if (repeatOne) {
@@ -324,8 +314,8 @@ fun PlayerControls(
                                     } else {
                                         Icons.Filled.Repeat
                                     },
-                                    description = stringResource(
-                                        if (repeatOne) Res.string.player_repeat_off else Res.string.player_repeat_one
+                                    description = if (repeatOne) stringResource(Res.string.player_repeat_off) else stringResource(
+                                        Res.string.player_repeat_one
                                     ),
                                     active = repeatOne,
                                     onClick = {
@@ -339,7 +329,6 @@ fun PlayerControls(
                                     }
                                 )
                             }
-
                             if (!audioOnly) {
                                 ExtraControl(expanded || textTracks.isNotEmpty()) {
                                     ControlButton(
@@ -362,7 +351,6 @@ fun PlayerControls(
                                     )
                                 }
                             }
-
                             ExtraControl(expanded || audioTracks.size > 1) {
                                 ControlButton(
                                     icon = Icons.Filled.Audiotrack,
@@ -377,7 +365,6 @@ fun PlayerControls(
                         }
                     }
                 }
-
                 ControlButton(
                     icon = if (expanded) Icons.Filled.ChevronRight else Icons.Filled.ChevronLeft,
                     description = if (expanded) stringResource(Res.string.player_fewer_controls) else stringResource(
@@ -430,14 +417,9 @@ fun PlayerControls(
                             .padding(bottom = 8.dp)
                     )
                 }
-
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    val seekRange = 0f..duration.coerceAtLeast(1).toFloat()
-                    val seekState = remember(seekRange) { SliderState(trackRange = seekRange) }
-                    seekState.value = scrubTarget ?: position.toFloat()
-
                     Slider(
-                        state = seekState,
+                        value = scrubTarget ?: position.toFloat(),
                         onValueChange = { value ->
                             onInteraction()
                             scrubTarget = value
@@ -449,9 +431,9 @@ fun PlayerControls(
                                 pendingSeek = millis
                                 player.seekTo(millis)
                             }
-
                             scrubTarget = null
                         },
+                        valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
                         thumb = {
                             Box(
                                 modifier = Modifier
@@ -463,7 +445,6 @@ fun PlayerControls(
                             )
                         }
                     )
-
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = Formatters.duration(scrubTarget?.toLong() ?: position),
@@ -499,7 +480,6 @@ fun PlayerControls(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
                 )
-
                 SPEEDS.forEach { option ->
                     Row(
                         modifier = Modifier
@@ -524,7 +504,6 @@ fun PlayerControls(
                         )
                     }
                 }
-
                 Box(
                     modifier = Modifier
                         .navigationBarsPadding()
@@ -544,7 +523,6 @@ fun PlayerControls(
             onSelect = { track ->
                 onInteraction()
                 showAudioTracks = false
-
                 player.trackSelectionParameters = player.trackSelectionParameters
                     .buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
@@ -554,7 +532,6 @@ fun PlayerControls(
                     )
                     .setPreferredAudioLanguage(track.language.ifEmpty { null })
                     .build()
-
                 onPreferredAudioLanguage(track.language)
             },
             onDismiss = { showAudioTracks = false }
@@ -570,21 +547,18 @@ fun PlayerControls(
             onSelectOff = {
                 onInteraction()
                 showTextTracks = false
-
                 player.trackSelectionParameters = player.trackSelectionParameters
                     .buildUpon()
                     .clearOverridesOfType(C.TRACK_TYPE_TEXT)
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                     .setPreferredTextLanguage(null)
                     .build()
-
                 subtitlesOn = false
                 onPreferredSubtitleLanguage("")
             },
             onSelect = { track ->
                 onInteraction()
                 showTextTracks = false
-
                 player.trackSelectionParameters = player.trackSelectionParameters
                     .buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
@@ -594,7 +568,6 @@ fun PlayerControls(
                     )
                     .setPreferredTextLanguage(track.language.ifEmpty { null })
                     .build()
-
                 subtitlesOn = true
                 onPreferredSubtitleLanguage(track.language)
             },

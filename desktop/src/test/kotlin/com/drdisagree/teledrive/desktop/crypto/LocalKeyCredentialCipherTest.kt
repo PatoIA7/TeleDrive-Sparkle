@@ -83,7 +83,6 @@ class LocalKeyCredentialCipherTest {
         val permissions = runCatching {
             Files.getPosixFilePermissions(masterKeyFile.toPath())
         }.getOrNull() ?: return
-
         assertEquals(
             setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE),
             permissions

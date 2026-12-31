@@ -53,7 +53,6 @@ fun ChannelAvatar(
         }
 
         val gradient = TELEGRAM_GRADIENTS[(channel.chatId.absoluteValue % 7L).toInt()]
-
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -78,7 +77,6 @@ fun ChannelAvatar(
 
 private fun initialsOf(label: String): String {
     val words = label.trim().split(' ', '\t').filter { it.isNotBlank() }
-
     return when {
         words.isEmpty() -> "?"
         words.size == 1 -> words[0].take(1).uppercase()

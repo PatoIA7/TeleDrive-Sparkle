@@ -37,7 +37,6 @@ fun PermissionWarningCard(
     modifier: Modifier = Modifier
 ) {
     if (missing.isEmpty()) return
-
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.errorContainer,
@@ -57,9 +56,7 @@ fun PermissionWarningCard(
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
-
             Spacer(Modifier.height(8.dp))
-
             val separator = stringResource(Res.string.permission_separator)
             val missingNames = missing.map { stringResource(it.titleRes).lowercase() }
             Text(
@@ -70,7 +67,6 @@ fun PermissionWarningCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
-
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(

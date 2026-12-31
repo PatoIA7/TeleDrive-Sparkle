@@ -21,7 +21,6 @@ class FileWrappedKeyRepository(
     @Synchronized
     override fun getOrCreate(name: String, sizeBytes: Int): ByteArray {
         cachedOrNull(name)?.let { return it }
-
         val file = keyFile(name)
         if (file.exists()) {
             val stored = runCatching { cipher.decrypt(file.readBytes()) }.getOrNull()
@@ -29,13 +28,11 @@ class FileWrappedKeyRepository(
                 cache[name] = stored
                 return stored
             }
-
             SafeLog.w(TAG, "Wrapped key $name cannot be unwrapped on this device")
             if (name !in RECREATABLE) throw KeyUnavailableException(name)
             file.delete()
             recreated += name
         }
-
         val fresh = ByteArray(sizeBytes).also(secureRandom::nextBytes)
         file.parentFile?.mkdirs()
         file.writeBytes(cipher.encrypt(fresh))
@@ -53,7 +50,6 @@ class FileWrappedKeyRepository(
     @Synchronized
     override fun get(name: String): ByteArray? {
         cachedOrNull(name)?.let { return it }
-
         val file = keyFile(name)
         if (!file.exists()) return null
         return runCatching { cipher.decrypt(file.readBytes()) }

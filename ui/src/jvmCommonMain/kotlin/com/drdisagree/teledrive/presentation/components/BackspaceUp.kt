@@ -12,7 +12,6 @@ fun Modifier.backspaceUp(onUp: (() -> Unit)?): Modifier = onPreviewKeyEvent { ev
     val up = event.key == Key.Backspace ||
             event.isAltPressed && event.key == Key.DirectionLeft
     if (onUp == null || !up || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-
     KeyboardHandoff.armed = true
     onUp()
     true

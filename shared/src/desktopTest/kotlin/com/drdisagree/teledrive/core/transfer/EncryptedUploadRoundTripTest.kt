@@ -14,13 +14,11 @@ import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
 import com.drdisagree.teledrive.core.telegram.TelegramFileInfo
 import com.drdisagree.teledrive.core.telegram.TelegramLimits
-import com.drdisagree.teledrive.core.telegram.TelegramPacer
 import com.drdisagree.teledrive.core.telegram.TelegramUploadEvent
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
 import com.drdisagree.teledrive.data.repository.ActiveChannel
-import com.drdisagree.teledrive.data.repository.CountingScheduler
 import com.drdisagree.teledrive.data.repository.FakeSettings
 import com.drdisagree.teledrive.data.repository.FolderPathResolver
 import com.drdisagree.teledrive.data.repository.SyncHarness
@@ -39,13 +37,11 @@ import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -62,8 +58,6 @@ class EncryptedUploadRoundTripTest {
     private val key = ByteArray(32) { it.toByte() }
     private val deleted = mutableListOf<Long>()
     private var corruptUpload = false
-    private var duringUpload: suspend () -> Unit = {}
-    private val scheduler = CountingScheduler()
 
     @After
     fun tearDown() {
@@ -99,41 +93,11 @@ class EncryptedUploadRoundTripTest {
 
             assertTrue((outcome as TransferOutcome.Failed).damaged)
             assertEquals(listOf(10L), deleted)
-
             val row = database.fileDao().byId("f1")!!
             assertNull(row.messageId)
             assertEquals(source.absolutePath, row.localPath)
             assertTrue(source.isFile)
         }
-
-    @Test
-    fun `a rename made while uploading is published once the upload finishes`() = runBlocking {
-        record()
-        transfer("up", TransferType.UPLOAD)
-        duringUpload = {
-            database.fileDao().rename("f1", "renamed.mp3", "renamed.mp3", 2)
-            database.fileDao().clearPendingPublish("f1")
-        }
-
-        assertEquals(TransferOutcome.Completed, executor().execute(byId("up")))
-
-        val row = database.fileDao().byId("f1")!!
-        assertEquals("renamed.mp3", row.name)
-        assertEquals(10L, row.messageId)
-        assertTrue(row.pendingPublish)
-        assertEquals(1, scheduler.kicks)
-    }
-
-    @Test
-    fun `an upload with no changes made meanwhile queues no caption edit`() = runBlocking {
-        record()
-        transfer("up", TransferType.UPLOAD)
-
-        assertEquals(TransferOutcome.Completed, executor().execute(byId("up")))
-
-        assertFalse(database.fileDao().byId("f1")!!.pendingPublish)
-        assertEquals(0, scheduler.kicks)
-    }
 
     private fun storedInfo() = TelegramFileInfo(
         fileId = 5,
@@ -193,7 +157,6 @@ class EncryptedUploadRoundTripTest {
         val settings = FakeSettings(
             UserPreferences(storageChatId = 1, encryptFiles = true, keyBackupCreated = true)
         )
-
         val keys = object : WrappedKeyRepository {
             override fun getOrCreate(name: String, sizeBytes: Int) = key
             override fun wasRecreated(name: String) = false
@@ -201,10 +164,8 @@ class EncryptedUploadRoundTripTest {
             override fun exists(name: String) = true
             override fun store(name: String, key: ByteArray) = Unit
         }
-
         val driveKeys = testDriveKeys(keys, settings, sharedKeyChannels(setOf(1L)))
         val codec = ManifestCodec(StreamCrypto(), driveKeys)
-
         val telegram = object : TelegramClient by unused() {
             override suspend fun getLimits() = TelegramLimits.REGULAR
 
@@ -223,10 +184,8 @@ class EncryptedUploadRoundTripTest {
                     bytes[40] = (bytes[40] + 1).toByte()
                     uploaded.writeBytes(bytes)
                 }
-
-                return flow {
-                    duringUpload()
-                    emit(TelegramUploadEvent.Completed(
+                return flowOf(
+                    TelegramUploadEvent.Completed(
                         RemoteDocument(
                             chatId = chatId,
                             messageId = 10,
@@ -238,8 +197,8 @@ class EncryptedUploadRoundTripTest {
                             caption = caption,
                             dateSeconds = 1
                         )
-                    ))
-                }
+                    )
+                )
             }
 
             override fun downloadDocument(remoteFileId: String): Flow<TelegramDownloadEvent> =
@@ -276,7 +235,6 @@ class EncryptedUploadRoundTripTest {
                 deleted += messageIds
             }
         }
-
         val thumbnails = object : ThumbnailStore {
             override suspend fun thumbnailBytes(fileId: String): ByteArray? = null
             override suspend fun uploadThumbnailFile(fileId: String): File? = null
@@ -288,7 +246,6 @@ class EncryptedUploadRoundTripTest {
                 encrypted: Boolean
             ) = Unit
         }
-
         val writer = object : DownloadWriter {
             override fun write(
                 fileName: String,
@@ -309,22 +266,18 @@ class EncryptedUploadRoundTripTest {
 
             override fun freeBytes(folderPath: String?): Long? = null
         }
-
         val importer = object : FileImporter by unused() {
             override fun isStaged(path: String) = false
         }
-
         val paths = object : AppStoragePaths by unused() {
             override val filesDir: File = workDir
             override val cacheDir: File = workDir
         }
-
         val dispatchers = object : DispatcherProvider {
             override val main = Dispatchers.Unconfined
             override val io = Dispatchers.IO
             override val default = Dispatchers.Default
         }
-
         return TransferExecutor(
             messages = namedErrorMessages(),
             storagePaths = paths,
@@ -346,29 +299,15 @@ class EncryptedUploadRoundTripTest {
             settingsRepository = settings,
             filePartDao = database.filePartDao(),
             partUploader = PartUploader(
-                storagePaths = paths,
-                telegramClient = telegram,
-                filePartDao = database.filePartDao(),
-                manifestCodec = codec,
-                streamCrypto = StreamCrypto(),
-                driveKeys = driveKeys,
-                thumbnailStore = thumbnails,
-                dispatchers = dispatchers,
-                pendingDeleteDao = database.pendingDeleteDao(),
-                publishScheduler = unused()
+                paths, telegram, database.filePartDao(), codec, StreamCrypto(), driveKeys,
+                thumbnails, dispatchers, database.pendingDeleteDao(), unused()
             ),
             partDownloader = PartDownloader(
-                telegramClient = telegram,
-                filePartDao = database.filePartDao(),
-                streamCrypto = StreamCrypto(),
-                driveKeys = driveKeys,
-                dispatchers = dispatchers
+                telegram, database.filePartDao(), StreamCrypto(), driveKeys, dispatchers
             ),
             previewUploader = testPreviewUploader(database, telegram, thumbnails),
             localCopyDeleter = unused(),
-            uploadVerifier = UploadVerifier(telegram, StreamCrypto(), driveKeys),
-            publishScheduler = scheduler,
-            pacer = TelegramPacer()
+            uploadVerifier = UploadVerifier(telegram, StreamCrypto(), driveKeys)
         )
     }
 }

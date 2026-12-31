@@ -7,65 +7,6 @@ import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.data.local.NameSortKey
 import com.drdisagree.teledrive.domain.model.FileCategory
 
-val MIGRATION_31_32 = object : Migration(31, 32) {
-    override fun migrate(connection: SQLiteConnection) {
-        connection.execSQL(
-            """DELETE FROM `thumbnails` WHERE `fileId` IN (
-                   SELECT `id` FROM `files`
-                    WHERE `localPath` IS NOT NULL
-                      AND (`mimeType` = 'application/vnd.android.package-archive' OR `name` LIKE '%.apk')
-               )"""
-        )
-    }
-}
-
-val MIGRATION_30_31 = object : Migration(30, 31) {
-    override fun migrate(connection: SQLiteConnection) {
-        connection.execSQL("ALTER TABLE `backup_sessions` ADD COLUMN `chatId` INTEGER")
-
-        val unfinished = "SELECT id FROM backup_sessions WHERE chatId IS NULL AND status IN ('RUNNING', 'PAUSED')"
-
-        connection.execSQL(
-            """INSERT INTO `backup_sessions` (`id`, `trigger`, `status`, `totalFiles`, `completedFiles`,
-                   `failedFiles`, `skippedFiles`, `totalBytes`, `transferredBytes`, `startedAt`, `chatId`)
-               SELECT s.`id` || ':' || t.`chatId`, s.`trigger`, s.`status`,
-                      SUM(t.`state` != 'CANCELLED'),
-                      SUM(t.`state` = 'COMPLETED'),
-                      SUM(t.`state` = 'FAILED'),
-                      0,
-                      SUM(CASE WHEN t.`state` != 'CANCELLED' THEN t.`sizeBytes` ELSE 0 END),
-                      SUM(CASE WHEN t.`state` = 'COMPLETED' THEN t.`sizeBytes` ELSE 0 END),
-                      s.`startedAt`, t.`chatId`
-                 FROM `backup_sessions` s JOIN `transfers` t ON t.`backupSessionId` = s.`id`
-                WHERE s.`id` IN ($unfinished) AND t.`chatId` IS NOT NULL
-                GROUP BY s.`id`, t.`chatId`"""
-        )
-
-        connection.execSQL(
-            """UPDATE `transfers` SET `backupSessionId` = `backupSessionId` || ':' || `chatId`
-                WHERE `chatId` IS NOT NULL AND `backupSessionId` IN ($unfinished)"""
-        )
-
-        connection.execSQL(
-            """UPDATE `backup_sessions` SET `status` = 'CANCELLED'
-                WHERE `id` IN ($unfinished)
-                  AND `id` NOT IN (
-                      SELECT `backupSessionId` FROM `transfers` WHERE `backupSessionId` IS NOT NULL
-                  )"""
-        )
-    }
-}
-
-val MIGRATION_29_30 = object : Migration(29, 30) {
-    override fun migrate(connection: SQLiteConnection) {
-        connection.execSQL(
-            "CREATE TABLE IF NOT EXISTS `caption_overrides` (`chatId` INTEGER NOT NULL, " +
-                    "`messageId` INTEGER NOT NULL, `caption` TEXT NOT NULL, `clock` INTEGER NOT NULL, " +
-                    "`pendingPublish` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`chatId`, `messageId`))"
-        )
-    }
-}
-
 val MIGRATION_28_29 = object : Migration(28, 29) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL(
@@ -77,11 +18,9 @@ val MIGRATION_28_29 = object : Migration(28, 29) {
 val MIGRATION_27_28 = object : Migration(27, 28) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE `files` ADD COLUMN `nameKey` TEXT NOT NULL DEFAULT ''")
-
         val names = connection.prepare("SELECT id, name FROM files").use { statement ->
             buildList { while (statement.step()) add(statement.getText(0) to statement.getText(1)) }
         }
-
         connection.prepare("UPDATE files SET nameKey = ? WHERE id = ?").use { statement ->
             names.forEach { (id, name) ->
                 statement.bindText(1, NameSortKey.of(name))
@@ -108,7 +47,6 @@ val MIGRATION_25_26 = object : Migration(25, 26) {
         connection.execSQL(
             "ALTER TABLE `storage_channels` ADD COLUMN `sharedKey` INTEGER NOT NULL DEFAULT 0"
         )
-
         connection.execSQL(
             "UPDATE `storage_channels` SET `sharedKey` = 1 WHERE `ownKey` = 0 AND `chatId` IN " +
                     "(SELECT `chatId` FROM `files` WHERE `isEncrypted` = 1)"
@@ -134,7 +72,6 @@ val MIGRATION_23_24 = object : Migration(23, 24) {
                 if (category != rows.getText(3)) changes += rows.getText(0) to category
             }
         }
-
         connection.prepare("UPDATE `files` SET `category` = ? WHERE `id` = ?").use { update ->
             changes.forEach { (id, category) ->
                 update.bindText(1, category)
@@ -216,7 +153,6 @@ val MIGRATION_14_15 = object : Migration(14, 15) {
             "UPDATE `backup_records` SET `chatId` = " +
                     "(SELECT `chatId` FROM `files` WHERE `files`.`id` = `backup_records`.`fileId`)"
         )
-
         connection.execSQL("DROP INDEX IF EXISTS `index_backup_records_sourcePath`")
         connection.execSQL(
             "CREATE UNIQUE INDEX IF NOT EXISTS `index_backup_records_sourcePath_chatId` " +
@@ -250,10 +186,8 @@ val MIGRATION_13_14 = object : Migration(13, 14) {
                     "`preTrashParentId`, `pendingPublish`, `createdAt`, `modifiedAt`, " +
                     "`changedAt` FROM `folders`"
         )
-
         connection.execSQL("DROP TABLE `folders`")
         connection.execSQL("ALTER TABLE `folders_new` RENAME TO `folders`")
-
         connection.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_folders_parentId` ON `folders` " +
                     "(`parentId`)"
@@ -265,7 +199,6 @@ val MIGRATION_13_14 = object : Migration(13, 14) {
             "CREATE INDEX IF NOT EXISTS `index_folders_chatId` ON `folders` " +
                     "(`chatId`)"
         )
-
         connection.execSQL(
             "CREATE TABLE IF NOT EXISTS `files_new` (`id` TEXT NOT NULL, `folderId` " +
                     "TEXT, `name` TEXT NOT NULL, `sizeBytes` INTEGER NOT NULL, `mimeType` " +
@@ -296,10 +229,8 @@ val MIGRATION_13_14 = object : Migration(13, 14) {
                     "`pendingPublish`, `partCount`, `iconFileId`, `createdAt`, `modifiedAt`, " +
                     "`addedAt` FROM `files`"
         )
-
         connection.execSQL("DROP TABLE `files`")
         connection.execSQL("ALTER TABLE `files_new` RENAME TO `files`")
-
         connection.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_files_folderId` ON `files` " +
                     "(`folderId`)"
@@ -407,13 +338,11 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
                     "uploadedAt INTEGER NOT NULL, " +
                     "PRIMARY KEY(fileId, partIndex))"
         )
-
         connection.execSQL("CREATE INDEX IF NOT EXISTS index_file_parts_fileId ON file_parts(fileId)")
         connection.execSQL(
             "CREATE INDEX IF NOT EXISTS index_file_parts_remoteUniqueId " +
                     "ON file_parts(remoteUniqueId)"
         )
-
         connection.execSQL("ALTER TABLE files ADD COLUMN partCount INTEGER NOT NULL DEFAULT 0")
     }
 }
@@ -435,7 +364,6 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE files ADD COLUMN pendingPublish INTEGER NOT NULL DEFAULT 0")
         connection.execSQL("ALTER TABLE folders ADD COLUMN pendingPublish INTEGER NOT NULL DEFAULT 0")
-
         connection.execSQL(
             "CREATE INDEX IF NOT EXISTS index_files_pendingPublish " +
                     "ON files(pendingPublish)"

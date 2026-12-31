@@ -9,7 +9,6 @@ import androidx.room.RawQuery
 import androidx.room.RoomRawQuery
 import androidx.room.Update
 import com.drdisagree.teledrive.data.local.entity.AlbumSummary
-import com.drdisagree.teledrive.data.local.entity.DriveFileStates
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.FolderEntity
 import com.drdisagree.teledrive.data.local.entity.GalleryDayRow
@@ -49,35 +48,6 @@ interface FileDao {
             ORDER BY totalBytes DESC"""
     )
     fun observeUsageByCategory(chatId: Long?): Flow<List<CategoryUsage>>
-
-    @Query(
-        """WITH RECURSIVE $HIDDEN_TREE, $ARCHIVED_TREE,
-           drive_files AS (
-               SELECT messageId IS NOT NULL AS uploaded,
-                      backupState = 'QUEUED' AS queued,
-                      trashedAt IS NOT NULL AS trashed,
-                      isHidden = 1 OR COALESCE(folderId, '') IN (SELECT id FROM hidden_folders) AS hidden,
-                      isArchived = 1 OR COALESCE(folderId, '') IN (SELECT id FROM archived_folders) AS archived
-                 FROM files WHERE chatId = :chatId
-           ),
-           finished_backups AS (
-               SELECT fileId FROM transfers
-                WHERE chatId = :chatId AND type = 'BACKUP' AND state = 'COMPLETED'
-           )
-           SELECT COUNT(*) AS total,
-                  COALESCE(SUM(NOT trashed AND NOT hidden AND NOT archived), 0) AS visible,
-                  COALESCE(SUM(trashed), 0) AS trashed,
-                  COALESCE(SUM(hidden), 0) AS hidden,
-                  COALESCE(SUM(archived), 0) AS archived,
-                  COALESCE(SUM(uploaded), 0) AS uploaded,
-                  COALESCE(SUM(queued), 0) AS queued,
-                  (SELECT COUNT(*) FROM files WHERE chatId IS NOT :chatId) AS elsewhere,
-                  (SELECT COUNT(*) FROM finished_backups) AS finishedBackups,
-                  (SELECT COUNT(*) FROM finished_backups
-                    WHERE fileId IS NULL OR fileId NOT IN (SELECT id FROM files)) AS finishedWithoutFile
-             FROM drive_files"""
-    )
-    suspend fun driveFileStates(chatId: Long): DriveFileStates
 
     @Query("UPDATE files SET pendingPublish = 1 WHERE id IN (:ids)")
     suspend fun markPendingPublish(ids: List<String>)
@@ -238,9 +208,6 @@ interface FileDao {
 
     @Query("UPDATE files SET name = :name, nameKey = :nameKey, modifiedAt = :modifiedAt WHERE id = :id")
     suspend fun rename(id: String, name: String, nameKey: String, modifiedAt: Long)
-
-    @Query("UPDATE files SET sizeBytes = :sizeBytes WHERE id = :id")
-    suspend fun setSize(id: String, sizeBytes: Long)
 
     @Query("UPDATE files SET category = :category WHERE id = :id")
     suspend fun setCategory(id: String, category: FileCategory)
@@ -421,13 +388,6 @@ interface FileDao {
     )
     suspend fun detachRemote(id: String)
 
-    @Query(
-        """DELETE FROM files
-           WHERE id IN (:ids) AND messageId IS NULL AND trashedAt IS NULL AND addedAt >= :addedSince
-             AND id NOT IN (SELECT fileId FROM transfers WHERE fileId IS NOT NULL)"""
-    )
-    suspend fun deleteUnqueued(ids: List<String>, addedSince: Long): Int
-
     @Query("UPDATE files SET remoteBase = :remoteBase WHERE id = :id")
     suspend fun setRemoteBase(id: String, remoteBase: String?)
 
@@ -570,17 +530,6 @@ interface FileDao {
              AND chatId IS :chatId"""
     )
     suspend fun localOnlyFileIds(chatId: Long?): List<String>
-
-    @Query(
-        """SELECT id FROM files
-           WHERE trashedAt IS NULL
-             AND localPath IS NULL
-             AND messageId IS NULL
-             AND remoteFileId IS NULL
-             AND backupState != 'BACKED_UP'
-             AND chatId = :chatId"""
-    )
-    suspend fun fileIdsWithoutCopy(chatId: Long): List<String>
 
     @Query(
         """SELECT id, localPath FROM files

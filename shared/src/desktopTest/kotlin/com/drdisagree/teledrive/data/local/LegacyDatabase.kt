@@ -21,9 +21,6 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_25_26
 import com.drdisagree.teledrive.data.local.database.MIGRATION_26_27
 import com.drdisagree.teledrive.data.local.database.MIGRATION_27_28
 import com.drdisagree.teledrive.data.local.database.MIGRATION_28_29
-import com.drdisagree.teledrive.data.local.database.MIGRATION_29_30
-import com.drdisagree.teledrive.data.local.database.MIGRATION_30_31
-import com.drdisagree.teledrive.data.local.database.MIGRATION_31_32
 import com.drdisagree.teledrive.data.local.database.TeleDriveDatabase
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +33,6 @@ import kotlinx.serialization.json.jsonPrimitive
 fun createLegacyDatabase(file: File, version: Int, vararg inserts: String) {
     val schema = Json.parseToJsonElement(schemaFile(version).readText())
         .jsonObject.getValue("database").jsonObject
-
     BundledSQLiteDriver().open(file.absolutePath).use { connection ->
         schema.getValue("entities").jsonArray.forEach { entity ->
             val table = entity.jsonObject.getValue("tableName").jsonPrimitive.content
@@ -44,7 +40,6 @@ fun createLegacyDatabase(file: File, version: Int, vararg inserts: String) {
                 entity.jsonObject.getValue("createSql").jsonPrimitive.content
                     .replace("\${TABLE_NAME}", table)
             )
-
             entity.jsonObject["indices"]?.jsonArray?.forEach { index ->
                 connection.execSQL(
                     index.jsonObject.getValue("createSql").jsonPrimitive.content
@@ -52,11 +47,9 @@ fun createLegacyDatabase(file: File, version: Int, vararg inserts: String) {
                 )
             }
         }
-
         schema.getValue("setupQueries").jsonArray.forEach {
             connection.execSQL(it.jsonPrimitive.content)
         }
-
         inserts.forEach { connection.execSQL(it) }
         connection.execSQL("PRAGMA user_version = $version")
     }
@@ -82,10 +75,7 @@ fun openMigrated(file: File): TeleDriveDatabase =
             MIGRATION_25_26,
             MIGRATION_26_27,
             MIGRATION_27_28,
-            MIGRATION_28_29,
-            MIGRATION_29_30,
-            MIGRATION_30_31,
-            MIGRATION_31_32
+            MIGRATION_28_29
         )
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)

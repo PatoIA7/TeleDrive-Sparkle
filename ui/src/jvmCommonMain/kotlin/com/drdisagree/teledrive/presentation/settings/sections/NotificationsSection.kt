@@ -38,7 +38,6 @@ internal fun NotificationsSection(state: SettingsUiState, viewModel: SettingsVie
                 allowed = permissionChecker.isGranted(AppPermission.NOTIFICATIONS)
             }
         }
-
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
@@ -55,7 +54,6 @@ internal fun NotificationsSection(state: SettingsUiState, viewModel: SettingsVie
                 }
             )
         }
-
         add {
             SettingsSwitchRow(
                 icon = Icons.Filled.Notifications,
@@ -66,7 +64,6 @@ internal fun NotificationsSection(state: SettingsUiState, viewModel: SettingsVie
                 }
             )
         }
-
         add {
             SettingsSwitchRow(
                 icon = Icons.Filled.ErrorOutline,

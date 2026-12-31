@@ -7,12 +7,10 @@ import com.drdisagree.teledrive.core.files.DownloadWriter
 import com.drdisagree.teledrive.core.files.PartialDownload
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
-import com.drdisagree.teledrive.core.telegram.TelegramPacer
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
 import com.drdisagree.teledrive.data.repository.ActiveChannel
-import com.drdisagree.teledrive.data.repository.CountingScheduler
 import com.drdisagree.teledrive.data.repository.FakeSettings
 import com.drdisagree.teledrive.data.repository.FolderPathResolver
 import com.drdisagree.teledrive.data.repository.SyncHarness
@@ -90,7 +88,6 @@ class DownloadCacheCleanupTest {
                 addedAt = 1
             )
         )
-
         database.transferDao().upsert(
             TransferEntity(
                 id = "t1",
@@ -112,7 +109,6 @@ class DownloadCacheCleanupTest {
     private fun executor(writes: Boolean): TransferExecutor {
         val settings = FakeSettings(UserPreferences())
         val codec = ManifestCodec(StreamCrypto(), testDriveKeys())
-
         val telegram = object : TelegramClient by unused() {
             override fun downloadDocument(remoteFileId: String): Flow<TelegramDownloadEvent> {
                 val file = File(workDir, "tdlib-$remoteFileId").apply { writeBytes(byteArrayOf(1, 2, 3)) }
@@ -123,7 +119,6 @@ class DownloadCacheCleanupTest {
                 freed += remoteFileId
             }
         }
-
         val writer = object : DownloadWriter {
             override fun write(
                 fileName: String,
@@ -145,17 +140,14 @@ class DownloadCacheCleanupTest {
 
             override fun freeBytes(folderPath: String?): Long? = null
         }
-
         val paths = object : AppStoragePaths by unused() {
             override val filesDir: File = workDir
         }
-
         val dispatchers = object : DispatcherProvider {
             override val main = Dispatchers.Unconfined
             override val io = Dispatchers.IO
             override val default = Dispatchers.Default
         }
-
         return TransferExecutor(
             messages = namedErrorMessages(),
             storagePaths = paths,
@@ -176,19 +168,16 @@ class DownloadCacheCleanupTest {
             fileImporter = unused(),
             settingsRepository = settings,
             filePartDao = database.filePartDao(),
-            partUploader = testPartUploader(database, codec),
+            partUploader = PartUploader(
+                unused(), unused(), database.filePartDao(), codec, StreamCrypto(), testDriveKeys(),
+                unused(), unused<DispatcherProvider>(), database.pendingDeleteDao(), unused()
+            ),
             partDownloader = PartDownloader(
-                telegramClient = telegram,
-                filePartDao = database.filePartDao(),
-                streamCrypto = StreamCrypto(),
-                driveKeys = testDriveKeys(),
-                dispatchers = dispatchers
+                telegram, database.filePartDao(), StreamCrypto(), testDriveKeys(), dispatchers
             ),
             previewUploader = testPreviewUploader(database),
             localCopyDeleter = unused(),
-            uploadVerifier = UploadVerifier(telegram, StreamCrypto(), testDriveKeys()),
-            publishScheduler = CountingScheduler(),
-            pacer = TelegramPacer()
+            uploadVerifier = UploadVerifier(telegram, StreamCrypto(), testDriveKeys())
         )
     }
 }

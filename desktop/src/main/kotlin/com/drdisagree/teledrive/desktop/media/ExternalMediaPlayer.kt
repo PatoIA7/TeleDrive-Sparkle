@@ -12,7 +12,6 @@ class ExternalMediaPlayer {
         candidates().firstOrNull { File(it).exists() }?.let { player ->
             if (runCatching { launch(player, url) }.isSuccess) return true
         }
-
         return runCatching { Desktop.getDesktop().browse(URI(url)) }.isSuccess
     }
 
@@ -24,7 +23,6 @@ class ExternalMediaPlayer {
         } else {
             listOf(player, url)
         }
-
         ProcessBuilder(command)
             .redirectOutput(ProcessBuilder.Redirect.DISCARD)
             .redirectError(ProcessBuilder.Redirect.DISCARD)
@@ -35,7 +33,6 @@ class ExternalMediaPlayer {
         Platform.isWindows() -> {
             val programFiles = System.getenv("ProgramFiles") ?: "C:\\Program Files"
             val programFilesX86 = System.getenv("ProgramFiles(x86)") ?: "C:\\Program Files (x86)"
-
             listOf(
                 "$programFiles\\VideoLAN\\VLC\\vlc.exe",
                 "$programFilesX86\\VideoLAN\\VLC\\vlc.exe",

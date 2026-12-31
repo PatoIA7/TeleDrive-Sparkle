@@ -17,18 +17,15 @@ object WindowsTitleBar {
 
     fun setDark(window: Window, dark: Boolean) {
         if (!Platform.isWindows()) return
-
         val pointer = Native.getComponentPointer(window) ?: return
         val hwnd = WinDef.HWND(pointer)
         val value = IntByReference(if (dark) 1 else 0)
-
         val result = DwmApi.INSTANCE.DwmSetWindowAttribute(
             hwnd,
             USE_IMMERSIVE_DARK_MODE,
             value,
             Int.SIZE_BYTES
         )
-
         if (result != 0) {
             DwmApi.INSTANCE.DwmSetWindowAttribute(
                 hwnd,
@@ -37,7 +34,6 @@ object WindowsTitleBar {
                 Int.SIZE_BYTES
             )
         }
-
         window.repaint()
     }
 }

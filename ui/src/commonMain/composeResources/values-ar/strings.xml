@@ -81,38 +81,6 @@
         <item quantity="many">تمت إزالة %1$d من النسخ المحلية</item>
         <item quantity="other">تمت إزالة %1$d من النسخ المحلية</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="zero">تم نسخ %1$d ملف</item>
-        <item quantity="one">تم نسخ ملف واحد</item>
-        <item quantity="two">تم نسخ ملفين</item>
-        <item quantity="few">تم نسخ %1$d ملفات</item>
-        <item quantity="many">تم نسخ %1$d ملفًا</item>
-        <item quantity="other">تم نسخ %1$d ملف</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="zero">تم نسخ %1$d من %2$d ملف</item>
-        <item quantity="one">تم نسخ %1$d من ملف واحد</item>
-        <item quantity="two">تم نسخ %1$d من ملفين</item>
-        <item quantity="few">تم نسخ %1$d من %2$d ملفات</item>
-        <item quantity="many">تم نسخ %1$d من %2$d ملفًا</item>
-        <item quantity="other">تم نسخ %1$d من %2$d ملف</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="zero">تم نقل %1$d ملف</item>
-        <item quantity="one">تم نقل ملف واحد</item>
-        <item quantity="two">تم نقل ملفين</item>
-        <item quantity="few">تم نقل %1$d ملفات</item>
-        <item quantity="many">تم نقل %1$d ملفًا</item>
-        <item quantity="other">تم نقل %1$d ملف</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="zero">تم نقل %1$d عنصر</item>
-        <item quantity="one">تم نقل عنصر واحد</item>
-        <item quantity="two">تم نقل عنصرين</item>
-        <item quantity="few">تم نقل %1$d عناصر</item>
-        <item quantity="many">تم نقل %1$d عنصرًا</item>
-        <item quantity="other">تم نقل %1$d عنصر</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="zero">تم الإبقاء على %1$d ملف متاح بلا إنترنت</item>
         <item quantity="one">تم الإبقاء على %1$d ملف متاح بلا إنترنت</item>
@@ -163,22 +131,6 @@
         <item quantity="few">%1$d ملفات في قائمة الانتظار</item>
         <item quantity="many">%1$d ملفًا في قائمة الانتظار</item>
         <item quantity="other">%1$d ملف في قائمة الانتظار</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="zero">تمت إزالة %1$d ملف مفقود أو فارغ من قائمة النسخ الاحتياطي</item>
-        <item quantity="one">تمت إزالة ملف واحد مفقود أو فارغ من قائمة النسخ الاحتياطي</item>
-        <item quantity="two">تمت إزالة ملفين مفقودين أو فارغين من قائمة النسخ الاحتياطي</item>
-        <item quantity="few">تمت إزالة %1$d ملفات مفقودة أو فارغة من قائمة النسخ الاحتياطي</item>
-        <item quantity="many">تمت إزالة %1$d ملفًا مفقودًا أو فارغًا من قائمة النسخ الاحتياطي</item>
-        <item quantity="other">تمت إزالة %1$d ملف مفقود أو فارغ من قائمة النسخ الاحتياطي</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="zero">%1$d ملف في مجلد مفقود أو محرك غير متصل</item>
-        <item quantity="one">ملف واحد في مجلد مفقود أو محرك غير متصل</item>
-        <item quantity="two">ملفان في مجلد مفقود أو محرك غير متصل</item>
-        <item quantity="few">%1$d ملفات في مجلد مفقود أو محرك غير متصل</item>
-        <item quantity="many">%1$d ملفًا في مجلد مفقود أو محرك غير متصل</item>
-        <item quantity="other">%1$d ملف في مجلد مفقود أو محرك غير متصل</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="zero">لا توجد عمليات نقل جارية</item>
@@ -525,6 +477,8 @@
     <string name="files_sort_size">الحجم</string>
     <string name="files_sort_type">النوع</string>
     <string name="files_unhide">إلغاء الإخفاء</string>
+    <string name="files_copied_all">تم نسخ %1$d</string>
+    <string name="files_copied_partial">تم نسخ %1$d من %2$d</string>
     <string name="files_cut_count">تم قص %1$d. افتح مجلدًا واضغط Ctrl+V لنقلها إليه</string>
     <string name="files_cut">قص</string>
     <string name="files_paste">لصق</string>
@@ -645,6 +599,7 @@
     <string name="preview_removed_favorites">تمت الإزالة من المفضلة</string>
     <string name="preview_requires_download">حجم هذا الملف %1$s وهو غير منزّل على هذا الجهاز.</string>
     <string name="preview_share_chooser_title">مشاركة</string>
+    <string name="preview_share_copy">مشاركة نسخة</string>
     <string name="preview_open_with">فتح باستخدام</string>
     <string name="preview_copy_image">نسخ الصورة</string>
     <string name="preview_image_copied">تم نسخ الصورة</string>
@@ -712,11 +667,11 @@
     <string name="trash">سلة المهملات</string>
     <string name="trash_auto_clear_after_days">تُحذف العناصر نهائيًا بعد %1$d يوم.</string>
     <string name="trash_delete_permanently">حذف نهائيًا؟</string>
-    <string name="trash_delete_selected_message">سيُحذف %1$d عنصر، بما في ذلك كل ما في أي مجلد محدد، نهائيًا من Telegram.</string>
+    <string name="trash_delete_selected_message">سيُحذف %1$d عنصر، بما في ذلك كل ما في أي مجلد محدد، نهائيًا من هذا الجهاز ومن Telegram.</string>
     <string name="trash_empty">سلة المهملات فارغة</string>
     <string name="trash_empty_trash_action">إفراغ سلة المهملات</string>
     <string name="trash_empty_trash_title">إفراغ سلة المهملات؟</string>
-    <string name="trash_items_permanently_deleted_device">ستُحذف كل العناصر نهائيًا من Telegram. لا يمكن التراجع عن ذلك.</string>
+    <string name="trash_items_permanently_deleted_device">ستُحذف كل العناصر نهائيًا من هذا الجهاز ومن Telegram. لا يمكن التراجع عن ذلك.</string>
     <string name="trash_kept_until_removed">تبقى العناصر المحذوفة هنا حتى تزيلها.</string>
     <string name="trash_restores_with_folder">تُستعاد مع المجلد</string>
     <string name="trash_trashed_at">نُقل إلى سلة المهملات %1$s</string>
@@ -732,7 +687,6 @@
     <string name="transfer_stage_joining">جارٍ دمج الأجزاء</string>
     <string name="transfer_stage_sealing">جارٍ تشفير الجزء</string>
     <string name="transfer_stage_verifying">جارٍ فحص الملف</string>
-    <string name="transfer_rate_limited">متوقف مؤقتًا بسبب حد Telegram · المتابعة بعد %1$s</string>
     <string name="transfer_eta_seconds">%1$d ث</string>
     <string name="transfer_eta_minutes">%1$d د %2$d ث</string>
     <string name="transfer_eta_hours">%1$d س %2$d د</string>
@@ -880,8 +834,6 @@
     <string name="settings_free_up_space_title">تحرير %1$s؟</string>
     <string name="settings_keep_folder_structure">الحفاظ على بنية المجلدات</string>
     <string name="settings_keep_folder_structure_summary">يعيد إنشاء مجلدات TeleDrive عند التنزيل. عند إيقافه، تُحفظ الملفات مباشرةً في مجلد TeleDrive.</string>
-    <string name="settings_auto_download">التنزيل التلقائي عند الفتح</string>
-    <string name="settings_auto_download_wifi_only">التنزيل التلقائي عبر Wi-Fi فقط</string>
     <string name="settings_delete_after_upload">حذف النسخة المحلية بعد النسخ الاحتياطي</string>
     <string name="settings_delete_after_upload_summary">يزيل الملف من هذا الجهاز بعد حفظه في القناة وتطابق التجزئة. لا تُزال الملفات المتاحة بلا إنترنت أبدًا.</string>
     <string name="settings_delete_after_upload_confirm">حذف النسخ المحلية بعد النسخ الاحتياطي؟</string>
@@ -1131,6 +1083,7 @@
     <string name="message_download_queued">التنزيل في قائمة الانتظار</string>
     <string name="message_key_backup_saved">تم حفظ النسخة الاحتياطية للمفتاح في Telegram</string>
     <string name="message_key_restored">تمت استعادة مفتاح التشفير، جارٍ إعادة الفهرسة</string>
+    <string name="message_moved_count">تم نقل %1$d</string>
     <string name="message_moved_to_trash">تم النقل إلى سلة المهملات</string>
     <string name="message_folder_deleted">تم حذف هذا المجلد</string>
     <string name="message_folder_merged">تم دمج هذا المجلد مع مجلد آخر بالاسم نفسه</string>
@@ -1192,15 +1145,6 @@
         <item>2 غيغابايت</item>
         <item>4 غيغابايت</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>إيقاف</item>
-        <item>5 ميغابايت</item>
-        <item>10 ميغابايت</item>
-        <item>25 ميغابايت</item>
-        <item>50 ميغابايت</item>
-        <item>100 ميغابايت</item>
-        <item>بلا حد</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>فورًا</item>
         <item>بعد دقيقة</item>
@@ -1242,7 +1186,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>كلاسيكي</item>

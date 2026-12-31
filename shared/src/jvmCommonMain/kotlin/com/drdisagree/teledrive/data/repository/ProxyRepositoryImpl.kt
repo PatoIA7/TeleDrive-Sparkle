@@ -50,7 +50,6 @@ class ProxyRepositoryImpl(
                 password = entity.password?.let(::sealLegacy),
                 secret = entity.secret?.let(::sealLegacy)
             )
-
             if (migrated != entity && proxyDao.byId(entity.id) == entity) {
                 proxyDao.upsert(migrated)
             }
@@ -66,7 +65,6 @@ class ProxyRepositoryImpl(
     private fun unseal(value: String?): String? {
         if (value == null) return null
         if (!value.startsWith(SEALED_PREFIX)) return value
-
         return runCatching {
             credentialCipher.decrypt(Base64.decode(value.removePrefix(SEALED_PREFIX)))
                 .decodeToString()
@@ -84,18 +82,15 @@ class ProxyRepositoryImpl(
 
     override suspend fun save(proxy: ProxyServer): AppResult<Unit> {
         proxyDao.upsert(proxy.toEntity())
-
         val prefs = settingsRepository.preferences.first()
         if (prefs.activeProxyId.isBlank()) {
             settingsRepository.update { it.copy(activeProxyId = proxy.id) }
         }
-
         return applyAndReport()
     }
 
     override suspend fun delete(id: String): AppResult<Unit> {
         proxyDao.delete(id)
-
         val prefs = settingsRepository.preferences.first()
         if (prefs.activeProxyId == id) {
             val fallback = proxyDao.all().firstOrNull()
@@ -106,7 +101,6 @@ class ProxyRepositoryImpl(
                 )
             }
         }
-
         return applyAndReport()
     }
 
@@ -121,7 +115,6 @@ class ProxyRepositoryImpl(
                 AppError.NotFound
             )
         }
-
         settingsRepository.update { it.copy(proxyEnabled = enabled) }
         return applyAndReport()
     }
@@ -129,11 +122,9 @@ class ProxyRepositoryImpl(
     override suspend fun rotate(): AppResult<Boolean> {
         val saved = proxyDao.all()
         if (saved.size < 2) return AppResult.Success(false)
-
         val activeId = settingsRepository.preferences.first().activeProxyId
         val current = saved.indexOfFirst { it.id == activeId }
         val next = saved[(current + 1).mod(saved.size)]
-
         SafeLog.d(TAG, "Switching to the next saved proxy")
         return when (val result = select(next.id)) {
             is AppResult.Success -> AppResult.Success(true)
@@ -173,7 +164,6 @@ class ProxyRepositoryImpl(
     private suspend fun activeProxy(): TelegramProxy? {
         val prefs = settingsRepository.preferences.first()
         if (!prefs.proxyEnabled) return null
-
         val entity = prefs.activeProxyId.takeIf { it.isNotBlank() }?.let { proxyDao.byId(it) }
         return entity?.toDomain(isActive = true)?.toTelegram()
     }
@@ -181,12 +171,10 @@ class ProxyRepositoryImpl(
     private suspend fun applyAndReport(): AppResult<Unit> = try {
         val target = activeProxy()
         telegramClient.applyProxy(target)
-
         if (target != appliedProxy) {
             appliedProxy = target
             telegramClient.reconnect()
         }
-
         AppResult.Success(Unit)
     } catch (e: TelegramException) {
         AppResult.Failure(

@@ -17,7 +17,6 @@ import com.drdisagree.teledrive.core.files.LocalCopyDeleter
 import com.drdisagree.teledrive.core.files.Markdown
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.files.NoteStore
-import com.drdisagree.teledrive.core.files.SafePaths
 import com.drdisagree.teledrive.core.media.CaptureTime
 import com.drdisagree.teledrive.core.media.MediaMetadataExtractor
 import com.drdisagree.teledrive.core.publish.PublishScheduler
@@ -95,7 +94,6 @@ class FileRepositoryImpl(
                 File(ref.localPath).delete()
                 fileDao.setLocalPath(ref.id, null)
             }
-
         fileImporter.sweepOrphans(fileDao.allLocalPaths().toSet())
     }
 
@@ -184,17 +182,14 @@ class FileRepositoryImpl(
         var frontier = listOf(folderId)
         var guard = 0
         val chatId = activeChannel.id()
-
         while (frontier.isNotEmpty() && guard++ < MAX_FOLDER_DEPTH) {
             for (id in frontier) {
                 ids += fileDao.filesInFolder(id, chatId).map { it.id }
             }
-
             frontier = frontier.flatMap { parent ->
                 folderDao.childrenOf(parent, chatId).map { it.id }
             }
         }
-
         return ids
     }
 
@@ -242,7 +237,6 @@ class FileRepositoryImpl(
             FileSortField.SIZE -> compareBy { it.fileCount + it.folderCount }
             FileSortField.TYPE, FileSortField.BACKUP_STATUS -> return sortedWith(byName)
         }
-
         val directed = if (direction == SortDirection.ASCENDING) primary else primary.reversed()
         return sortedWith(directed.then(byName))
     }
@@ -316,7 +310,6 @@ class FileRepositoryImpl(
         if (siblings.any { it.equals(sanitized, ignoreCase = true) }) {
             return AppResult.Failure(AppError.FolderNameTaken)
         }
-
         val now = System.currentTimeMillis()
         val folder = FolderEntity(
             id = UUID.randomUUID().toString(),
@@ -327,10 +320,8 @@ class FileRepositoryImpl(
             modifiedAt = now,
             changedAt = now
         )
-
         folderDao.upsert(folder)
         markFolderStateDirty()
-
         return AppResult.Success(folder.toDomain())
     }
 
@@ -342,7 +333,6 @@ class FileRepositoryImpl(
             siblingNames.any { it.equals(candidate, ignoreCase = true) }
         }
         if (unique == file.name) return AppResult.Success(Unit)
-
         val now = System.currentTimeMillis()
         fileDao.rename(id, unique, NameSortKey.of(unique), now)
         fileDao.setCategory(id, FileCategory.fromMimeType(file.mimeType, unique))
@@ -356,9 +346,7 @@ class FileRepositoryImpl(
                 }
             }
         }
-
         markFilesDirty(listOf(id))
-
         return AppResult.Success(Unit)
     }
 
@@ -366,7 +354,6 @@ class FileRepositoryImpl(
         val folder = folderDao.byId(id) ?: return AppResult.Failure(AppError.NotFound)
         val sanitized = FileNameUtils.sanitize(newName)
         if (sanitized == folder.name) return AppResult.Success(Unit)
-
         val siblings = folderDao.namesInExcluding(
             folder.parentId,
             activeChannel.id(),
@@ -375,11 +362,9 @@ class FileRepositoryImpl(
         if (siblings.any { it.equals(sanitized, ignoreCase = true) }) {
             return AppResult.Failure(AppError.FolderNameTaken)
         }
-
         folderDao.rename(id, sanitized, System.currentTimeMillis())
         markFolderStateDirty()
         markFolderContentsDirty(id)
-
         return AppResult.Success(Unit)
     }
 
@@ -387,11 +372,9 @@ class FileRepositoryImpl(
         if (targetFolderId != null && folderDao.byId(targetFolderId) == null) {
             return AppResult.Failure(AppError.NotFound)
         }
-
         val now = System.currentTimeMillis()
         ids.chunked(SQL_BATCH).forEach { fileDao.move(it, targetFolderId, now) }
         markFilesDirty(ids)
-
         return AppResult.Success(Unit)
     }
 
@@ -402,7 +385,6 @@ class FileRepositoryImpl(
         if (targetFolderId != null && folderDao.byId(targetFolderId) == null) {
             return AppResult.Failure(AppError.NotFound)
         }
-
         val existingNames = fileDao.namesInFolder(targetFolderId).toMutableList()
         var copied = 0
         var lastError: AppError? = null
@@ -411,7 +393,6 @@ class FileRepositoryImpl(
             val name = FileNameUtils.uniqueName(source.name) { candidate ->
                 existingNames.any { it.equals(candidate, ignoreCase = true) }
             }
-
             val now = System.currentTimeMillis()
             val copy = source.copy(
                 id = UUID.randomUUID().toString(),
@@ -447,7 +428,6 @@ class FileRepositoryImpl(
                 copied++
             }
         }
-
         return if (copied == 0 && lastError != null) {
             AppResult.Failure(lastError)
         } else {
@@ -478,7 +458,6 @@ class FileRepositoryImpl(
             height = copy.height,
             durationMs = copy.durationMs
         )
-
         val document = telegramClient.copyDocument(
             chatId = chatId,
             remoteFileId = remoteFileId,
@@ -486,7 +465,6 @@ class FileRepositoryImpl(
             mimeType = if (copy.isEncrypted) "application/octet-stream" else copy.mimeType,
             caption = manifestCodec.encode(manifest, copy.isEncrypted, chatId)
         )
-
         AppResult.Success(
             copy.copy(
                 chatId = document.chatId,
@@ -505,7 +483,7 @@ class FileRepositoryImpl(
 
     private fun duplicateLocalCopy(sourcePath: String?, name: String): String? {
         val source = sourcePath?.let(::File)?.takeIf { it.exists() } ?: return null
-        val target = SafePaths.child(source.parentFile, name)
+        val target = File(source.parentFile, name)
         return runCatching { source.copyTo(target, overwrite = false).absolutePath }
             .getOrNull()
     }
@@ -516,11 +494,9 @@ class FileRepositoryImpl(
                 AppError.FolderInsideItself
             )
         }
-
         folderDao.move(id, targetParentId, System.currentTimeMillis())
         markFolderStateDirty()
         markFolderContentsDirty(id)
-
         return AppResult.Success(Unit)
     }
 
@@ -538,12 +514,10 @@ class FileRepositoryImpl(
         val chain = mutableListOf<String>()
         var cursor = folderId
         var guard = 0
-
         while (cursor != null && guard++ < MAX_FOLDER_DEPTH) {
             chain += cursor
             cursor = folderDao.byId(cursor)?.parentId
         }
-
         return chain
     }
 
@@ -554,14 +528,12 @@ class FileRepositoryImpl(
     private suspend fun markFolderContentsDirty(folderId: String) {
         var frontier = listOf(folderId)
         var guard = 0
-
         while (frontier.isNotEmpty() && guard++ < MAX_FOLDER_DEPTH) {
             frontier.chunked(SQL_BATCH).forEach { fileDao.markPendingPublishInFolders(it) }
             frontier = frontier.flatMap { parent ->
                 folderDao.childrenOf(parent, activeChannel.id()).map { it.id }
             }
         }
-
         publishScheduler.kick()
     }
 
@@ -626,15 +598,12 @@ class FileRepositoryImpl(
     ): AppResult<DriveFile> {
         val source = File(localPath)
         if (!source.exists() || !source.isFile) return AppResult.Failure(AppError.NotFound)
-
         fileDao.byLocalPath(localPath, activeChannel.id())?.takeIf { it.trashedAt == null }?.let {
             if (it.messageId == null || holdsSameContent(it, source)) {
                 return AppResult.Success(it.toDomain())
             }
-
             fileDao.setLocalPath(it.id, null)
         }
-
         reviveTrashedCopy(localPath) { folderId }?.let { return AppResult.Success(it) }
 
         val name = fileDao.freeNameIn(folderId, displayName ?: source.name)
@@ -659,15 +628,12 @@ class FileRepositoryImpl(
             modifiedAt = source.lastModified().takeIf { it > 0 } ?: now,
             addedAt = now
         )
-
         fileDao.upsert(entity)
-
         return AppResult.Success(entity.toDomain())
     }
 
     override fun observeFilesByIds(ids: List<String>): Flow<List<DriveFile>> {
         if (ids.isEmpty()) return flowOf(emptyList())
-
         return combine(ids.chunked(SQL_BATCH).map { fileDao.observeByIds(it) }) { batches ->
             batches.flatMap { rows -> rows.map { it.toDomain() } }
         }
@@ -681,7 +647,6 @@ class FileRepositoryImpl(
 
     override suspend fun reconcileLocalCopies(ids: List<String>) {
         rowsByIds(ids)
-            .filter { entity -> entity.messageId != null || entity.remoteFileId != null }
             .filter { entity -> entity.localPath?.let { !File(it).exists() } == true }
             .forEach { entity -> fileDao.setLocalPath(entity.id, null) }
     }
@@ -709,11 +674,9 @@ class FileRepositoryImpl(
         val icon = existing.iconFileId
             ?.takeIf { fileDao.iconReferences(listOf(it)).size <= 1 }
             ?.let(PreviewUploader::messageIdOf)
-
         if (chatId != null && messageId != null) {
             runCatching { telegramClient.deleteMessages(chatId, listOfNotNull(messageId, icon)) }
         }
-
         fileDao.upsert(
             existing.copy(
                 name = name,
@@ -728,20 +691,17 @@ class FileRepositoryImpl(
                 modifiedAt = now
             )
         )
-
         return AppResult.Success(existing.id)
     }
 
     override suspend fun linkPreview(url: String): LinkMetadata? {
         if (!settingsRepository.preferences.first().linkPreviews) return null
-
         return telegramClient.linkPreview(url, withImage = true)
     }
 
     override suspend fun readNote(fileId: String): AppResult<String> {
         val entity = fileDao.byId(fileId) ?: return AppResult.Failure(AppError.NotFound)
         entity.localPath?.let(noteStore::read)?.let { return AppResult.Success(it) }
-
         val fetched = fetchNoteBody(entity) ?: return AppResult.Failure(AppError.NoRemoteCopy)
         return AppResult.Success(fetched)
     }
@@ -749,14 +709,12 @@ class FileRepositoryImpl(
     private suspend fun fetchNoteBody(entity: FileEntity): String? {
         val remoteFileId = entity.remoteFileId ?: return null
         var downloaded: String? = null
-
         telegramClient.downloadDocument(remoteFileId).collect { event ->
             if (event is TelegramDownloadEvent.Completed) downloaded = event.localPath
         }
-
         val source = downloaded?.let(::File)?.takeIf { it.exists() } ?: return null
 
-        val target = SafePaths.child(source.parentFile, "note-${entity.id}.tmp")
+        val target = File(source.parentFile, "note-${entity.id}.tmp")
         val body = runCatching {
             if (entity.isEncrypted) {
                 val key = driveKeys.get(entity.chatId) ?: return null
@@ -765,15 +723,12 @@ class FileRepositoryImpl(
                         streamCrypto.decryptStream(key, input, output)
                     }
                 }
-
                 target.readText()
             } else {
                 source.readText()
             }
         }.getOrNull()
-
         target.delete()
-
         return body
     }
 
@@ -781,14 +736,12 @@ class FileRepositoryImpl(
         val trimmed = body.trim()
         val firstLine = trimmed.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().trim()
         val single = trimmed.lineSequence().count { it.isNotBlank() } == 1
-
         if (single && firstLine.startsWith("http", ignoreCase = true)) {
             runCatching { URI(firstLine).host }.getOrNull()
                 ?.removePrefix("www.")
                 ?.takeIf { it.isNotEmpty() }
                 ?.let { return it }
         }
-
         return Markdown.plain(firstLine).take(NOTE_TITLE_LIMIT)
     }
 
@@ -836,7 +789,6 @@ class FileRepositoryImpl(
         fileDao.move(listOf(match.id), folderId(), now)
         fileDao.setLocalPath(match.id, source.absolutePath)
         markFilesDirty(listOf(match.id))
-
         return fileDao.byId(match.id)?.toDomain()
     }
 
@@ -847,7 +799,6 @@ class FileRepositoryImpl(
                     entity.messageId != null &&
                     entity.backupState == BackupState.BACKED_UP
         }
-
         if (candidates.isEmpty()) {
             return AppResult.Success(LocalCleanup(0, keptOffline = kept.size))
         }
@@ -859,7 +810,6 @@ class FileRepositoryImpl(
             entity.localPath?.let(localCopyDeleter::isGone) == true
         }
         gone.chunked(SQL_BATCH).forEach { batch -> fileDao.clearLocalPaths(batch.map { it.id }) }
-
         return AppResult.Success(LocalCleanup(gone.size, keptOffline = kept.size))
     }
 

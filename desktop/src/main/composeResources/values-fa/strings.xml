@@ -63,7 +63,6 @@
     <string name="transfer_error_file_record_missing">رکورد فایل موجود نیست</string>
     <string name="transfer_error_no_local_copy">نسخه محلی برای بارگذاری نیست</string>
     <string name="transfer_error_local_file_gone">فایل محلی دیگر وجود ندارد</string>
-    <string name="transfer_error_source_online_only">این فایل فقط در فضای ابری است و خوانده نشد. آن را روی این دستگاه دانلود کنید و دوباره امتحان کنید.</string>
     <string name="transfer_error_upload_ended">بارگذاری به‌طور غیرمنتظره پایان یافت</string>
     <string name="transfer_error_upload_stalled">بارگذاری دیگر پاسخ نمی‌دهد</string>
     <string name="transfer_error_upload_damaged">فایل بارگذاری‌شده با فایل اصلی یکسان نبود. برای بارگذاری دوباره، تلاش دوباره را بزنید.</string>
@@ -82,10 +81,6 @@
     <string name="tray_quit">خروج</string>
     <string name="tray_running_title">TeleDrive هنوز در حال اجراست</string>
     <string name="tray_running_message">پشتیبان‌گیری‌ها و انتقال‌ها در پس‌زمینه ادامه دارند. برای باز کردن یا خروج از نماد سینی سیستم استفاده کنید.</string>
-    <string name="tray_reason_transfers">در حال تکمیل بارگذاری‌ها و بارگیری‌ها</string>
-    <string name="tray_reason_updates">در حال به‌روزرسانی فایل‌ها در Telegram</string>
-    <string name="tray_reason_streaming">رسانه هنوز در حال پخش است</string>
-    <string name="tray_quits_when_done">TeleDrive پس از پایان کار بسته می‌شود.</string>
     <string name="tray_update_message">%1$s %2$s آماده بارگیری است</string>
     <string name="tray_update_title">به‌روزرسانی موجود است</string>
 </resources>

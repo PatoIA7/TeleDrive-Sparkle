@@ -52,7 +52,6 @@ class ChannelsViewModel(
                 UiText.Resource(Res.string.channels_removed_missing, pruned.value)
             )
         }
-
         val result = channelRepository.refresh()
         if (result is AppResult.Success && result.value.isEmpty()) {
             channelRepository.create(DEFAULT_DRIVE_LABEL).let { created ->
@@ -62,7 +61,6 @@ class ChannelsViewModel(
                 }
             }
         }
-
         result
     }
 
@@ -74,7 +72,6 @@ class ChannelsViewModel(
                         result.value.displayName
                     )
                 )
-
                 channelRepository.switchTo(result.value.chatId)
             }
 
@@ -110,7 +107,7 @@ class ChannelsViewModel(
     fun setBackupPaused(chatId: Long, paused: Boolean) {
         viewModelScope.launch {
             channelRepository.setBackupPaused(chatId, paused)
-            if (paused) backupRepository.syncActiveSessionsWithSelection()
+            if (paused) backupRepository.syncActiveSessionWithSelection()
         }
     }
 
@@ -121,7 +118,6 @@ class ChannelsViewModel(
     private fun run(label: UiText, block: suspend () -> AppResult<*>) {
         if (_working.value != null) return
         _working.value = label
-
         viewModelScope.launch {
             val result = block()
             _working.value = null

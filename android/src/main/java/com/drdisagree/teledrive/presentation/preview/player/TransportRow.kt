@@ -69,13 +69,11 @@ internal fun TransportRow(
                     )
                 }
             }
-
             val playLabel = when {
                 ended -> stringResource(Res.string.player_replay)
                 playing -> stringResource(Res.string.player_pause)
                 else -> stringResource(Res.string.player_play)
             }
-
             IconTooltip(label = playLabel) {
                 FilledIconButton(
                     onClick = {
@@ -122,7 +120,6 @@ internal fun TransportRow(
                     }
                 }
             }
-
             IconTooltip(label = stringResource(Res.string.preview_forward_10_seconds)) {
                 IconButton(
                     onClick = {

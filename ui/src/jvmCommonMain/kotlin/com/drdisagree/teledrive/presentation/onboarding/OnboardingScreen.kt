@@ -76,14 +76,11 @@ fun OnboardingScreen(
                 step = state.step,
                 modifier = Modifier.padding(horizontal = PAGE_PADDING)
             )
-
             BoxWithConstraints(modifier = Modifier.weight(1f)) {
                 val availableHeight = maxHeight
-
                 Box {
                     val pageScroll = rememberScrollState()
                     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-
                     Column(
                         modifier = Modifier
                             .verticalScroll(pageScroll)
@@ -100,7 +97,6 @@ fun OnboardingScreen(
                                     durationMillis = STEP_SLIDE_MS,
                                     easing = EmphasizedEasing
                                 )
-
                                 slideInHorizontally(spec) { width ->
                                     if (forward != rtl) width else -width
                                 }.togetherWith(
@@ -201,10 +197,8 @@ fun OnboardingScreen(
                                 OnboardingStep.DONE -> Unit
                             }
                         }
-
                         Spacer(Modifier.height(32.dp + padding.calculateBottomPadding()))
                     }
-
                     VerticalScrollbar(pageScroll)
                 }
             }

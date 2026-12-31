@@ -21,7 +21,6 @@ class DesktopSpaceCleanupScheduler(
     @Synchronized
     override fun freeUpSpace() {
         if (running?.isActive == true) return
-
         running = scope.launch {
             while (isActive) {
                 val result = fileRepository.freeUpSpace()

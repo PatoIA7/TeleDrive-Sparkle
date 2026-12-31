@@ -13,10 +13,8 @@ import com.drdisagree.teledrive.core.transfer.BackupGate
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.FolderDao
 import com.drdisagree.teledrive.data.repository.ActiveChannel
-import com.drdisagree.teledrive.domain.model.BackupSession
 import com.drdisagree.teledrive.domain.model.BackupTrigger
 import com.drdisagree.teledrive.domain.model.DriveChannel
-import com.drdisagree.teledrive.domain.model.PendingUploads
 import com.drdisagree.teledrive.domain.model.StorageSlice
 import com.drdisagree.teledrive.domain.model.TransferProgress
 import com.drdisagree.teledrive.domain.model.TransferSection
@@ -34,8 +32,6 @@ import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.home_backing_up_new_files
 import com.drdisagree.teledrive.resources.home_nothing_new_to_back_up
 import com.drdisagree.teledrive.resources.home_queued_files
-import com.drdisagree.teledrive.resources.home_removed_files
-import com.drdisagree.teledrive.resources.home_unavailable_files
 import com.drdisagree.teledrive.resources.home_switched_drive
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.milliseconds
@@ -100,12 +96,9 @@ class HomeViewModel(
         viewModelScope.launch {
             val channels = channelRepository.observeChannels().first()
             if (channels.size < 2) return@launch
-
             val index = channels.indexOfFirst { it.isActive }
             if (index < 0) return@launch
-
             val target = channels[(index + direction).mod(channels.size)]
-
             if (channelRepository.switchTo(target.chatId) is AppResult.Success) {
                 _messages.tryEmit(
                     UiText.Resource(Res.string.home_switched_drive, target.displayName)
@@ -120,20 +113,13 @@ class HomeViewModel(
             .debounce(COUNTS_DEBOUNCE_MS.milliseconds)
             .distinctUntilChanged()
             .map { aggregates ->
-                val unavailable = if (aggregates.localOnly > 0) {
-                    transferRepository.unavailablePendingCount(chatId)
-                } else {
-                    0
-                }
-
                 HomeCounts(
                     total = aggregates.total,
                     remoteBytes = aggregates.remoteBytes,
                     backedUp = aggregates.backedUp,
                     pending = aggregates.queued,
                     failed = aggregates.failed,
-                    localOnly = (aggregates.localOnly - unavailable).coerceAtLeast(0),
-                    unavailable = unavailable,
+                    localOnly = aggregates.localOnly,
                     offlineBytes = aggregates.offlineBytes
                 )
             }
@@ -153,19 +139,13 @@ class HomeViewModel(
             ) { progress, failed -> progress to failed }
         }
 
-    private val openDriveSession: Flow<BackupSession?> = combine(
-        backupRepository.observeActiveSessions(),
-        activeChannel.observe()
-    ) { sessions, chatId -> sessions.ofDrive(chatId) }
-        .distinctUntilChanged()
-
     val uiState: StateFlow<HomeUiState> = combine(
         countsAndStorage,
         fileRepository.observeRecent(12),
         fileRepository.observeFavoriteFolders(),
         transfers,
         combine(
-            openDriveSession,
+            backupRepository.observeActiveSession(),
             telegramAuthRepository.connectionState,
             networkMonitor.status,
             missingPermissions,
@@ -178,7 +158,6 @@ class HomeViewModel(
             )
         ) { session, connection, network, missing, settings ->
             val (prefs, syncing, drive, charging) = settings
-
             HomeMisc(
                 syncing,
                 session,
@@ -201,7 +180,6 @@ class HomeViewModel(
         val appLockEnabled = misc.appLockEnabled
         val showArchived = misc.showArchivedSection
         val showHidden = misc.showHiddenSection
-
         HomeUiState(
             loading = false,
             connection = connection,
@@ -211,7 +189,6 @@ class HomeViewModel(
             backedUpCount = counts.backedUp,
             pendingCount = counts.pending,
             localOnlyCount = counts.localOnly,
-            notBackedUpCount = counts.notBackedUp,
             failedCount = counts.failed,
             recentFiles = recents,
             favoriteFolders = favorites,
@@ -238,27 +215,22 @@ class HomeViewModel(
     /** A folder scan never reaches files added by hand, or canceled or failed on their way up. */
     fun backUpPending() {
         if (_scanning.value) return
-
         viewModelScope.launch {
             _scanning.value = true
-            val messages = when (val result = transferRepository.enqueuePendingUploads()) {
-                is AppResult.Success -> pendingUploadMessages(result.value)
-                is AppResult.Failure -> listOf(result.error.toUiText())
+            val message = when (val result = transferRepository.enqueuePendingUploads()) {
+                is AppResult.Success -> if (result.value == 0) {
+                    UiText.Resource(Res.string.home_nothing_new_to_back_up)
+                } else {
+                    UiText.PluralResource(
+                        Res.plurals.home_queued_files, result.value,
+                        result.value
+                    )
+                }
+
+                is AppResult.Failure -> result.error.toUiText()
             }
-
             _scanning.value = false
-            messages.forEach { _messages.tryEmit(it) }
-        }
-    }
-
-    private fun pendingUploadMessages(result: PendingUploads): List<UiText> = buildList {
-        addAll(missingFileMessages(result.removed, result.unavailable))
-        result.rejection?.let { add(it.toUiText()) }
-
-        if (result.queued > 0) {
-            add(UiText.PluralResource(Res.plurals.home_queued_files, result.queued, result.queued))
-        } else if (isEmpty()) {
-            add(UiText.Resource(Res.string.home_nothing_new_to_back_up))
+            _messages.tryEmit(message)
         }
     }
 
@@ -300,38 +272,20 @@ class HomeViewModel(
 
     fun scanNow() {
         if (_scanning.value) return
-
         viewModelScope.launch {
             _scanning.value = true
-            val messages = when (val result = backupRepository.startBackup(BackupTrigger.MANUAL)) {
-                is AppResult.Success -> scanMessages(foundNew = result.value.isNotEmpty())
-                is AppResult.Failure -> listOf(result.error.toUiText())
+            val message = when (val result = backupRepository.startBackup(BackupTrigger.MANUAL)) {
+                is AppResult.Success ->
+                    if (result.value == null) {
+                        UiText.Resource(Res.string.home_nothing_new_to_back_up)
+                    } else {
+                        UiText.Resource(Res.string.home_backing_up_new_files)
+                    }
+
+                is AppResult.Failure -> result.error.toUiText()
             }
-
             _scanning.value = false
-            messages.forEach { _messages.tryEmit(it) }
-        }
-    }
-
-    private suspend fun scanMessages(foundNew: Boolean): List<UiText> {
-        val chatId = activeChannel.id()
-        val removed = transferRepository.removeMissingFiles(chatId)
-        val unavailable = transferRepository.unavailablePendingCount(chatId)
-
-        return buildList {
-            if (foundNew) add(UiText.Resource(Res.string.home_backing_up_new_files))
-            addAll(missingFileMessages(removed, unavailable))
-            if (isEmpty()) add(UiText.Resource(Res.string.home_nothing_new_to_back_up))
-        }
-    }
-
-    private fun missingFileMessages(removed: Int, unavailable: Int): List<UiText> = buildList {
-        if (removed > 0) {
-            add(UiText.PluralResource(Res.plurals.home_removed_files, removed, removed))
-        }
-
-        if (unavailable > 0) {
-            add(UiText.PluralResource(Res.plurals.home_unavailable_files, unavailable, unavailable))
+            _messages.tryEmit(message)
         }
     }
 

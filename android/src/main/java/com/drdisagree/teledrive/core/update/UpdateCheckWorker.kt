@@ -26,7 +26,6 @@ class UpdateCheckWorker(
 
         val release = updateChecker.newerRelease().getOrElse { return Result.success() }
         settingsRepository.update { it.copy(lastUpdateCheckAt = System.currentTimeMillis()) }
-
         if (release == null) return Result.success()
         if (release.version == prefs.notifiedUpdateVersion) return Result.success()
         if (release.version == prefs.skippedUpdateVersion) return Result.success()
@@ -41,7 +40,6 @@ class UpdateCheckWorker(
             ),
             version = release.version
         )
-
         settingsRepository.update { it.copy(notifiedUpdateVersion = release.version) }
         return Result.success()
     }

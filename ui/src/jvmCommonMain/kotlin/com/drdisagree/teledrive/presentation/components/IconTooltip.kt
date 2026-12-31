@@ -43,10 +43,8 @@ fun IconTooltip(
         Box(modifier) { content() }
         return
     }
-
     val state = rememberTooltipState()
     val haptics = LocalHapticFeedback.current
-
     Box(modifier) {
         TooltipBox(
             positionProvider = rememberBelowSystemBarsPosition(),
@@ -71,13 +69,11 @@ private fun Modifier.longPressOrHoverShows(
             var pending: Job? = null
             var shownByPress = false
             var pressedAt = Offset.Zero
-
             awaitPointerEventScope {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     val change = event.changes.firstOrNull() ?: continue
                     val mouse = change.type == PointerType.Mouse
-
                     when (event.type) {
                         PointerEventType.Enter -> if (mouse) {
                             pending?.cancel()
@@ -96,7 +92,6 @@ private fun Modifier.longPressOrHoverShows(
                             pending?.cancel()
                             shownByPress = false
                             pressedAt = change.position
-
                             if (mouse) {
                                 state.dismiss()
                             } else {
@@ -131,7 +126,6 @@ private fun rememberBelowSystemBarsPosition(): PopupPositionProvider {
     val density = LocalDensity.current
     val topInset = WindowInsets.safeDrawing.getTop(density)
     val spacing = with(density) { TOOLTIP_SPACING.roundToPx() }
-
     return remember(topInset, spacing) {
         object : PopupPositionProvider {
             override fun calculatePosition(
@@ -144,7 +138,6 @@ private fun rememberBelowSystemBarsPosition(): PopupPositionProvider {
                 val x = centered.coerceIn(0, maxOf(0, windowSize.width - popupContentSize.width))
                 val above = anchorBounds.top - popupContentSize.height - spacing
                 val y = if (above >= topInset) above else anchorBounds.bottom + spacing
-
                 return IntOffset(x, y)
             }
         }

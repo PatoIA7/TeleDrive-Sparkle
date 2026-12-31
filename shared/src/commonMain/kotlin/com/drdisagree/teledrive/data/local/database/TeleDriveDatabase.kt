@@ -5,7 +5,6 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.drdisagree.teledrive.data.local.dao.BackupDao
 import com.drdisagree.teledrive.data.local.dao.CacheDao
-import com.drdisagree.teledrive.data.local.dao.CaptionOverrideDao
 import com.drdisagree.teledrive.data.local.dao.ExclusionDao
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.FilePartDao
@@ -20,7 +19,6 @@ import com.drdisagree.teledrive.data.local.dao.TransferDao
 import com.drdisagree.teledrive.data.local.entity.BackupRecordEntity
 import com.drdisagree.teledrive.data.local.entity.BackupSessionEntity
 import com.drdisagree.teledrive.data.local.entity.CacheEntryEntity
-import com.drdisagree.teledrive.data.local.entity.CaptionOverrideEntity
 import com.drdisagree.teledrive.data.local.entity.ExclusionEntity
 import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.FilePartEntity
@@ -48,10 +46,9 @@ import com.drdisagree.teledrive.data.local.entity.TransferEntity
         FilePartEntity::class,
         ProxyEntity::class,
         FolderTombstoneEntity::class,
-        PlaybackPositionEntity::class,
-        CaptionOverrideEntity::class
+        PlaybackPositionEntity::class
     ],
-    version = 32,
+    version = 29,
     exportSchema = true
 )
 @ConstructedBy(TeleDriveDatabaseConstructor::class)
@@ -69,7 +66,6 @@ abstract class TeleDriveDatabase : RoomDatabase() {
     abstract fun proxyDao(): ProxyDao
     abstract fun folderTombstoneDao(): FolderTombstoneDao
     abstract fun playbackPositionDao(): PlaybackPositionDao
-    abstract fun captionOverrideDao(): CaptionOverrideDao
 
     companion object {
         const val NAME = "teledrive.db"

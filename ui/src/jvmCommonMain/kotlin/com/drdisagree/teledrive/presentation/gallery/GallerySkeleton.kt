@@ -29,7 +29,6 @@ fun GallerySkeleton(
     val brush = rememberShimmerBrush()
     val loading = stringResource(Res.string.common_loading)
     val spacing = if (list) 0.dp else 6.dp
-
     LazyVerticalGrid(
         columns = GridCells.Fixed(if (list) 1 else columns),
         modifier = modifier
@@ -44,7 +43,6 @@ fun GallerySkeleton(
             item(key = "day-$day", span = { GridItemSpan(maxLineSpan) }) {
                 DayHeaderSkeleton(brush)
             }
-
             items(count) {
                 if (list) ListItemSkeleton(brush) else GridItemSkeleton(brush, compact = true)
             }

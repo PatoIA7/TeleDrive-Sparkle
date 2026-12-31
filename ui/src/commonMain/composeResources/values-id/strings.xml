@@ -44,18 +44,6 @@
     <plurals name="files_removed_local_copies">
         <item quantity="other">%1$d salinan lokal dihapus</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="other">%1$d file disalin</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="other">%1$d dari %2$d file disalin</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="other">%1$d file dipindahkan</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="other">%1$d item dipindahkan</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="other">%1$d file tetap dipertahankan tersedia offline</item>
     </plurals>
@@ -79,14 +67,6 @@
     <plurals name="home_queued_files">
         <item quantity="one">%1$d file dalam antrean</item>
         <item quantity="other">%1$d file dalam antrean</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="one">%1$d file yang hilang atau kosong dihapus dari daftar cadangan</item>
-        <item quantity="other">%1$d file yang hilang atau kosong dihapus dari daftar cadangan</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="one">%1$d file ada di folder yang hilang atau drive yang terputus</item>
-        <item quantity="other">%1$d file ada di folder yang hilang atau drive yang terputus</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="one">%1$d transfer sedang berjalan</item>
@@ -413,6 +393,8 @@
     <string name="files_sort_size">Ukuran</string>
     <string name="files_sort_type">Tipe</string>
     <string name="files_unhide">Tampilkan</string>
+    <string name="files_copied_all">%1$d disalin</string>
+    <string name="files_copied_partial">%1$d dari %2$d disalin</string>
     <string name="files_cut_count">%1$d dipotong. Buka folder dan tekan Ctrl+V untuk menempelkannya.</string>
     <string name="files_cut">Potong</string>
     <string name="files_paste">Tempel</string>
@@ -533,6 +515,7 @@
     <string name="preview_removed_favorites">Dihapus dari favorit</string>
     <string name="preview_requires_download">File ini berukuran %1$s dan belum diunduh di perangkat ini.</string>
     <string name="preview_share_chooser_title">Bagikan</string>
+    <string name="preview_share_copy">Bagikan salinan</string>
     <string name="preview_open_with">Buka dengan</string>
     <string name="preview_copy_image">Salin gambar</string>
     <string name="preview_image_copied">Gambar disalin</string>
@@ -600,11 +583,11 @@
     <string name="trash">Tempat sampah</string>
     <string name="trash_auto_clear_after_days">Item dihapus secara permanen setelah %1$d hari.</string>
     <string name="trash_delete_permanently">Hapus secara permanen?</string>
-    <string name="trash_delete_selected_message">%1$d item, termasuk semua isi dalam folder yang dipilih, akan dihapus permanen dari Telegram.</string>
+    <string name="trash_delete_selected_message">%1$d item, termasuk semua isi dalam folder yang dipilih, akan dihapus permanen dari perangkat ini dan dari Telegram.</string>
     <string name="trash_empty">Tempat sampah kosong</string>
     <string name="trash_empty_trash_action">Kosongkan tempat sampah</string>
     <string name="trash_empty_trash_title">Kosongkan tempat sampah?</string>
-    <string name="trash_items_permanently_deleted_device">Semua item akan dihapus secara permanen dari Telegram. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="trash_items_permanently_deleted_device">Semua item akan dihapus secara permanen dari perangkat ini dan dari Telegram. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="trash_kept_until_removed">Item yang dihapus akan tetap di sini sampai Anda menghapusnya permanen.</string>
     <string name="trash_restores_with_folder">Dipulihkan bersama folder</string>
     <string name="trash_trashed_at">Dibuang pada %1$s</string>
@@ -626,7 +609,6 @@
     <string name="transfer_stage_joining">Menggabungkan bagian file</string>
     <string name="transfer_stage_sealing">Mengenktripsi bagian file</string>
     <string name="transfer_stage_verifying">Memeriksa file</string>
-    <string name="transfer_rate_limited">Dijeda oleh batas Telegram · berlanjut dalam %1$s</string>
     <string name="transfer_eta_seconds">%1$d dtk</string>
     <string name="transfer_eta_minutes">%1$d mnt %2$d dtk</string>
     <string name="transfer_eta_hours">%1$d j %2$d mnt</string>
@@ -774,8 +756,6 @@
     <string name="settings_free_up_space_title">Kosongkan %1$s?</string>
     <string name="settings_keep_folder_structure">Pertahankan struktur folder</string>
     <string name="settings_keep_folder_structure_summary">Membuat ulang folder TeleDrive saat mengunduh. Jika nonaktif, file disimpan langsung di folder TeleDrive.</string>
-    <string name="settings_auto_download">Unduh otomatis saat dibuka</string>
-    <string name="settings_auto_download_wifi_only">Unduh otomatis hanya pakai Wi-Fi</string>
     <string name="settings_delete_after_upload">Hapus salinan lokal setelah dicadangkan</string>
     <string name="settings_delete_after_upload_summary">Hapus file dari perangkat setelah tersimpan di channel dan jika hash-nya masih cocok. File yang dijadikan offline tidak akan pernah dihapus.</string>
     <string name="settings_delete_after_upload_confirm">Hapus salinan lokal setelah dicadangkan?</string>
@@ -1025,6 +1005,7 @@
     <string name="message_download_queued">Dimasukkan ke antrean unduhan</string>
     <string name="message_key_backup_saved">Cadangan kunci berhasil disimpan di Telegram</string>
     <string name="message_key_restored">Kunci enkripsi berhasil dipulihkan, sedang mengindeks ulang...</string>
+    <string name="message_moved_count">%1$d dipindahkan</string>
     <string name="message_moved_to_trash">Dipindahkan ke tempat sampah</string>
     <string name="message_folder_deleted">Folder ini telah dihapus</string>
     <string name="message_folder_merged">Folder ini digabungkan dengan folder lain yang bernama sama</string>
@@ -1086,15 +1067,6 @@
         <item>2 GB</item>
         <item>4 GB</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>Nonaktif</item>
-        <item>5 MB</item>
-        <item>10 MB</item>
-        <item>25 MB</item>
-        <item>50 MB</item>
-        <item>100 MB</item>
-        <item>Tanpa Batas</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>Langsung (Segera)</item>
         <item>Setelah 1 Menit</item>
@@ -1136,7 +1108,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>Klasik</item>

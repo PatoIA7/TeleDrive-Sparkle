@@ -13,7 +13,6 @@ internal suspend fun FileDao.freeNameIn(
     } else {
         namesInFolderExcluding(folderId, excludeId)
     }
-
     return FileNameUtils.uniqueName(desired) { candidate ->
         taken.any { it.equals(candidate, ignoreCase = true) }
     }

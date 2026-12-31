@@ -30,7 +30,6 @@ internal fun StorageBar(
     ) {
         slices.forEach { slice ->
             val fraction = (slice.totalBytes.toFloat() / totalBytes).coerceAtLeast(MIN_SLICE)
-
             Box(
                 modifier = Modifier
                     .weight(fraction)

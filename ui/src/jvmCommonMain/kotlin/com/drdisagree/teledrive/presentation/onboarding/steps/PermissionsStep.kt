@@ -59,7 +59,6 @@ internal fun PermissionsStep(working: Boolean, onResolved: () -> Unit) {
 
     var allFilesGranted by remember { mutableStateOf(permissionChecker.hasAllFilesAccess()) }
     val lifecycleOwner = LocalLifecycleOwner.current
-
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -67,18 +66,15 @@ internal fun PermissionsStep(working: Boolean, onResolved: () -> Unit) {
                 allFilesGranted = permissionChecker.hasAllFilesAccess()
             }
         }
-
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-
     OnboardingPage(
         icon = Icons.Filled.Photo,
         title = stringResource(Res.string.onboarding_storage_access),
         description = stringResource(Res.string.onboarding_teledrive_needs_media_files)
     ) {
         val askForMedia = !mediaGranted && !mediaRequested
-
         BigButton(
             label = when {
                 working -> stringResource(Res.string.onboarding_looking_for_drives)
@@ -96,7 +92,6 @@ internal fun PermissionsStep(working: Boolean, onResolved: () -> Unit) {
                 }
             }
         )
-
         if ((mediaRequested || mediaGranted) && !allFilesGranted) {
             Spacer(Modifier.height(12.dp))
             Text(

@@ -45,22 +45,6 @@
         <item quantity="one">Se quitó %1$d copia local</item>
         <item quantity="other">Se quitaron %1$d copias locales</item>
     </plurals>
-    <plurals name="files_copied_all">
-        <item quantity="one">Se copió %1$d archivo</item>
-        <item quantity="other">Se copiaron %1$d archivos</item>
-    </plurals>
-    <plurals name="files_copied_partial">
-        <item quantity="one">Se copiaron %1$d de %2$d archivo</item>
-        <item quantity="other">Se copiaron %1$d de %2$d archivos</item>
-    </plurals>
-    <plurals name="message_moved_count">
-        <item quantity="one">Se movió %1$d archivo</item>
-        <item quantity="other">Se movieron %1$d archivos</item>
-    </plurals>
-    <plurals name="message_moved_items_count">
-        <item quantity="one">Se movió %1$d elemento</item>
-        <item quantity="other">Se movieron %1$d elementos</item>
-    </plurals>
     <plurals name="files_kept_offline_copies">
         <item quantity="one">Se conservó %1$d archivo disponible sin conexión</item>
         <item quantity="other">Se conservaron %1$d archivos disponibles sin conexión</item>
@@ -87,14 +71,6 @@
     <plurals name="home_queued_files">
         <item quantity="one">%1$d archivo en cola</item>
         <item quantity="other">%1$d archivos en cola</item>
-    </plurals>
-    <plurals name="home_removed_files">
-        <item quantity="one">Se quitó %1$d archivo faltante o vacío de la lista de copia de seguridad</item>
-        <item quantity="other">Se quitaron %1$d archivos faltantes o vacíos de la lista de copia de seguridad</item>
-    </plurals>
-    <plurals name="home_unavailable_files">
-        <item quantity="one">%1$d archivo está en una carpeta que falta o en una unidad desconectada</item>
-        <item quantity="other">%1$d archivos están en una carpeta que falta o en una unidad desconectada</item>
     </plurals>
     <plurals name="home_transfers_in_progress">
         <item quantity="one">%1$d transferencia en curso</item>
@@ -421,6 +397,8 @@
     <string name="files_sort_size">Tamaño</string>
     <string name="files_sort_type">Tipo</string>
     <string name="files_unhide">Mostrar</string>
+    <string name="files_copied_all">Se copiaron %1$d</string>
+    <string name="files_copied_partial">Se copiaron %1$d de %2$d</string>
     <string name="files_cut_count">Se cortaron %1$d. Abre una carpeta y pulsa Ctrl+V para moverlos allí</string>
     <string name="files_cut">Cortar</string>
     <string name="files_paste">Pegar</string>
@@ -541,6 +519,7 @@
     <string name="preview_removed_favorites">Quitado de favoritos</string>
     <string name="preview_requires_download">Este archivo ocupa %1$s y no está descargado en este dispositivo.</string>
     <string name="preview_share_chooser_title">Compartir</string>
+    <string name="preview_share_copy">Compartir una copia</string>
     <string name="preview_open_with">Abrir con</string>
     <string name="preview_copy_image">Copiar imagen</string>
     <string name="preview_image_copied">Imagen copiada</string>
@@ -608,11 +587,11 @@
     <string name="trash">Papelera</string>
     <string name="trash_auto_clear_after_days">Los elementos se eliminan definitivamente después de %1$d días.</string>
     <string name="trash_delete_permanently">¿Eliminar definitivamente?</string>
-    <string name="trash_delete_selected_message">%1$d elementos, incluido todo el contenido de las carpetas seleccionadas, se eliminarán definitivamente de Telegram.</string>
+    <string name="trash_delete_selected_message">%1$d elementos, incluido todo el contenido de las carpetas seleccionadas, se eliminarán definitivamente de este dispositivo y de Telegram.</string>
     <string name="trash_empty">La papelera está vacía</string>
     <string name="trash_empty_trash_action">Vaciar la papelera</string>
     <string name="trash_empty_trash_title">¿Vaciar la papelera?</string>
-    <string name="trash_items_permanently_deleted_device">Todos los elementos se eliminarán definitivamente de Telegram. Esta acción no se puede deshacer.</string>
+    <string name="trash_items_permanently_deleted_device">Todos los elementos se eliminarán definitivamente de este dispositivo y de Telegram. Esta acción no se puede deshacer.</string>
     <string name="trash_kept_until_removed">Los elementos eliminados permanecen aquí hasta que los quites.</string>
     <string name="trash_restores_with_folder">Se restaura con la carpeta</string>
     <string name="trash_trashed_at">En la papelera %1$s</string>
@@ -628,7 +607,6 @@
     <string name="transfer_stage_joining">Uniendo partes</string>
     <string name="transfer_stage_sealing">Cifrando parte</string>
     <string name="transfer_stage_verifying">Comprobando el archivo</string>
-    <string name="transfer_rate_limited">En pausa por el límite de Telegram · continúa en %1$s</string>
     <string name="transfer_eta_seconds">%1$d s</string>
     <string name="transfer_eta_minutes">%1$d min %2$d s</string>
     <string name="transfer_eta_hours">%1$d h %2$d min</string>
@@ -776,8 +754,6 @@
     <string name="settings_free_up_space_title">¿Liberar %1$s?</string>
     <string name="settings_keep_folder_structure">Mantener estructura de carpetas</string>
     <string name="settings_keep_folder_structure_summary">Recrea tus carpetas de TeleDrive al descargar. Si está desactivado, los archivos se guardan directamente en la carpeta TeleDrive.</string>
-    <string name="settings_auto_download">Descargar automáticamente al abrir</string>
-    <string name="settings_auto_download_wifi_only">Descargar automáticamente solo con Wi-Fi</string>
     <string name="settings_delete_after_upload">Eliminar la copia local después del respaldo</string>
     <string name="settings_delete_after_upload_summary">Quita el archivo de este dispositivo una vez guardado en el canal y si su hash sigue coincidiendo. Los archivos disponibles sin conexión nunca se quitan.</string>
     <string name="settings_delete_after_upload_confirm">¿Eliminar las copias locales tras la copia de seguridad?</string>
@@ -1027,6 +1003,7 @@
     <string name="message_download_queued">Descarga en cola</string>
     <string name="message_key_backup_saved">Respaldo de la clave guardado en Telegram</string>
     <string name="message_key_restored">Clave de cifrado restaurada, reindexando</string>
+    <string name="message_moved_count">Se movieron %1$d</string>
     <string name="message_moved_to_trash">Movido a la papelera</string>
     <string name="message_folder_deleted">Esta carpeta se eliminó</string>
     <string name="message_folder_merged">Esta carpeta se combinó con otra carpeta del mismo nombre</string>
@@ -1088,15 +1065,6 @@
         <item>2 GB</item>
         <item>4 GB</item>
     </string-array>
-    <string-array name="auto_download_limit_labels">
-        <item>Desactivado</item>
-        <item>5 MB</item>
-        <item>10 MB</item>
-        <item>25 MB</item>
-        <item>50 MB</item>
-        <item>100 MB</item>
-        <item>Sin límite</item>
-    </string-array>
     <string-array name="lock_timeout_labels">
         <item>Inmediatamente</item>
         <item>Después de 1 minuto</item>
@@ -1138,7 +1106,6 @@
         <item>हिन्दी</item>
         <item>العربية</item>
         <item>فارسی</item>
-        <item>עברית</item>
     </string-array>
     <string-array name="launcher_icon_labels">
         <item>Clásico</item>

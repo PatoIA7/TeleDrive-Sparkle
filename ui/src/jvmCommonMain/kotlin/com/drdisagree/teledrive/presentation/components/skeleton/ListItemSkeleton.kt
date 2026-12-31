@@ -20,7 +20,6 @@ import com.drdisagree.teledrive.presentation.components.LocalCompactLayout
 @Composable
 fun ListItemSkeleton(brush: Brush, modifier: Modifier = Modifier) {
     val compact = LocalCompactLayout.current
-
     Row(
         modifier = modifier
             .fillMaxWidth()

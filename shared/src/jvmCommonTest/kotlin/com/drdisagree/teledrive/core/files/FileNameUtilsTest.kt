@@ -20,7 +20,6 @@ class FileNameUtilsTest {
     @Test
     fun `fit bytes trims the base and keeps the extension`() {
         val result = FileNameUtils.fitBytes("a".repeat(300) + ".jpg", 100)
-
         assertEquals("a".repeat(96) + ".jpg", result)
     }
 
@@ -28,7 +27,6 @@ class FileNameUtilsTest {
     fun `fit bytes counts multibyte characters and never splits them`() {
         val emoji = String(Character.toChars(0x1F600))
         val result = FileNameUtils.fitBytes(emoji.repeat(100) + ".png", 30)
-
         assertEquals(emoji.repeat(6) + ".png", result)
         assertTrue(result.encodeToByteArray().size <= 30)
     }
@@ -42,14 +40,12 @@ class FileNameUtilsTest {
     fun `unique name appends counter before extension`() {
         val existing = setOf("photo.jpg", "photo (1).jpg")
         val result = FileNameUtils.uniqueName("photo.jpg") { it in existing }
-
         assertEquals("photo (2).jpg", result)
     }
 
     @Test
     fun `unique name without extension`() {
         val existing = setOf("notes")
-
         assertEquals("notes (1)", FileNameUtils.uniqueName("notes") { it in existing })
     }
 

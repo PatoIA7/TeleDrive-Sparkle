@@ -40,7 +40,6 @@ class SettingsRepositoryImpl(
         val data = dataStore.data.first()
         val apiIdEnc = data[PreferenceKeys.API_ID_ENCRYPTED] ?: return null
         val apiHashEnc = data[PreferenceKeys.API_HASH_ENCRYPTED] ?: return null
-
         return runCatching {
             TelegramCredentials(
                 apiId = credentialCipher.decrypt(Base64.decode(apiIdEnc))
@@ -54,7 +53,6 @@ class SettingsRepositoryImpl(
     override suspend fun setTelegramCredentials(credentials: TelegramCredentials) {
         val apiIdEnc = Base64.encode(credentialCipher.encrypt(credentials.apiId.toString().encodeToByteArray()))
         val apiHashEnc = Base64.encode(credentialCipher.encrypt(credentials.apiHash.encodeToByteArray()))
-
         dataStore.edit {
             it[PreferenceKeys.API_ID_ENCRYPTED] = apiIdEnc
             it[PreferenceKeys.API_HASH_ENCRYPTED] = apiHashEnc
@@ -70,7 +68,6 @@ class SettingsRepositoryImpl(
 
     private fun Preferences.toUserPreferences(): UserPreferences {
         val defaults = UserPreferences()
-
         return UserPreferences(
             onboardingComplete = this[PreferenceKeys.ONBOARDING_COMPLETE]
                 ?: defaults.onboardingComplete,
@@ -86,10 +83,6 @@ class SettingsRepositoryImpl(
             downloadDirectory = this[PreferenceKeys.DOWNLOAD_DIRECTORY],
             keepFolderStructure = this[PreferenceKeys.KEEP_FOLDER_STRUCTURE]
                 ?: defaults.keepFolderStructure,
-            autoDownloadLimitMb = this[PreferenceKeys.AUTO_DOWNLOAD_LIMIT_MB]
-                ?: defaults.autoDownloadLimitMb,
-            autoDownloadWifiOnly = this[PreferenceKeys.AUTO_DOWNLOAD_WIFI_ONLY]
-                ?: defaults.autoDownloadWifiOnly,
             backupChargingOnly = this[PreferenceKeys.BACKUP_CHARGING_ONLY]
                 ?: defaults.backupChargingOnly,
             backupIntervalHours = this[PreferenceKeys.BACKUP_INTERVAL_HOURS]
@@ -219,8 +212,6 @@ class SettingsRepositoryImpl(
         prefs.downloadDirectory?.let { this[PreferenceKeys.DOWNLOAD_DIRECTORY] = it }
             ?: remove(PreferenceKeys.DOWNLOAD_DIRECTORY)
         this[PreferenceKeys.KEEP_FOLDER_STRUCTURE] = prefs.keepFolderStructure
-        this[PreferenceKeys.AUTO_DOWNLOAD_LIMIT_MB] = prefs.autoDownloadLimitMb
-        this[PreferenceKeys.AUTO_DOWNLOAD_WIFI_ONLY] = prefs.autoDownloadWifiOnly
         this[PreferenceKeys.BACKUP_CHARGING_ONLY] = prefs.backupChargingOnly
         this[PreferenceKeys.BACKUP_INTERVAL_HOURS] = prefs.backupIntervalHours
         this[PreferenceKeys.BACKUP_MAX_FILE_SIZE_MB] = prefs.backupMaxFileSizeMb
@@ -237,14 +228,12 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.THEME] = prefs.theme.name
         this[PreferenceKeys.LANGUAGE] = prefs.language.code
         this[PreferenceKeys.LAUNCHER_ICON] = prefs.launcherIcon.name
-
         val themeColor = prefs.themeColor
         if (themeColor != null) {
             this[PreferenceKeys.THEME_COLOR] = themeColor.name
         } else {
             remove(PreferenceKeys.THEME_COLOR)
         }
-
         remove(PreferenceKeys.DYNAMIC_COLOR)
         this[PreferenceKeys.THEME_STYLE] = prefs.themeStyle.name
         this[PreferenceKeys.PURE_BLACK] = prefs.pureBlack

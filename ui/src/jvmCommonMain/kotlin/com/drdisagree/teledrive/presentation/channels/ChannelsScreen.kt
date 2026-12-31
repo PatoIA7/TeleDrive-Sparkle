@@ -231,7 +231,6 @@ fun ChannelsScreen(
             onRename = { index -> channels.getOrNull(index)?.let { renameTarget = it } },
             onBack = onBack
         )
-
         Box {
             LazyColumn(
                 state = listState,
@@ -266,14 +265,7 @@ fun ChannelsScreen(
                     )
                 }
             }
-
-            VerticalScrollbar(
-                listState,
-                PaddingValues(
-                    top = padding.calculateTopPadding(),
-                    bottom = padding.calculateBottomPadding()
-                )
-            )
+            VerticalScrollbar(listState, PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()))
         }
     }
 }

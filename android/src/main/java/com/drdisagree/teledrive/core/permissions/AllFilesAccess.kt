@@ -9,7 +9,6 @@ import android.provider.Settings
 /** No-op before Android 11. */
 fun openAllFilesAccess(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-
     runCatching {
         context.startActivity(
             Intent(

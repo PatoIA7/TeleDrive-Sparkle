@@ -49,7 +49,6 @@ fun SettingsSwitchRow(
                 )
             }
         }
-
         Spacer(Modifier.width(16.dp))
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }

@@ -17,12 +17,10 @@ internal class ChangeBatcher(private val windowMs: Long) {
     ) = coroutineScope {
         val inbox = Channel<MessageChange>(Channel.UNLIMITED)
         launch { changes.collect { inbox.send(it) } }
-
         while (true) {
             val batch = mutableListOf(inbox.receive())
             delay(windowMs.milliseconds)
             while (true) batch += inbox.tryReceive().getOrNull() ?: break
-
             val deleted = batch.filterIsInstance<MessageChange.Deleted>()
                 .flatMap { it.messageIds }
                 .toSet()
@@ -30,7 +28,6 @@ internal class ChangeBatcher(private val windowMs: Long) {
                 .map { it.messageId }
                 .filterNot { it in deleted }
                 .toSet()
-
             apply(updated, deleted)
         }
     }

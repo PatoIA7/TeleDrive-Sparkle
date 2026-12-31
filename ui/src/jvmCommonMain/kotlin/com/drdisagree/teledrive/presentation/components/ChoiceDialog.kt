@@ -41,7 +41,6 @@ fun <T> ChoiceDialog(
         title = { Text(title) },
         text = {
             val scrollState = rememberScrollState()
-
             FocusRingHost {
                 Column(
                     Modifier

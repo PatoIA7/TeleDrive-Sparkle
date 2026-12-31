@@ -47,7 +47,6 @@ internal fun CountryPickerSheet(
     var query by rememberSaveable { mutableStateOf("") }
     val matches = remember(countries, query) {
         val trimmed = query.trim()
-
         if (trimmed.isEmpty()) {
             countries
         } else {
@@ -81,10 +80,8 @@ internal fun CountryPickerSheet(
                         modifier = Modifier.padding(vertical = 24.dp)
                     )
                 }
-
                 Box {
                     val countryListState = rememberLazyListState()
-
                     LazyColumn(state = countryListState, modifier = Modifier.fillMaxWidth()) {
                         items(matches, key = { "${it.isoCode}_${it.callingCode}" }) { country ->
                             Row(
@@ -113,7 +110,6 @@ internal fun CountryPickerSheet(
                             }
                         }
                     }
-
                     VerticalScrollbar(countryListState)
                 }
             }

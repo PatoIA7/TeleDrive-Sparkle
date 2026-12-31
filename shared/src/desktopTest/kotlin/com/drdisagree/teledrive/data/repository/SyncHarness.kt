@@ -15,12 +15,7 @@ import com.drdisagree.teledrive.testing.unused
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 
-internal class SyncHarness(
-    keys: WrappedKeyRepository = object : WrappedKeyRepository by unused() {
-        override fun exists(name: String): Boolean = false
-        override fun get(name: String): ByteArray? = null
-    }
-) : AutoCloseable {
+internal class SyncHarness : AutoCloseable {
     private val dbFile = File.createTempFile("teledrive-sync", ".db")
     val database: TeleDriveDatabase = Room.databaseBuilder<TeleDriveDatabase>(name = dbFile.absolutePath)
         .setDriver(BundledSQLiteDriver())
@@ -31,7 +26,10 @@ internal class SyncHarness(
     val telegram = FakeTelegram()
     val scheduler = CountingScheduler()
     val driveKeys = testDriveKeys(
-        keys,
+        object : WrappedKeyRepository by unused() {
+            override fun exists(name: String): Boolean = false
+            override fun get(name: String): ByteArray? = null
+        },
         settings,
         database.storageChannelDao()
     )
@@ -58,8 +56,7 @@ internal class SyncHarness(
         settings,
         StreamCrypto(),
         driveKeys,
-        folderMerger,
-        database.captionOverrideDao()
+        folderMerger
     )
     val indexSnapshot = IndexSnapshot(storagePaths, telegram, folderState)
     val noteStore = NoteStore(storagePaths)
@@ -86,7 +83,6 @@ internal class SyncHarness(
         settingsRepository = settings,
         noteStore = noteStore,
         transferDao = database.transferDao(),
-        captionOverrideDao = database.captionOverrideDao(),
         database = database
     )
 

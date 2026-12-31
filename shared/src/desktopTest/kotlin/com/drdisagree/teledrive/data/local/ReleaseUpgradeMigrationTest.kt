@@ -21,9 +21,6 @@ import com.drdisagree.teledrive.data.local.database.MIGRATION_25_26
 import com.drdisagree.teledrive.data.local.database.MIGRATION_26_27
 import com.drdisagree.teledrive.data.local.database.MIGRATION_27_28
 import com.drdisagree.teledrive.data.local.database.MIGRATION_28_29
-import com.drdisagree.teledrive.data.local.database.MIGRATION_29_30
-import com.drdisagree.teledrive.data.local.database.MIGRATION_30_31
-import com.drdisagree.teledrive.data.local.database.MIGRATION_31_32
 import com.drdisagree.teledrive.data.local.database.TeleDriveDatabase
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +35,6 @@ class ReleaseUpgradeMigrationTest {
     fun `a 1_4_2 database upgrades to the current schema with its rows intact`() = runBlocking {
         val file = File.createTempFile("teledrive-v10", ".db")
         file.delete()
-
         createLegacyDatabase(
             file,
             version = 10,
@@ -69,33 +65,17 @@ class ReleaseUpgradeMigrationTest {
 
         val database = Room.databaseBuilder<TeleDriveDatabase>(name = file.absolutePath)
             .addMigrations(
-                MIGRATION_10_11,
-                MIGRATION_11_12,
-                MIGRATION_12_13,
-                MIGRATION_13_14,
-                MIGRATION_14_15,
-                MIGRATION_15_16,
-                MIGRATION_16_17,
-                MIGRATION_17_18,
-                MIGRATION_18_19,
-                MIGRATION_19_20,
-                MIGRATION_20_21,
-                MIGRATION_21_22,
-                MIGRATION_22_23,
-                MIGRATION_23_24,
-                MIGRATION_24_25,
-                MIGRATION_25_26,
+                MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15,
+                MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19,
+                MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23,
+                MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26,
                 MIGRATION_26_27,
                 MIGRATION_27_28,
-                MIGRATION_28_29,
-                MIGRATION_29_30,
-                MIGRATION_30_31,
-                MIGRATION_31_32
+                MIGRATION_28_29
             )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
-
         try {
             assertEquals("dcim", database.fileDao().byId("a")!!.folderId)
             assertNotNull(database.fileDao().byId("b"))
@@ -105,12 +85,10 @@ class ReleaseUpgradeMigrationTest {
                     .recordByPath("/storage/emulated/0/DCIM/Screenshots/a.jpg", 7)!!.fileId
             )
             assertEquals(1, database.transferDao().bySession("s1").size)
-
             val drive = database.storageChannelDao().byId(7)!!
             assertEquals("/storage/emulated/0/DCIM", drive.backupFolders)
             assertEquals("", drive.pausedBackupFolders)
             assertEquals("", drive.replacingBackupFolders)
-            assertEquals(0, database.captionOverrideDao().pendingCount(7))
         } finally {
             database.close()
             file.delete()

@@ -17,17 +17,14 @@ class StreamCryptoTest {
     private fun roundTrip(data: ByteArray): ByteArray {
         val encrypted = ByteArrayOutputStream()
         crypto.encryptStream(key, ByteArrayInputStream(data), encrypted)
-
         val decrypted = ByteArrayOutputStream()
         crypto.decryptStream(key, ByteArrayInputStream(encrypted.toByteArray()), decrypted)
-
         return decrypted.toByteArray()
     }
 
     @Test
     fun `stream round trip preserves content`() {
         val data = Random(42).nextBytes(3 * 1024 * 1024 + 17)
-
         assertArrayEquals(data, roundTrip(data))
     }
 
@@ -39,7 +36,6 @@ class StreamCryptoTest {
     @Test
     fun `exact chunk boundary round trips`() {
         val data = Random(7).nextBytes(StreamCrypto.CHUNK_SIZE)
-
         assertArrayEquals(data, roundTrip(data))
     }
 
@@ -47,7 +43,6 @@ class StreamCryptoTest {
     fun `wrong key fails`() {
         val encrypted = ByteArrayOutputStream()
         crypto.encryptStream(key, ByteArrayInputStream(ByteArray(100)), encrypted)
-
         assertThrows(Exception::class.java) {
             crypto.decryptStream(
                 otherKey,
@@ -63,7 +58,6 @@ class StreamCryptoTest {
         crypto.encryptStream(key, ByteArrayInputStream(ByteArray(1000)), encrypted)
         val bytes = encrypted.toByteArray()
         bytes[bytes.size - 5] = (bytes[bytes.size - 5] + 1).toByte()
-
         assertThrows(Exception::class.java) {
             crypto.decryptStream(key, ByteArrayInputStream(bytes), ByteArrayOutputStream())
         }
@@ -74,7 +68,6 @@ class StreamCryptoTest {
         val data = "sensitive".toByteArray()
         val sealed1 = crypto.encryptBytes(key, data)
         val sealed2 = crypto.encryptBytes(key, data)
-
         assertNotEquals(sealed1.toList(), sealed2.toList())
         assertArrayEquals(data, crypto.decryptBytes(key, sealed1))
         assertArrayEquals(data, crypto.decryptBytes(key, sealed2))
@@ -103,7 +96,6 @@ class StreamCryptoTest {
     @Test
     fun `exact chunk multiple round trips`() {
         val data = Random(11).nextBytes(2 * StreamCrypto.CHUNK_SIZE)
-
         assertArrayEquals(data, roundTrip(data))
     }
 }

@@ -56,9 +56,7 @@ import java.awt.Point
 import java.awt.Toolkit
 import java.awt.image.BufferedImage
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import uk.co.caprica.vlcj.media.TrackType
 import uk.co.caprica.vlcj.player.base.MediaPlayer
@@ -81,7 +79,6 @@ fun DesktopMediaPlayer(
 ) {
     val factory = VlcPlayback.factory ?: return
     val savePosition by rememberUpdatedState(onSavePosition)
-
     var frame by remember { mutableStateOf<ImageBitmap?>(null) }
     var playing by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(false) }
@@ -100,7 +97,6 @@ fun DesktopMediaPlayer(
     val player = remember(mrl) {
         factory.mediaPlayers().newEmbeddedMediaPlayer().apply {
             if (!isAudio) videoSurface().set(composeVideoSurface { frame = it })
-
             events().addMediaPlayerEventListener(object : MediaPlayerEventAdapter() {
                 override fun playing(mediaPlayer: MediaPlayer) {
                     playing = true
@@ -156,24 +152,17 @@ fun DesktopMediaPlayer(
     }
 
     val fullscreenController = LocalFullscreenController.current
-    var demuxOptions by remember(mrl) { mutableStateOf(emptyArray<String>()) }
-
     LaunchedEffect(mrl) {
-        if (!isAudio) {
-            demuxOptions = withContext(Dispatchers.IO) { FragmentedMp4.playbackOptions(mrl) }
-        }
-
         val startAt = resumePosition()
         if (startAt > 0) {
-            player.media().play(mrl, ":start-time=${startAt / 1000.0}", *demuxOptions)
+            player.media().play(mrl, ":start-time=${startAt / 1000.0}")
         } else {
-            player.media().play(mrl, *demuxOptions)
+            player.media().play(mrl)
         }
     }
 
     LaunchedEffect(mrl, buffering, timeMs, failed) {
         if (!buffering || failed) return@LaunchedEffect
-
         delay(STALL_TIMEOUT_MS.milliseconds)
         SafeLog.w(TAG, "Playback stalled")
         buffering = false
@@ -192,26 +181,20 @@ fun DesktopMediaPlayer(
 
     val trackWord = stringResource(Res.string.player_track)
     var languagesApplied by remember(mrl) { mutableStateOf(false) }
-
     LaunchedEffect(mrl, trackTick, preferredAudioLanguage, preferredSubtitleLanguage) {
         if (languagesApplied || trackTick == 0) return@LaunchedEffect
-
         val audio = player.audioTracks(trackWord)
         val text = player.textTracks(trackWord)
         if (audio.isEmpty() && text.isEmpty()) return@LaunchedEffect
-
         languagesApplied = true
-
         if (preferredAudioLanguage.isNotEmpty()) {
             audio.firstOrNull { it.language == preferredAudioLanguage }
                 ?.let { player.audio().setTrack(it.id) }
         }
-
         if (preferredSubtitleLanguage.isNotEmpty()) {
             text.firstOrNull { it.language == preferredSubtitleLanguage }
                 ?.let { player.subpictures().setTrack(it.id) }
         }
-
         trackTick++
     }
 
@@ -221,7 +204,6 @@ fun DesktopMediaPlayer(
             onControlsVisibilityChange(true)
             return@LaunchedEffect
         }
-
         controlsVisible = true
         onControlsVisibilityChange(true)
         delay(CONTROLS_HIDE_DELAY_MS.milliseconds)
@@ -240,24 +222,20 @@ fun DesktopMediaPlayer(
             else -> player.controls().play()
         }
     }
-
     val toggleMute = {
         muted = !muted
         player.audio().isMute = muted
     }
-
     val playerKeys = LocalPlayerKeys.current
     val currentTimeMs by rememberUpdatedState(timeMs)
     val currentDurationMs by rememberUpdatedState(durationMs)
     val currentPlayPause by rememberUpdatedState(playPause)
     val currentToggleMute by rememberUpdatedState(toggleMute)
-
     DisposableEffect(playerKeys, player) {
         val handler: (KeyEvent) -> Boolean = handler@{ event ->
             if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) {
                 return@handler false
             }
-
             val handled = when (event.key) {
                 Key.Spacebar, Key.K -> {
                     currentPlayPause()
@@ -301,11 +279,9 @@ fun DesktopMediaPlayer(
 
                 else -> false
             }
-
             if (handled) interactionTick++
             handled
         }
-
         playerKeys?.handler = handler
         onDispose { if (playerKeys?.handler === handler) playerKeys.handler = null }
     }
@@ -319,7 +295,6 @@ fun DesktopMediaPlayer(
             )
         )
     }
-
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -327,22 +302,18 @@ fun DesktopMediaPlayer(
             .pointerHoverIcon(if (controlsVisible) PointerIcon.Default else blankCursor)
             .pointerInput(Unit) {
                 var lastPosition = Offset.Unspecified
-
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         val position = event.changes.firstOrNull()?.position ?: continue
-
                         when (event.type) {
                             PointerEventType.Press -> interactionTick++
-
                             PointerEventType.Move -> {
                                 if (lastPosition != Offset.Unspecified &&
                                     (position - lastPosition).getDistance() > MOVE_THRESHOLD_PX
                                 ) {
                                     interactionTick++
                                 }
-
                                 lastPosition = position
                             }
 
@@ -369,7 +340,6 @@ fun DesktopMediaPlayer(
                     contentScale = scaling.contentScale
                 )
             }
-
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -392,12 +362,11 @@ fun DesktopMediaPlayer(
                     text = stringResource(Res.string.preview_stream_failed),
                     color = Color.White
                 )
-
                 Button(onClick = {
                     failed = false
                     finished = false
                     buffering = true
-                    player.media().play(mrl, ":start-time=${timeMs / 1000.0}", *demuxOptions)
+                    player.media().play(mrl, ":start-time=${timeMs / 1000.0}")
                 }) {
                     Text(stringResource(Res.string.common_try_again))
                 }

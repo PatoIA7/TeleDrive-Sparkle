@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.Brush
 fun rememberShimmerBrush(): Brush {
     val base = MaterialTheme.colorScheme.surfaceContainerHigh
     val highlight = MaterialTheme.colorScheme.surfaceContainerHighest
-
     val transition = rememberInfiniteTransition(label = "shimmer")
     val progress by transition.animateFloat(
         initialValue = 0f,
@@ -27,9 +26,7 @@ fun rememberShimmerBrush(): Brush {
         ),
         label = "shimmerProgress"
     )
-
     val start = -BAND_PX + progress * (SWEEP_DISTANCE_PX + BAND_PX)
-
     return Brush.linearGradient(
         colors = listOf(base, highlight, base),
         start = Offset(start, start),

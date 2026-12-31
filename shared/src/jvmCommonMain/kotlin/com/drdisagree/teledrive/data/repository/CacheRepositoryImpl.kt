@@ -1,14 +1,12 @@
 package com.drdisagree.teledrive.data.repository
 
 import com.drdisagree.teledrive.core.common.SafeLog
-import com.drdisagree.teledrive.core.common.runCatchingCancellable
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.StorageInspector
 import com.drdisagree.teledrive.core.media.ThumbnailMemoryCache
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.data.local.dao.CacheDao
 import com.drdisagree.teledrive.data.local.dao.ThumbnailDao
-import com.drdisagree.teledrive.data.local.dao.TransferDao
 import com.drdisagree.teledrive.data.local.entity.CacheEntryType
 import com.drdisagree.teledrive.domain.repository.CacheRepository
 import com.drdisagree.teledrive.domain.repository.CacheStats
@@ -22,7 +20,6 @@ class CacheRepositoryImpl(
     private val storagePaths: AppStoragePaths,
     private val telegramClient: TelegramClient,
     private val cacheDao: CacheDao,
-    private val transferDao: TransferDao,
     private val thumbnailDao: ThumbnailDao,
     private val storageInspector: StorageInspector,
     private val thumbnailMemoryCache: ThumbnailMemoryCache
@@ -52,22 +49,18 @@ class CacheRepositoryImpl(
 
     override suspend fun clearLinkThumbnails(): Unit = withContext(Dispatchers.IO) {
         for (thumbnail in thumbnailDao.textFileThumbnails()) {
-            if (!removeFile(thumbnail.path)) continue
+            File(thumbnail.path).delete()
             thumbnailDao.delete(thumbnail.fileId)
             thumbnailMemoryCache.remove(thumbnail.fileId)
         }
-
         refreshStats()
     }
 
     override suspend fun clearTemp(): Unit = withContext(Dispatchers.IO) {
         clearType(CacheEntryType.TEMP)
-        if (!transferDao.hasRunning()) {
-            stagingDir().deleteRecursively()
-            assemblyDir().deleteRecursively()
-            uploadThumbsDir().deleteRecursively()
-        }
-
+        stagingDir().deleteRecursively()
+        assemblyDir().deleteRecursively()
+        uploadThumbsDir().deleteRecursively()
         refreshStats()
     }
 
@@ -78,83 +71,44 @@ class CacheRepositoryImpl(
         clearTemp()
         runCatching { telegramClient.clearDownloadedFiles() }
             .onFailure { SafeLog.w(TAG, "Clearing Telegram's downloads failed", it) }
-
         refreshStats()
     }
 
     override suspend fun enforceLimit(maxBytes: Long): Unit = withContext(Dispatchers.IO) {
         refreshStats()
-        trimTelegramFiles(maxBytes)
-
-        var total = stats.value.totalBytes - stats.value.tdlibBytes
+        var total = stats.value.totalBytes
         if (total <= maxBytes) return@withContext
 
-        var batch = 32
         while (total > maxBytes) {
-            val victims = cacheDao.leastRecentlyUsed(batch)
+            val victims = cacheDao.leastRecentlyUsed(32)
             if (victims.isEmpty()) break
-
-            var removed = 0
             for (victim in victims) {
-                if (!removeFile(victim.path)) continue
+                File(victim.path).delete()
                 cacheDao.delete(victim.path)
-                removed++
                 total -= victim.sizeBytes
                 if (total <= maxBytes) break
             }
-
-            if (removed == 0) {
-                if (victims.size < batch) break
-                batch *= 2
-            }
         }
 
-        batch = 64
         while (total > maxBytes) {
-            val victims = thumbnailDao.leastRecentlyUsed(batch)
+            val victims = thumbnailDao.leastRecentlyUsed(64)
             if (victims.isEmpty()) break
-
-            var removed = 0
             for (victim in victims) {
-                if (!removeFile(victim.path)) continue
+                File(victim.path).delete()
                 thumbnailDao.delete(victim.fileId)
-                removed++
                 total -= victim.sizeBytes
                 if (total <= maxBytes) break
             }
-
-            if (removed == 0) {
-                if (victims.size < batch) break
-                batch *= 2
-            }
         }
-
-        refreshStats()
-    }
-
-    private suspend fun trimTelegramFiles(maxBytes: Long) {
-        val current = stats.value
-        val otherBytes = current.totalBytes - current.tdlibBytes
-        val target = when {
-            storageInspector.isLow() -> 0
-            current.totalBytes > maxBytes -> (maxBytes - otherBytes).coerceAtLeast(0)
-            else -> return
-        }
-        if (current.tdlibBytes <= 0 || transferDao.hasStartedDownload()) return
-
-        runCatchingCancellable { telegramClient.trimDownloadedFiles(target) }
-            .onFailure { SafeLog.w(TAG, "Trimming Telegram's downloads failed", it) }
-
         refreshStats()
     }
 
     private suspend fun clearType(type: CacheEntryType) {
         for (entry in cacheDao.byType(type)) {
-            if (removeFile(entry.path)) cacheDao.delete(entry.path)
+            File(entry.path).delete()
+            cacheDao.delete(entry.path)
         }
     }
-
-    private fun removeFile(path: String): Boolean = File(path).let { it.delete() || !it.exists() }
 
     private fun thumbnailDir(): File = File(storagePaths.cacheDir, "thumbnails")
 

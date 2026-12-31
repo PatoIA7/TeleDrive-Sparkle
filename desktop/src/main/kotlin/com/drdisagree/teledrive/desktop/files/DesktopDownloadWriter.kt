@@ -5,7 +5,6 @@ import com.drdisagree.teledrive.core.files.FileCopyFinder
 import com.drdisagree.teledrive.core.files.FileNameUtils
 import com.drdisagree.teledrive.core.files.FilePartialDownload
 import com.drdisagree.teledrive.core.files.PartialDownload
-import com.drdisagree.teledrive.core.files.SafePaths
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import java.io.File
 import java.io.OutputStream
@@ -25,13 +24,11 @@ class DesktopDownloadWriter(
         val destination = runCatching {
             val target = directoryFor(folderPath)
             target.mkdirs()
-
             val unique = FileNameUtils.uniqueName(FileNameUtils.sanitize(fileName)) { candidate ->
                 File(target, candidate).exists()
             }
             File(target, unique)
         }.getOrNull() ?: return null
-
         return runCatching {
             destination.outputStream().use(body)
             destination.absolutePath
@@ -56,8 +53,6 @@ class DesktopDownloadWriter(
         target.usableSpace.takeIf { it > 0 }
     }.getOrNull()
 
-    override fun downloadRoot(): File = directoryFor(null)
-
     override fun findCopy(
         fileName: String,
         folderPath: String?,
@@ -77,8 +72,11 @@ class DesktopDownloadWriter(
         val base = configured?.let(::File)
             ?: File(System.getProperty("user.home"), "Downloads")
         val root = File(base, ROOT_DIR)
-
-        return SafePaths.folder(root, folderPath)
+        return folderPath
+            ?.split('/')
+            ?.filter { it.isNotBlank() }
+            ?.fold(root) { parent, segment -> File(parent, FileNameUtils.sanitize(segment)) }
+            ?: root
     }
 
     private companion object {

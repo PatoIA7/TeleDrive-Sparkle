@@ -18,15 +18,12 @@ internal object CsvReader {
                 if (count < 0) break
                 read += count
             }
-
             buffer.copyOf(read)
         }
-
         if (truncated) {
             val lastNewline = bytes.lastIndexOf('\n'.code.toByte())
             if (lastNewline > 0) bytes = bytes.copyOf(lastNewline)
         }
-
         val text = decode(bytes)
         val separator = if (delimiter == ',') {
             val firstLine = text.substringBefore('\n')
@@ -54,7 +51,6 @@ internal object CsvReader {
             } else {
                 truncated = true
             }
-
             field.clear()
             fieldStarted = false
         }
@@ -69,14 +65,12 @@ internal object CsvReader {
                     stopped = true
                 }
             }
-
             row = mutableListOf()
         }
 
         var index = 0
         while (index < text.length && !stopped) {
             val char = text[index]
-
             if (inQuotes) {
                 if (char == '"') {
                     if (index + 1 < text.length && text[index + 1] == '"') {
@@ -110,10 +104,8 @@ internal object CsvReader {
                     }
                 }
             }
-
             index++
         }
-
         if (!stopped && (field.isNotEmpty() || fieldStarted || row.isNotEmpty())) endRow()
 
         return listOf(SheetContent(name = name, rows = rows, truncated = truncated))
@@ -126,7 +118,6 @@ internal object CsvReader {
             if (first == 0xFF && second == 0xFE) return String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE)
             if (first == 0xFE && second == 0xFF) return String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE)
         }
-
         val offset = if (bytes.size >= 3 &&
             (bytes[0].toInt() and 0xFF) == 0xEF &&
             (bytes[1].toInt() and 0xFF) == 0xBB &&
@@ -135,7 +126,6 @@ internal object CsvReader {
         val decoder = Charsets.UTF_8.newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT)
             .onUnmappableCharacter(CodingErrorAction.REPORT)
-
         return runCatching {
             decoder.decode(ByteBuffer.wrap(bytes, offset, bytes.size - offset)).toString()
         }.getOrElse {

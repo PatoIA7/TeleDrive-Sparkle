@@ -63,7 +63,6 @@ internal fun AccountSection(
                         stringResource(Res.string.settings_state_waiting_network)
                 }
             )
-
             if (state.user?.isPremium == true) {
                 append(" · ")
                 append(stringResource(Res.string.settings_account_premium))
@@ -82,7 +81,6 @@ internal fun AccountSection(
                         indexedSoFar,
                         indexedSoFar
                     )
-
                     state.syncing -> stringResource(Res.string.settings_reading_channel)
                     else -> stringResource(Res.string.settings_restores_file_list)
                 },
@@ -92,7 +90,6 @@ internal fun AccountSection(
                 } else null
             )
         }
-
         add {
             SettingsClickRow(
                 icon = Icons.Filled.Storage,
@@ -101,7 +98,6 @@ internal fun AccountSection(
                 onClick = onPickChannel
             )
         }
-
         add {
             SettingsClickRow(
                 icon = Icons.AutoMirrored.Filled.Logout,

@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.domain.usecase
 
+
 class TrashExpiryCalculator {
 
     /** [autoClearDays] <= 0 means never expire. */

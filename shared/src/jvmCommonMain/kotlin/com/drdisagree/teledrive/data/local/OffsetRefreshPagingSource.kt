@@ -25,7 +25,6 @@ class OffsetRefreshPagingSource<Value : Any>(
         } else {
             state.pages.firstOrNull()?.itemsBefore?.takeIf { it != LoadResult.Page.COUNT_UNDEFINED } ?: 0
         }
-
         return maxOf(0, anchor + skipped - state.config.initialLoadSize / 2)
     }
 }

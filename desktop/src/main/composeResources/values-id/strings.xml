@@ -63,7 +63,6 @@
     <string name="transfer_error_file_record_missing">Catatan file hilang</string>
     <string name="transfer_error_no_local_copy">Tidak ada salinan lokal untuk diunggah</string>
     <string name="transfer_error_local_file_gone">File lokal sudah tidak ada</string>
-    <string name="transfer_error_source_online_only">File ini hanya tersimpan di cloud dan tidak bisa dibaca. Unduh ke perangkat ini, lalu coba lagi.</string>
     <string name="transfer_error_upload_ended">Proses unggah berhenti secara tak terduga</string>
     <string name="transfer_error_upload_stalled">Proses unggah berhenti merespons</string>
     <string name="transfer_error_upload_damaged">Unggahan tidak cocok dengan file aslinya. Coba unggah lagi.</string>
@@ -82,10 +81,6 @@
     <string name="tray_quit">Keluar</string>
     <string name="tray_running_title">TeleDrive masih berjalan</string>
     <string name="tray_running_message">Pencadangan dan transfer tetap berjalan di latar belakang. Gunakan ikon tray untuk membuka atau keluar.</string>
-    <string name="tray_reason_transfers">Menyelesaikan unggahan dan unduhan</string>
-    <string name="tray_reason_updates">Memperbarui file di Telegram</string>
-    <string name="tray_reason_streaming">Media masih diputar</string>
-    <string name="tray_quits_when_done">TeleDrive akan keluar setelah selesai.</string>
     <string name="tray_update_message">%1$s %2$s siap diunduh</string>
     <string name="tray_update_title">Pembaruan tersedia</string>
 </resources>

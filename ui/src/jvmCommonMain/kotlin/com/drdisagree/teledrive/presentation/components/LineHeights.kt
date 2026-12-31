@@ -41,7 +41,6 @@ class LineHeights {
             if (sum + height > pixels) return i to (pixels - sum)
             sum += height
         }
-
         return (model.lineCount - 1).coerceAtLeast(0) to 0f
     }
 }

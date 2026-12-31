@@ -160,7 +160,6 @@ fun TransfersScreen(
                                     }
                                 }
                             }
-
                             IconTooltip(label = stringResource(Res.string.common_actions)) {
                                 IconButton(onClick = { showMenu = true }) {
                                     Icon(
@@ -169,7 +168,6 @@ fun TransfersScreen(
                                     )
                                 }
                             }
-
                             GlassDropdownMenu(
                                 expanded = showMenu,
                                 onDismissRequest = { showMenu = false }
@@ -185,7 +183,6 @@ fun TransfersScreen(
                                             confirmCancelAll = true
                                         }
                                     )
-
                                     DropdownMenuItem(
                                         text = { Text(stringResource(Res.string.transfers_clear_finished)) },
                                         enabled = state.completed.isNotEmpty(),
@@ -204,7 +201,6 @@ fun TransfersScreen(
     ) { padding ->
         val isEmpty = state.active.isEmpty() && state.paused.isEmpty() &&
                 state.failed.isEmpty() && state.completed.isEmpty()
-
         if (isEmpty && !state.loading) {
             EmptyState(
                 icon = Icons.Outlined.SwapVert,
@@ -214,12 +210,10 @@ fun TransfersScreen(
             )
             return@GlassScaffold
         }
-
         val activeTitle = stringResource(Res.string.transfers_section_active)
         val pausedTitle = stringResource(Res.string.transfers_section_paused)
         val finishedTitle = stringResource(Res.string.transfers_section_finished)
         val failedTitle = failedSectionTitle(state.failed)
-
         val rows = buildList {
             listOf(
                 state.active to state.activeTotal,
@@ -228,13 +222,11 @@ fun TransfersScreen(
                 state.completed to state.completedTotal
             ).forEach { (transfers, total) ->
                 if (transfers.isEmpty()) return@forEach
-
                 add(null)
                 addAll(transfers)
                 if (total > transfers.size) add(null)
             }
         }
-
         val keyboard = rememberKeyboardCollection(listState) { rows.getOrNull(it) != null }
         val shortcuts = CollectionShortcuts(
             onDelete = { index ->
@@ -244,14 +236,12 @@ fun TransfersScreen(
             },
             onBack = onBack
         )
-
         val itemModifier: (TransferTask) -> Modifier = { transfer ->
             Modifier.keyboardCollectionItem(keyboard, rows.indexOf(transfer))
         }
         val actionsFocusable: (TransferTask) -> Boolean = { transfer ->
             keyboard.current == rows.indexOf(transfer)
         }
-
         Box {
             LazyColumn(
                 state = listState,
@@ -267,13 +257,11 @@ fun TransfersScreen(
                         primaryIcon = Icons.Filled.Pause,
                         primaryLabel = stringResource(Res.string.common_pause),
                         onPrimary = { viewModel.pause(transfer.id) },
-                        resumesAt = state.resumeTimes[transfer.id],
                         onCancel = { viewModel.cancel(transfer.id) },
                         actionsFocusable = actionsFocusable(transfer),
                         modifier = itemModifier(transfer)
                     )
                 }
-
                 section("paused", pausedTitle, state.paused, state.pausedTotal) { transfer ->
                     TransferRow(
                         transfer = transfer,
@@ -285,7 +273,6 @@ fun TransfersScreen(
                         modifier = itemModifier(transfer)
                     )
                 }
-
                 section("failed", failedTitle, state.failed, state.failedTotal) { transfer ->
                     TransferRow(
                         transfer = transfer,
@@ -297,19 +284,11 @@ fun TransfersScreen(
                         modifier = itemModifier(transfer)
                     )
                 }
-
                 section("finished", finishedTitle, state.completed, state.completedTotal) { transfer ->
                     TransferRow(transfer = transfer, modifier = itemModifier(transfer))
                 }
             }
-
-            VerticalScrollbar(
-                listState,
-                PaddingValues(
-                    top = padding.calculateTopPadding(),
-                    bottom = padding.calculateBottomPadding()
-                )
-            )
+            VerticalScrollbar(listState, PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()))
         }
     }
 }
@@ -319,7 +298,6 @@ private fun failedSectionTitle(failed: List<TransferTask>): String {
     val uploads = failed.count {
         it.type == TransferType.UPLOAD || it.type == TransferType.BACKUP
     }
-
     return when {
         failed.isEmpty() -> stringResource(Res.string.transfers_failed)
         uploads == failed.size -> stringResource(Res.string.transfers_failed_uploads)

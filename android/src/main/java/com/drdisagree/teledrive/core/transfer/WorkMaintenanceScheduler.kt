@@ -20,7 +20,6 @@ class WorkMaintenanceScheduler(
             workManager.cancelUniqueWork(UpdateCheckWorker.UNIQUE_NAME)
             return
         }
-
         workManager.enqueueUniquePeriodicWork(
             UpdateCheckWorker.UNIQUE_NAME,
             ExistingPeriodicWorkPolicy.KEEP,
@@ -72,7 +71,6 @@ class WorkMaintenanceScheduler(
                 .setRequiresCharging(chargingOnly)
                 .setRequiresBatteryNotLow(true)
                 .build()
-
             workManager.enqueueUniquePeriodicWork(
                 ScheduledBackupWorker.UNIQUE_NAME,
                 ExistingPeriodicWorkPolicy.UPDATE,
