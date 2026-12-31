@@ -1,8 +1,8 @@
-name: Build
+name: amain2
 
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths-ignore:
       - "**.md"
       - "**.yml"

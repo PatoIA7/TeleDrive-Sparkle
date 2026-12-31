@@ -16,8 +16,11 @@ android {
         applicationId = "com.patoia7.teledrive"
         minSdk = 26
         targetSdk = 37
-        versionCode = libs.versions.appVersionCode.get().toInt()
-        versionName = libs.versions.appVersion.get()
+        versionCode = providers.gradleProperty("appVersionCode").orNull?.toIntOrNull()
+            ?: libs.versions.appVersionCode.get().toInt()
+        versionName = providers.gradleProperty("appVersion").orNull
+            ?.takeIf { it.isNotBlank() }
+            ?: libs.versions.appVersion.get()
 
         manifestPlaceholders["appName"] = "TeleDrive"
 
