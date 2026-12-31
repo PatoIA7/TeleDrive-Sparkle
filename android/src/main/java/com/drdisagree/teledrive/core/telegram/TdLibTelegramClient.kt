@@ -1209,13 +1209,9 @@ class TdLibTelegramClient(
         send(TdApi.GetRemoteFile(remoteFileId, TdApi.FileTypeDocument()))
     } catch (documentFailure: TelegramException) {
         try {
-            send(TdApi.GetRemoteFile(remoteFileId, TdApi.FileTypeVideo()))
+            send(TdApi.GetRemoteFile(remoteFileId, TdApi.FileTypePhoto()))
         } catch (_: TelegramException) {
-            try {
-                send(TdApi.GetRemoteFile(remoteFileId, TdApi.FileTypePhoto()))
-            } catch (_: TelegramException) {
-                throw documentFailure
-            }
+            throw documentFailure
         }
     }
 
