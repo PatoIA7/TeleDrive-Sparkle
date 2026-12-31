@@ -252,7 +252,6 @@ fun MediaPlayer(
     }
     var decoderFailed by remember(player) { mutableStateOf(false) }
     var playbackFailed by remember(player) { mutableStateOf(false) }
-    var streamRetried by remember(content) { mutableStateOf(false) }
 
     DisposableEffect(player) {
         if (player == null) return@DisposableEffect onDispose { }
@@ -279,12 +278,6 @@ fun MediaPlayer(
 
             override fun onPlayerError(error: PlaybackException) {
                 SafeLog.w(TAG, "Playback error ${error.errorCodeName}", error)
-                if (content is PreviewContent.StreamedMedia && !streamRetried) {
-                    streamRetried = true
-                    SafeLog.w(TAG, "Retrying streamed playback once after ${error.errorCodeName}")
-                    player.prepare()
-                    return
-                }
                 when (error.errorCode) {
                     PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED -> {
                         decoderFailed = true

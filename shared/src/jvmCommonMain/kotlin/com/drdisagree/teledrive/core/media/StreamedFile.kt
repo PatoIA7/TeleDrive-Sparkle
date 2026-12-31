@@ -63,19 +63,6 @@ class StreamedFile internal constructor(
 
     suspend fun prefetch() = mutex.withLock { readAhead(0) }
 
-    suspend fun awaitHeader(bytes: Long = INITIAL_HEADER_BYTES) = mutex.withLock {
-        val wanted = minOf(bytes, sizeBytes)
-        if (wanted <= 0) return@withLock
-
-        val info = telegramClient.getFileInfo(fileId)
-        if (info.hasLocalCopy || info.holds(0, wanted)) return@withLock
-
-        if (!download.isDelivering(info, 0, wanted)) {
-            request(0, info)
-        }
-        download.await(0, wanted)
-    }
-
     internal suspend fun pause() = mutex.withLock {
         if (readers == 0 && !download.isShared) download.cancel()
     }
@@ -138,8 +125,7 @@ class StreamedFile internal constructor(
         }
     }
 
-    companion object {
-        private const val TAG = "TelegramStream"
-        const val INITIAL_HEADER_BYTES = 256L * 1024
+    private companion object {
+        const val TAG = "TelegramStream"
     }
 }

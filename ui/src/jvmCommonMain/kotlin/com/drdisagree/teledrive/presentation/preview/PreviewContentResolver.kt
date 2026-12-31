@@ -137,20 +137,18 @@ class PreviewContentResolver(
             }
         }
 
-        // Only small non-image files are gated behind AutoDownload so browsing stays instant and a
-        // large non-image transfer never starts unasked. Images auto-load into internal cache.
-        val isImage = isImageFile(file)
-        val autoFetchable = isImage || (
-            AutoDownload.allows(
-                settingsRepository.preferences.first(),
-                file.sizeBytes,
-                networkMonitor.currentStatus()
-            ) &&
-                    (isTextFile(file) ||
-                            MimeTypes.isPdf(file.mimeType) ||
-                            DocumentFormat.of(file.name) != null ||
-                            MimeTypes.isApk(file.mimeType, file.name))
-        )
+        // Only small files are fetched on open, so browsing stays instant and a large transfer
+        // never starts unasked.
+        val autoFetchable = AutoDownload.allows(
+            settingsRepository.preferences.first(),
+            file.sizeBytes,
+            networkMonitor.currentStatus()
+        ) &&
+                (MimeTypes.isImage(file.mimeType) ||
+                        isTextFile(file) ||
+                        MimeTypes.isPdf(file.mimeType) ||
+                        DocumentFormat.of(file.name) != null ||
+                        MimeTypes.isApk(file.mimeType, file.name))
 
         if (!autoFetchable) {
             emit(PreviewContent.RequiresDownload(file.sizeBytes))
@@ -167,7 +165,7 @@ class PreviewContentResolver(
             cachedPaths[file.id] = cached.absolutePath
             emit(fromLocal(file, cached.absolutePath))
 
-            if (file.isEncrypted && isImage) {
+            if (file.isEncrypted && MimeTypes.isImage(file.mimeType)) {
                 runCatching { thumbnailStore.storeFromDecrypted(file.id, cached) }
             }
         }
@@ -189,7 +187,7 @@ class PreviewContentResolver(
     private fun fromLocal(file: DriveFile, path: String): PreviewContent {
         val format = DocumentFormat.of(file.name)
         return when {
-            isImageFile(file) -> PreviewContent.Image(File(path))
+            MimeTypes.isImage(file.mimeType) -> PreviewContent.Image(File(path))
             MimeTypes.isVideo(file.mimeType) -> PreviewContent.LocalMedia(path, isAudio = false)
             MimeTypes.isAudio(file.mimeType) -> PreviewContent.LocalMedia(path, isAudio = true)
             MimeTypes.isPdf(file.mimeType) -> PreviewContent.Pdf(path)
@@ -199,12 +197,6 @@ class PreviewContentResolver(
             MimeTypes.isApk(file.mimeType, file.name) -> readApk(path)
             else -> PreviewContent.Unsupported(Res.string.preview_no_preview_for_type)
         }
-    }
-
-    private fun isImageFile(file: DriveFile): Boolean {
-        if (MimeTypes.isImage(file.mimeType)) return true
-        val ext = file.name.substringAfterLast('.', "").lowercase()
-        return ext in IMAGE_EXTENSIONS
     }
 
     private fun isTextFile(file: DriveFile): Boolean =
@@ -373,6 +365,5 @@ class PreviewContentResolver(
         private const val TAG = "PreviewContent"
         private const val MAX_FILE_NAME_BYTES = 255
         private const val TEXT_LIMIT = 256 * 1024
-        private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "avif")
     }
 }
